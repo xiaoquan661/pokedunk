@@ -11,15 +11,17 @@
  */
 import {
   getPokemon, buildPlayer, calcOVR, POKEMON_LIST, POSITION_ORDER,
-} from "../../engine/readable/play-core.js?v=710";
-import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=710";
-import { teamPower, STAT_KEYS, rarityOf, LEGENDARY_DEX } from "../systems/build.js?v=710";
-import { writeSave, markSeen, addMon, hasDex } from "../storage.js?v=710";
-import { LEGEND_ROTATION, dexName } from "./legend.js?v=710";
-import { loadSet } from "../ui/settings.js?v=710";
-import { bumpDaily } from "../ui/earn.js?v=710";
-import { ACHV } from "../systems/achv.js?v=710";
-import { liveScore, scoreWeights } from "../systems/daily-score.js?v=710";
+} from "../../engine/readable/play-core.js?v=711";
+import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=711";
+import { teamPower, STAT_KEYS, rarityOf, LEGENDARY_DEX } from "../systems/build.js?v=711";
+import { writeSave, markSeen, addMon, hasDex } from "../storage.js?v=711";
+import { LEGEND_ROTATION, dexName } from "./legend.js?v=711";
+import { loadSet } from "../ui/settings.js?v=711";
+import { bumpDaily } from "../ui/earn.js?v=711";
+import { ACHV } from "../systems/achv.js?v=711";
+import { minAcquireLevel } from "../systems/acquire.js?v=711";
+import { levelCapOf } from "./regions.js?v=711";
+import { liveScore, scoreWeights } from "../systems/daily-score.js?v=711";
 
 const FIRST_WIN_COINS = 100;
 
@@ -272,8 +274,9 @@ function grantDailyRare(save) {
   if (save.dailyRare?.week === week) {
     return { ok: false, reason: "weekly" };
   }
+  const cap = levelCapOf(save);
   const pool = POKEMON_LIST.filter(
-    (p) => !LEGENDARY_DEX.has(p.dex) && rarityOf(p.dex) === "稀有" && !hasDex(save, p.dex)
+    (p) => !LEGENDARY_DEX.has(p.dex) && rarityOf(p.dex) === "稀有" && !hasDex(save, p.dex) && minAcquireLevel(p.dex) <= cap
   );
   if (!pool.length) {
     return { ok: false, reason: "owned" };

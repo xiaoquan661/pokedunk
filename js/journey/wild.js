@@ -4,13 +4,15 @@
  * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了它加入，参赛精灵获得 XP。
  * 不推进主线、不计生涯战绩、不发合同；每天 3 次，广告 +1 次。
  */
-import { POKEMON_LIST, getPokemon } from "../../engine/readable/play-core.js?v=710";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=710";
-import { addMon, hasDex } from "../storage.js?v=710";
-import { grantXp } from "../systems/xp.js?v=710";
-import { bumpDaily } from "../ui/earn.js?v=710";
-import { ACHV } from "../systems/achv.js?v=710";
-import { facilityState } from "../systems/badge-unlocks.js?v=710";
+import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=711";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=711";
+import { addMon, hasDex } from "../storage.js?v=711";
+import { grantXp } from "../systems/xp.js?v=711";
+import { bumpDaily } from "../ui/earn.js?v=711";
+import { ACHV } from "../systems/achv.js?v=711";
+import { facilityState } from "../systems/badge-unlocks.js?v=711";
+import { regionOf } from "./regions.js?v=711";
+import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=711";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;
@@ -32,6 +34,25 @@ export const WILD_ROUTES = [
     color: "#c46a3a", color2: "#351b12",
   },
 ];
+
+/**
+ * 野球场等级随当前地区缩放：同一条 2→100 等级带里，
+ * 草原 / 水边 / 洞窟分别占本地区的前 / 中 / 后段。
+ */
+export function wildRoutesFor(save) {
+  const reg = regionOf(save);
+  const span = Math.max(3, reg.to - reg.from);
+  const at = (f) => Math.max(1, Math.round(reg.from + span * f));
+  const bands = [[0.05, 0.3], [0.35, 0.65], [0.7, 0.95]];
+  const targets = GYM_TARGETS_BY_REGION[reg.id] || GYM_TARGETS_BY_REGION.kanto;
+  const targetBands = [[targets[0], targets[2]], [targets[3], targets[5]], [targets[6], targets[8]]];
+  return WILD_ROUTES.map((r, i) => {
+    const min = at(bands[i][0]);
+    const max = Math.max(min + 1, at(bands[i][1]));
+    const targetOvr = Math.round((targetBands[i][0] + targetBands[i][1]) / 2);
+    return { ...r, minLevel: min, maxLevel: max, targetOvr };
+  });
+}
 
 export function dateKey(d = new Date()) {
   const p = (n) => String(n).padStart(2, "0");
@@ -86,10 +107,18 @@ export function wildEligibleMons(save) {
   return ids.filter((id) => save.mons?.[id] && !isOnGrass(save, id));
 }
 
-function levelBonus(level) {
-  const gain = Math.max(0, Math.round((Number(level) - 5) * 0.6));
+/** 把野生精灵校准到当前路线的目标 OVR，而不是按等级无脑加全属性 */
+function bonusForTarget(dex, target) {
+  let best = { b: 0, ovr: 0, d: Infinity };
+  for (let b = -20; b <= 30; b++) {
+    const bonus = {};
+    for (const k of STAT_KEYS) bonus[k] = b;
+    const ovr = buildPlayer(dex, bonus).ovr;
+    const d = Math.abs(ovr - target);
+    if (d < best.d) best = { b, ovr, d };
+  }
   const bonus = {};
-  for (const k of STAT_KEYS) bonus[k] = gain;
+  for (const k of STAT_KEYS) bonus[k] = best.b;
   return bonus;
 }
 
@@ -106,14 +135,15 @@ export function wildRoutePool(route) {
   return routeCandidates(route);
 }
 
-function wildOpponent(pick, level, route) {
+function wildOpponent(pick, level, route, target) {
+  const bonus = bonusForTarget(pick.dex, target);
   return {
     dex: pick.dex,
     level,
-    bonus: levelBonus(level),
+    bonus,
     name: getPokemon(pick.dex)?.name || pick.name || "",
     types: getPokemon(pick.dex)?.types || pick.types || [],
-    ovr: getPokemon(pick.dex)?.ovr || pick.ovr || 60,
+    ovr: buildPlayer(pick.dex, bonus).ovr,
     routeId: route.id,
   };
 }
@@ -122,7 +152,7 @@ function wildOpponent(pick, level, route) {
 export function pickWildOpponent(save, route, rng = Math.random) {
   const min = route.minLevel, max = route.maxLevel;
   const level = min + Math.floor(rng() * (max - min + 1));
-  const target = 45 + level * 1.2;
+  const target = Number(route.targetOvr) || 40 + level * 0.9;
   let pool = routeCandidates(route);
   if (!pool.length) pool = POKEMON_LIST.filter((p) => !LEGENDARY_DEX.has(p.dex));
   const unowned = pool.filter((p) => !hasDex(save, p.dex));
@@ -132,7 +162,7 @@ export function pickWildOpponent(save, route, rng = Math.random) {
     .sort((a, b) => a.d - b.d)
     .slice(0, 10);
   const pick = ranked[Math.floor(rng() * ranked.length)]?.p || pool[0];
-  return wildOpponent(pick, level, route);
+  return wildOpponent(pick, level, route, target);
 }
 
 /**

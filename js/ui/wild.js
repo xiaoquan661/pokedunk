@@ -7,18 +7,18 @@
  *   - 1v1 篮球（2 节 × 60 秒，无换人）
  *   - 赢了野生精灵加入；输了只给 XP
  */
-import { loadSave, writeSave } from "../storage.js?v=710";
-import { getPokemon } from "../../engine/readable/play-core.js?v=710";
-import { mainOVR } from "../systems/build.js?v=710";
+import { loadSave, writeSave } from "../storage.js?v=711";
+import { getPokemon } from "../../engine/readable/play-core.js?v=711";
+import { mainOVR } from "../systems/build.js?v=711";
 import {
-  WILD_ROUTES, wildEnsure, wildLeft, wildMax, wildUseAttempt, wildGrantAdAttempt,
+  wildRoutesFor, wildEnsure, wildLeft, wildMax, wildUseAttempt, wildGrantAdAttempt,
   wildRouteUnlocked, wildEligibleMons, pickWildOpponent, recordWildResult, badgeCount,
-} from "../journey/wild.js?v=710";
-import { buildWildMatch, mountMatch } from "../journey/match-screen.js?v=710";
-import { gameAudio } from "../platform/audio.js?v=710";
-import { watchRewardedAd } from "../platform/ads.js?v=710";
-import { playAcquire } from "./anim.js?v=710";
-import { addRep, bumpRepMission } from "../systems/reputation.js?v=710";
+} from "../journey/wild.js?v=711";
+import { buildWildMatch, mountMatch } from "../journey/match-screen.js?v=711";
+import { gameAudio } from "../platform/audio.js?v=711";
+import { watchRewardedAd } from "../platform/ads.js?v=711";
+import { playAcquire } from "./anim.js?v=711";
+import { addRep, bumpRepMission } from "../systems/reputation.js?v=711";
 
 const el = (html) => {
   const t = document.createElement("template");
@@ -140,6 +140,7 @@ function renderRoutes(save, opts = {}) {
   save = loadSave() || save;
   const w = wildEnsure(save);
   const left = wildLeft(save);
+  const routes = wildRoutesFor(save);
   const page = el(`<div class="sub-page wd-page">
     <div class="page-head">
       <button class="back" data-back aria-label="返回">‹</button>
@@ -148,7 +149,7 @@ function renderRoutes(save, opts = {}) {
     </div>
     <p class="page-sub">半场 1v1 · 打赢野生精灵就加入</p>
     <div class="wd-sec">选择野球场</div>
-    <div class="wd-routes">${WILD_ROUTES.map((r) => routeCard(save, r)).join("")}</div>
+    <div class="wd-routes">${routes.map((r) => routeCard(save, r)).join("")}</div>
     <div class="wd-actions">
       <button type="button" class="wd-btn${w.adUsed ? "" : " main"}" data-ad ${w.adUsed ? "disabled" : ""}>${w.adUsed ? "今日广告次数已用完" : "看广告 +1 次"}</button>
     </div>
@@ -171,7 +172,7 @@ function renderRoutes(save, opts = {}) {
     }
     const card = e.target.closest("[data-route]");
     if (card) {
-      const route = WILD_ROUTES.find((r) => r.id === card.dataset.route);
+      const route = wildRoutesFor(save).find((r) => r.id === card.dataset.route);
       if (!route) return;
       if (!wildRouteUnlocked(save, route)) return toast(`需要 ${route.minBadges} 枚徽章解锁`);
       if (wildLeft(save) <= 0) return toast("今日次数已用完，看广告可 +1 次");

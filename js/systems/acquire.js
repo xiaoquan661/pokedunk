@@ -3,12 +3,12 @@
  *
  * 商店 / 孵蛋 / 赛后合同可能直接给出进化后的形态。
  * 这类个体不能以 Lv.1 入队，否则等级与形态不匹配：
- *   - 三段进化：第二形态最低 Lv.15，最终形态最低 Lv.30
- *   - 两段进化：进化形态最低 Lv.25
+ *   - 三段进化：第二形态最低 Lv.15，最终形态最低 Lv.48
+ *   - 两段进化：进化形态最低 Lv.28
  * 宝宝进化来的基础形态（皮丘→皮卡丘等）仍按 Lv.1 处理。
  */
 import { EVOLUTIONS } from "../../engine/data/evolutions.js";
-import { rollGrowth } from "../../engine/growth.js?v=710";
+import { rollGrowth } from "../../engine/growth.js?v=711";
 
 const BABY_DEX = new Set([172, 173, 174, 175, 236, 238, 239, 240]);
 const BABY_EVOLVED = new Set();

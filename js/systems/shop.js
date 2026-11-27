@@ -7,9 +7,11 @@
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
 import { getPokemon } from "../../engine/data/pokemon.js";
-import { addMon, hasDex, writeSave } from "../storage.js?v=710";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=710";
-import { facilityState } from "./badge-unlocks.js?v=710";
+import { addMon, hasDex, writeSave } from "../storage.js?v=711";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=711";
+import { facilityState } from "./badge-unlocks.js?v=711";
+import { minAcquireLevel } from "./acquire.js?v=711";
+import { levelCapOf } from "../journey/regions.js?v=711";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -67,6 +69,8 @@ const todayStr = () => {
 /** 按档位概率抽一只蛋中精灵：未拥有优先；传说独立 1% 判定 */
 export function rollEggDex(save, tier) {
   const rows = window.__PJ_DEX_ROWS || [];
+  const cap = levelCapOf(save);
+  const eligible = (r) => minAcquireLevel(r[0]) <= cap;
   const legendPool = rows.filter((r) => LEGENDARY_DEX.has(r[0]));
   if (legendPool.length && Math.random() * 100 < (EGG_TIERS[tier] || EGG_TIERS.normal).legendOdds) {
     const unownedLegend = legendPool.filter((r) => !save.dex || !save.dex[r[0]]);
@@ -74,7 +78,7 @@ export function rollEggDex(save, tier) {
     return pool[Math.floor(Math.random() * pool.length)][0];
   }
 
-  const all = rows.filter((r) => !LEGENDARY_DEX.has(r[0]));
+  const all = rows.filter((r) => !LEGENDARY_DEX.has(r[0]) && eligible(r));
   const unowned = all.filter((r) => !save.dex || !save.dex[r[0]]);
   const base = unowned.length ? unowned : all;
   const odds = (EGG_TIERS[tier] || EGG_TIERS.normal).odds;
@@ -114,7 +118,8 @@ const RARE_SLOT_CHANCE = 0.55;
 const SHOP_MON_SLOTS = 6;
 /** 货架精灵：6 格；只出未拥有；每天至少 1 只稀有（新手期除外） */
 function pickShopMons(save) {
-  const all = (window.__PJ_DEX_ROWS || []).filter((r) => !LEGENDARY_DEX.has(r[0]));
+  const cap = levelCapOf(save);
+  const all = (window.__PJ_DEX_ROWS || []).filter((r) => !LEGENDARY_DEX.has(r[0]) && minAcquireLevel(r[0]) <= cap);
   let pool = all.filter((r) => !save.dex || !save.dex[r[0]]);
   if (!pool.length) return [];
   const slots = SHOP_MON_SLOTS + (facilityState(save).shopBonus || 0);

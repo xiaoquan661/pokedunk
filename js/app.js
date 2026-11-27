@@ -3,52 +3,52 @@
  * 场景流：开始界面 →（点击开始）→ 五位置选初始伙伴 → 主界面（图二布局）
  * 存档判定：进入即 loadSave()——有档直接进主界面（单档自动，GDD S8），无档走开局。
  */
-import "./systems/evo-rules.js?v=710"; // 先覆盖引擎原进化等级，再加载其余模块
-import { loadSave, createSave, writeSave, startJourney, addMon, hasDex } from "./storage.js?v=710";
-import { renderDex } from "./ui/dex.js?v=710";
-import { renderCareer } from "./ui/career.js?v=710";
-import { renderShop, renderEgg } from "./ui/shop-egg.js?v=710";
-import { openSettings, openSettingsGuide } from "./ui/settings.js?v=710";
-import { renderBag } from "./ui/bag.js?v=710";
-import { renderTeam } from "./ui/team.js?v=710";
-import { renderTrain, focusTrainMon } from "./ui/train.js?v=710";
-import { openDetail } from "./ui/detail.js?v=710";
-import { buildGymMatch, mountMatch, buildQuickMatch, quickRoster, quickDraftPool, QUICK_LEVELS } from "./journey/match-screen.js?v=710";
-import { gameAudio, installAudioUnlock } from "./platform/audio.js?v=710";
-import { watchRewardedAd } from "./platform/ads.js?v=710";
-import { adLeft, adUse } from "./platform/ad-caps.js?v=710";
-import { ensureSeason, currentMatchInfo, myTeamPower, leagueInfo, startNextSeason, FOUR_KINGS_REWARD } from "./journey/season.js?v=710";
-import { settleMatchResult, signContract } from "./journey/settle.js?v=710";
-import { grassState, settleOffline, offlineGrassPending } from "./systems/grass.js?v=710";
-import { showOfflineGrass } from "./ui/offline-grass.js?v=710";
-import { buildDailyMatch, settleDaily, dailyPreview } from "./journey/daily.js?v=710";
-import { openDaily } from "./ui/daily.js?v=710";
-import { openCoachProfile } from "./ui/coach.js?v=710";
-import { addRep, bumpRepMission, repInfo, repMissionRows } from "./systems/reputation.js?v=710";
-import { submitDailyScore } from "./platform/leaderboard.js?v=710";
-import { openAchievements } from "./ui/achv-ui.js?v=710";
-import { startTutorial } from "./ui/tutorial.js?v=710";
-import { startOnboarding, mountGuide } from "./ui/onboarding.js?v=710";
-import { openBadgeDetail, playBadgeGrant } from "./ui/badges.js?v=710";
-import { openEarn, openDailyTasks, bumpDaily, signInfo, dailyClaimable } from "./ui/earn.js?v=710";
-import { ACHV } from "./systems/achv.js?v=710";
-import { eggList } from "./systems/egg.js?v=710";
-import { ensureLineupSlots, monPower, mainOVR, bondMultipliers, rarityOf, RARITY_COLOR, starterIds } from "./systems/build.js?v=710";
-import { playEvolve, playAcquire } from "./ui/anim.js?v=710";
-import { ICON } from "./ui/icons.js?v=710";
-import { LINE_ICON } from "./ui/menu-line-icons.js?v=710";
-import { pendingLegend } from "./journey/legend.js?v=710";
-import { syncAcquireLevel } from "./systems/acquire.js?v=710";
-import { openLegendPicker } from "./ui/legend.js?v=710";
-import { openChampionCeremony } from "./ui/champion.js?v=710";
-import { openMainQuest } from "./ui/main-quest.js?v=710";
-import { openLeaguePage } from "./ui/league.js?v=710";
-import { buildLeagueMatch, recordLeagueResult, hasLeagueUnlocked } from "./journey/league.js?v=710";
-import { openGymRoute } from "./ui/gym-route.js?v=710";
-import { ROUTE_STEPS, routeState, buildRouteWild, buildRouteMinor, recordRouteWild, recordRouteMinor, claimRouteRest } from "./journey/gym-route.js?v=710";
-import { regionOf, REGIONS, badgeCountOf } from "./journey/regions.js?v=710";
-import { randomNickname, sanitizeNickname } from "./systems/profile.js?v=710";
-import { openWild } from "./ui/wild.js?v=710";
+import "./systems/evo-rules.js?v=711"; // 先覆盖引擎原进化等级，再加载其余模块
+import { loadSave, createSave, writeSave, startJourney, addMon, hasDex } from "./storage.js?v=711";
+import { renderDex } from "./ui/dex.js?v=711";
+import { renderCareer } from "./ui/career.js?v=711";
+import { renderShop, renderEgg } from "./ui/shop-egg.js?v=711";
+import { openSettings, openSettingsGuide } from "./ui/settings.js?v=711";
+import { renderBag } from "./ui/bag.js?v=711";
+import { renderTeam } from "./ui/team.js?v=711";
+import { renderTrain, focusTrainMon } from "./ui/train.js?v=711";
+import { openDetail } from "./ui/detail.js?v=711";
+import { buildGymMatch, mountMatch, buildQuickMatch, quickRoster, quickDraftPool, QUICK_LEVELS } from "./journey/match-screen.js?v=711";
+import { gameAudio, installAudioUnlock } from "./platform/audio.js?v=711";
+import { watchRewardedAd } from "./platform/ads.js?v=711";
+import { adLeft, adUse } from "./platform/ad-caps.js?v=711";
+import { ensureSeason, currentMatchInfo, myTeamPower, leagueInfo, startNextSeason, FOUR_KINGS_REWARD } from "./journey/season.js?v=711";
+import { settleMatchResult, signContract } from "./journey/settle.js?v=711";
+import { grassState, settleOffline, offlineGrassPending } from "./systems/grass.js?v=711";
+import { showOfflineGrass } from "./ui/offline-grass.js?v=711";
+import { buildDailyMatch, settleDaily, dailyPreview } from "./journey/daily.js?v=711";
+import { openDaily } from "./ui/daily.js?v=711";
+import { openCoachProfile } from "./ui/coach.js?v=711";
+import { addRep, bumpRepMission, repInfo, repMissionRows } from "./systems/reputation.js?v=711";
+import { submitDailyScore } from "./platform/leaderboard.js?v=711";
+import { openAchievements } from "./ui/achv-ui.js?v=711";
+import { startTutorial } from "./ui/tutorial.js?v=711";
+import { startOnboarding, mountGuide } from "./ui/onboarding.js?v=711";
+import { openBadgeDetail, playBadgeGrant } from "./ui/badges.js?v=711";
+import { openEarn, openDailyTasks, bumpDaily, signInfo, dailyClaimable } from "./ui/earn.js?v=711";
+import { ACHV } from "./systems/achv.js?v=711";
+import { eggList } from "./systems/egg.js?v=711";
+import { ensureLineupSlots, monPower, mainOVR, bondMultipliers, rarityOf, RARITY_COLOR, starterIds } from "./systems/build.js?v=711";
+import { playEvolve, playAcquire } from "./ui/anim.js?v=711";
+import { ICON } from "./ui/icons.js?v=711";
+import { LINE_ICON } from "./ui/menu-line-icons.js?v=711";
+import { pendingLegend } from "./journey/legend.js?v=711";
+import { syncAcquireLevel } from "./systems/acquire.js?v=711";
+import { openLegendPicker } from "./ui/legend.js?v=711";
+import { openChampionCeremony } from "./ui/champion.js?v=711";
+import { openMainQuest } from "./ui/main-quest.js?v=711";
+import { openLeaguePage } from "./ui/league.js?v=711";
+import { buildLeagueMatch, recordLeagueResult, hasLeagueUnlocked } from "./journey/league.js?v=711";
+import { openGymRoute } from "./ui/gym-route.js?v=711";
+import { ROUTE_STEPS, routeState, buildRouteWild, buildRouteMinor, recordRouteWild, recordRouteMinor, claimRouteRest } from "./journey/gym-route.js?v=711";
+import { regionOf, REGIONS, badgeCountOf } from "./journey/regions.js?v=711";
+import { randomNickname, sanitizeNickname } from "./systems/profile.js?v=711";
+import { openWild } from "./ui/wild.js?v=711";
 import {
   getPokemon,
   calcOVR,
@@ -64,7 +64,7 @@ import {
   COURT_STYLES,
   defaultCourtStyle,
   LEAGUE_GYMS,
-} from "../engine/readable/play-core.js?v=710";
+} from "../engine/readable/play-core.js?v=711";
 
 const app = document.getElementById("app");
 const el = (html) => {
@@ -93,12 +93,12 @@ const NOTICE_ITEMS = [
   ["徽章球探已移除", "第 4、8 枚徽章的免费 3 选 1 已删除；徽章页只保留 8 枚解锁四天王。获取精灵仍由商店、孵蛋、赛后合同、每日挑战、签到与地区传说提供。"],
   ["合同出现率下调", "战胜后的精灵合同改为每场 35%，连续 3 场胜利未出则下一场必出；仍是 3 选 1、原价签约、到手 Lv.5，看广告可免费多签 1 只。"],
   ["升级结算按精灵汇总", "赛后升级不再一级一级弹窗：每只精灵合并为一条，直接显示「雷丘 Lv.18 → Lv.20，升了 2 级」和累计成长；草地离线结算同样按精灵汇总。"],
-  ["进化形态到手等级", "直接获得的二阶/三阶精灵会按形态门槛抬到 Lv15 / Lv25 / Lv30，并补发对应等级的随机成长和自由训练点，不再出现二阶精灵还是一级的情况。"],
+  ["进化形态到手等级", "直接获得的二阶/三阶精灵会按形态门槛抬到 Lv15 / Lv28 / Lv48，并补发对应等级的随机成长和自由训练点，不再出现二阶精灵还是一级的情况。"],
   ["长时间挂机更稳", "主页动态背景降到约 30fps、切到后台自动暂停，并停止累积无用的比赛事件；连续玩或长时间挂机时，低端机不容易发热卡顿。"],
   ["能力差异强化", "投篮现在同时决定完美窗口和完美命中；防守贴防、控球持球速度的作用也拉开，高数值在手动操作和模拟里都更明显。"],
   ["快速比赛上线", "主页九宫格新增「快速比赛」：自由选择 8 道馆或四天王，三档难度；2 节 × 2 分钟短局，开打前临时选秀 5 人（五位置各 1 只），与外面存档完全隔离；不计战绩、不发奖励、不消耗次数。"],
   ["手动进化", "精灵达到进化等级后不再自动进化，详情页会出现「进化」按钮，由你确认后播放进化演出；等级与训练点全部保留。"],
-  ["进化门槛上调", "三段进化改为 Lv15 / Lv30，两段进化 Lv25；商店、孵蛋、合同直接获得的进化形态也同步抬到对应最低等级。"],
+  ["进化门槛上调", "九地区节奏下，三段进化改为 Lv15 / Lv48，两段进化 Lv28；商店、孵蛋、合同直接获得的进化形态也同步抬到对应最低等级。"],
   ["成就奖励上线", "成就扩到 33 项，覆盖道馆、养成、图鉴、对战、签到与每日挑战；每项解锁后可在成就页手动领取金币（50–400）或道具，支持一键领取。"],
   ["升级更快", "精灵升级经验需求再降 40%（Lv2 只需 15 XP，之后每级 +6）；比赛胜利经验翻倍，草地收益也提升到 2 经验/分钟。"],
   ["看广告金币不限次数", "每日任务页的「看广告得 +100 币」取消每日 5 次限制，可重复观看。"],
@@ -2801,7 +2801,7 @@ window.addEventListener("pj-open-train", (e) => {
 
 /* ================= 启动路由 ================= */
 // settle.js 引用 play-core 内部符号（xpToNext/rollGrowth/LEAGUE_GYMS 等已由引擎直连导出）
-window.__PC = await import("../engine/readable/play-core.js?v=710");
+window.__PC = await import("../engine/readable/play-core.js?v=711");
 preloadSprites?.([]); // 触发引擎资源预载（容错）
 installAudioUnlock();
 const existing = loadSave();

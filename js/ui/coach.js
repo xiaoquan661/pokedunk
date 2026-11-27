@@ -4,13 +4,13 @@
  * 第一刀：把比赛、每日挑战、野球场、今日任务和广告串成一个局外成长层。
  * 不给比赛数值，升级只解锁教练称号。
  */
-import { loadSave, writeSave } from "../storage.js?v=710";
-import { watchRewardedAd } from "../platform/ads.js?v=710";
-import { gameAudio } from "../platform/audio.js?v=710";
+import { loadSave, writeSave } from "../storage.js?v=711";
+import { watchRewardedAd } from "../platform/ads.js?v=711";
+import { gameAudio } from "../platform/audio.js?v=711";
 import {
   repInfo, repMissionRows, claimRepMission, claimRepAd, repAdLeft,
   REP_LEVEL_REWARDS, REP_SOURCES, levelRewardText,
-} from "../systems/reputation.js?v=710";
+} from "../systems/reputation.js?v=711";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

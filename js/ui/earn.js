@@ -5,14 +5,16 @@
  *  2. 每日活跃任务：按日重置的任务列表（打比赛/投喂/签约…），完成领币。
  * 存档：pokedunk.daily.v1（{date, tasks:{id:true}, adAt}）。
  */
-import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=710";
+import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=711";
 import { getPokemon } from "../../engine/data/pokemon.js";
-import { LEGENDARY_DEX } from "../systems/build.js?v=710";
-import { watchRewardedAd } from "../platform/ads.js?v=710";
-import { gameAudio } from "../platform/audio.js?v=710";
-import { rollEggDex } from "../systems/shop.js?v=710";
-import { ICON } from "./icons.js?v=710";
-import { playAcquire } from "./anim.js?v=710";
+import { LEGENDARY_DEX } from "../systems/build.js?v=711";
+import { minAcquireLevel } from "../systems/acquire.js?v=711";
+import { levelCapOf } from "../journey/regions.js?v=711";
+import { watchRewardedAd } from "../platform/ads.js?v=711";
+import { gameAudio } from "../platform/audio.js?v=711";
+import { rollEggDex } from "../systems/shop.js?v=711";
+import { ICON } from "./icons.js?v=711";
+import { playAcquire } from "./anim.js?v=711";
 
 const DAILY_KEY = "pokedunk.daily.v1";
 const AD_COINS = 200;     // 每次看广告奖励（S46：300→200，并加每日上限）
@@ -89,8 +91,10 @@ export function signInfo(save) {
 /** 第 1 天签到：随机一只未结缘、OVR 85+ 的非传说精灵 */
 function grantRareForSign(save) {
   const rows = window.__PJ_DEX_ROWS || [];
-  let pool = rows.filter((r) => !LEGENDARY_DEX.has(r[0]) && !hasDex(save, r[0]) && (getPokemon(r[0]).ovr || 0) >= 85);
-  if (!pool.length) pool = rows.filter((r) => !LEGENDARY_DEX.has(r[0]) && !hasDex(save, r[0]) && (getPokemon(r[0]).ovr || 0) >= 80);
+  const cap = levelCapOf(save);
+  const eligible = (r) => !LEGENDARY_DEX.has(r[0]) && !hasDex(save, r[0]) && minAcquireLevel(r[0]) <= cap;
+  let pool = rows.filter((r) => eligible(r) && (getPokemon(r[0]).ovr || 0) >= 85);
+  if (!pool.length) pool = rows.filter((r) => eligible(r) && (getPokemon(r[0]).ovr || 0) >= 80);
   if (!pool.length) return { ok: false, fallback: "egg" };
   const row = pool[Math.floor(Math.random() * pool.length)];
   const r = addMon(save, row[0], { from: "signin" });
