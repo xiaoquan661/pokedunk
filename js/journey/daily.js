@@ -11,17 +11,17 @@
  */
 import {
   getPokemon, buildPlayer, calcOVR, POKEMON_LIST, POSITION_ORDER,
-} from "../../engine/readable/play-core.js?v=714";
-import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=714";
-import { teamPower, STAT_KEYS, rarityOf, LEGENDARY_DEX } from "../systems/build.js?v=714";
-import { writeSave, markSeen, addMon, hasDex } from "../storage.js?v=714";
-import { LEGEND_ROTATION, dexName } from "./legend.js?v=714";
-import { loadSet } from "../ui/settings.js?v=714";
-import { bumpDaily } from "../ui/earn.js?v=714";
-import { ACHV } from "../systems/achv.js?v=714";
-import { minAcquireLevel } from "../systems/acquire.js?v=714";
-import { levelCapOf } from "./regions.js?v=714";
-import { liveScore, scoreWeights } from "../systems/daily-score.js?v=714";
+} from "../../engine/readable/play-core.js?v=715";
+import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=715";
+import { teamPower, STAT_KEYS, rarityOf, LEGENDARY_DEX } from "../systems/build.js?v=715";
+import { writeSave, markSeen, addMon, hasDex } from "../storage.js?v=715";
+import { LEGEND_ROTATION, dexName } from "./legend.js?v=715";
+import { loadSet } from "../ui/settings.js?v=715";
+import { bumpDaily } from "../ui/earn.js?v=715";
+import { ACHV } from "../systems/achv.js?v=715";
+import { minAcquireLevel } from "../systems/acquire.js?v=715";
+import { levelCapOf } from "./regions.js?v=715";
+import { liveScore, scoreWeights } from "../systems/daily-score.js?v=715";
 
 const FIRST_WIN_COINS = 100;
 

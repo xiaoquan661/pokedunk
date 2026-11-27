@@ -5,19 +5,19 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=714";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=715";
 import {
   STAT_KEYS, growthStats, mainOVR, versatility, rarityOf, RARITY_COLOR, posMult,
   growthZh, recommendedPositions,
-} from "../systems/build.js?v=714";
-import { rollGrowth } from "../../engine/growth.js?v=714";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=714";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=714";
-import { BERRY_XP } from "../systems/shop.js?v=714";
-import { bumpDaily } from "./earn.js?v=714";
-import { playEvolve } from "./anim.js?v=714";
-import { ICON } from "./icons.js?v=714";
-import { levelCapOf } from "../journey/regions.js?v=714";
+} from "../systems/build.js?v=715";
+import { rollGrowth } from "../../engine/growth.js?v=715";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=715";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=715";
+import { BERRY_XP } from "../systems/shop.js?v=715";
+import { bumpDaily } from "./earn.js?v=715";
+import { playEvolve } from "./anim.js?v=715";
+import { ICON } from "./icons.js?v=715";
+import { levelCapOf } from "../journey/regions.js?v=715";
 import { EVOLUTIONS } from "../../engine/data/evolutions.js";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
