@@ -443,6 +443,24 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 .tab-shell .adv-tour-lock .pk-btn-gold{margin-top:10px;padding:9px 18px}
 .tab-shell .league-embed .lg-foot{padding-bottom:8px}
 
+/* 锦标赛入口：联盟邀请赛 / 快速比赛 */
+.tab-shell .tour-menu{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.tab-shell .tour-card{padding:12px;border:1px solid var(--line,rgba(255,255,255,.16));border-radius:9px;background:linear-gradient(180deg,var(--panel-2,#171717),var(--panel,#111))}
+.tab-shell .tour-card.open{border-color:color-mix(in srgb,var(--r-green,#b8e63c) 42%,var(--line,rgba(255,255,255,.16)));background:linear-gradient(160deg,color-mix(in srgb,var(--r-green,#b8e63c) 9%,var(--panel-2,#171717)),var(--panel,#111) 72%)}
+.tab-shell .tour-card.locked{opacity:.84}
+.tab-shell .tour-card-top{display:flex;align-items:center;gap:10px}
+.tab-shell .tour-ico{width:42px;height:42px;flex:none;display:grid;place-items:center;border:2px solid var(--r-green,#b8e63c);border-radius:50%;color:var(--r-green,#b8e63c);background:color-mix(in srgb,var(--r-green,#b8e63c) 10%,transparent)}
+.tab-shell .tour-ico svg{width:22px;height:22px;fill:currentColor}
+.tab-shell .tour-copy{flex:1;min-width:0}
+.tab-shell .tour-copy b{display:block;font:700 13px var(--sport,sans-serif);color:var(--text,#f2f2f2)}
+.tab-shell .tour-copy small{display:block;margin-top:2px;font-size:9px;color:var(--text-dim,#9a9a9a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-shell .tour-card-top em{flex:none;font:700 11px var(--sport,sans-serif);font-style:normal;color:var(--r-green,#b8e63c)}
+.tab-shell .tour-bar{height:5px;margin:10px 0 0;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}
+.tab-shell .tour-bar i{display:block;height:100%;border-radius:3px;background:var(--r-green,#b8e63c)}
+.tab-shell .tour-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tab-shell .tour-foot small{flex:1;min-width:0;font-size:9px;line-height:1.4;color:var(--text-dim,#9a9a9a)}
+.tab-shell .tour-foot .pk-btn-gold{flex:0 0 auto;width:auto;min-width:96px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:7px 14px;font-size:11px}
+
 /* 新手之路：冒险页顶部入口 */
 .tab-shell .newbie-top{display:flex;align-items:center;gap:9px;width:100%;margin:0 0 8px;padding:9px 11px;border:1px solid var(--r-green,#b8e63c);border-radius:6px;background:linear-gradient(135deg,color-mix(in srgb,var(--r-green,#b8e63c) 18%,var(--panel,#111)),var(--panel,#111));color:var(--text,#f2f2f2);text-align:left}
 .tab-shell .newbie-top .nt-ico{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:4px;background:var(--r-green,#b8e63c);color:#0b1005}
@@ -459,9 +477,9 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 .tab-shell .adv-region-hero-body>button{width:31px;height:40px;flex:0 0 auto;border:1px solid rgba(255,255,255,.24);border-radius:5px;background:rgba(0,0,0,.48);color:var(--r-green,#b8e63c);font:700 19px/1 var(--sport,sans-serif)}
 .tab-shell .adv-region-hero-body>button:disabled{opacity:.22}
 .tab-shell .adv-region-hero-copy{flex:1;min-width:0;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.8)}
-.tab-shell .adv-region-hero-copy small{display:block;font-size:8px;letter-spacing:1.4px;color:rgba(255,255,255,.75)}
-.tab-shell .adv-region-hero-copy b{display:block;margin-top:2px;font:700 22px var(--sport,sans-serif);color:#fff;letter-spacing:.06em}
-.tab-shell .adv-region-hero-copy span{display:block;margin-top:3px;font-size:9px;color:#f2f2f2;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.tab-shell .adv-region-hero-copy small{display:block;font-size:8px;letter-spacing:1.4px;color:#ffe6a3;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.tab-shell .adv-region-hero-copy b{display:block;margin-top:2px;font:700 22px var(--sport,sans-serif);color:#ffd45e;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.88),0 0 8px rgba(0,0,0,.9)}
+.tab-shell .adv-region-hero-copy span{display:block;margin-top:3px;font-size:9px;color:#ffe6a3;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .tab-shell .adv-node-thumb{position:relative;width:58px;height:42px;flex:0 0 auto;border:1px solid rgba(255,255,255,.15);border-radius:5px;overflow:hidden;background-image:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.3)),var(--thumb);background-size:cover;background-position:center;box-shadow:inset 0 0 12px rgba(0,0,0,.35)}
 .tab-shell .adv-node.current .adv-node-thumb{width:70px;height:50px;border-color:color-mix(in srgb,var(--r-green,#b8e63c) 65%,transparent)}
 .tab-shell .adv-node.locked .adv-node-thumb{filter:grayscale(1) brightness(.55)}

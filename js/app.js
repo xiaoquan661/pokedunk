@@ -3,52 +3,52 @@
  * 场景流：开始界面 →（点击开始）→ 五位置选初始伙伴 → 主界面（图二布局）
  * 存档判定：进入即 loadSave()——有档直接进主界面（单档自动，GDD S8），无档走开局。
  */
-import "./systems/evo-rules.js?v=703"; // 先覆盖引擎原进化等级，再加载其余模块
-import { loadSave, createSave, writeSave, startJourney, addMon, hasDex } from "./storage.js?v=703";
-import { renderDex } from "./ui/dex.js?v=703";
-import { renderCareer } from "./ui/career.js?v=703";
-import { renderShop, renderEgg } from "./ui/shop-egg.js?v=703";
-import { openSettings, openSettingsGuide } from "./ui/settings.js?v=703";
-import { renderBag } from "./ui/bag.js?v=703";
-import { renderTeam } from "./ui/team.js?v=703";
-import { renderTrain, focusTrainMon } from "./ui/train.js?v=703";
-import { openDetail } from "./ui/detail.js?v=703";
-import { buildGymMatch, mountMatch, buildQuickMatch, quickRoster, quickDraftPool, QUICK_LEVELS } from "./journey/match-screen.js?v=703";
-import { gameAudio, installAudioUnlock } from "./platform/audio.js?v=703";
-import { watchRewardedAd } from "./platform/ads.js?v=703";
-import { adLeft, adUse } from "./platform/ad-caps.js?v=703";
-import { ensureSeason, currentMatchInfo, myTeamPower, leagueInfo, startNextSeason, FOUR_KINGS_REWARD } from "./journey/season.js?v=703";
-import { settleMatchResult, signContract } from "./journey/settle.js?v=703";
-import { grassState, settleOffline, offlineGrassPending } from "./systems/grass.js?v=703";
-import { showOfflineGrass } from "./ui/offline-grass.js?v=703";
-import { buildDailyMatch, settleDaily, dailyPreview } from "./journey/daily.js?v=703";
-import { openDaily } from "./ui/daily.js?v=703";
-import { openCoachProfile } from "./ui/coach.js?v=703";
-import { addRep, bumpRepMission, repInfo, repMissionRows } from "./systems/reputation.js?v=703";
-import { submitDailyScore } from "./platform/leaderboard.js?v=703";
-import { openAchievements } from "./ui/achv-ui.js?v=703";
-import { startTutorial } from "./ui/tutorial.js?v=703";
-import { startOnboarding, mountGuide } from "./ui/onboarding.js?v=703";
-import { openBadgeDetail, playBadgeGrant } from "./ui/badges.js?v=703";
-import { openEarn, openDailyTasks, bumpDaily, signInfo, dailyClaimable } from "./ui/earn.js?v=703";
-import { ACHV } from "./systems/achv.js?v=703";
-import { eggList } from "./systems/egg.js?v=703";
-import { ensureLineupSlots, monPower, mainOVR, bondMultipliers, rarityOf, RARITY_COLOR, starterIds } from "./systems/build.js?v=703";
-import { playEvolve, playAcquire } from "./ui/anim.js?v=703";
-import { ICON } from "./ui/icons.js?v=703";
-import { LINE_ICON } from "./ui/menu-line-icons.js?v=703";
-import { pendingLegend } from "./journey/legend.js?v=703";
-import { syncAcquireLevel } from "./systems/acquire.js?v=703";
-import { openLegendPicker } from "./ui/legend.js?v=703";
-import { openChampionCeremony } from "./ui/champion.js?v=703";
-import { openMainQuest } from "./ui/main-quest.js?v=703";
-import { openLeaguePage } from "./ui/league.js?v=703";
-import { buildLeagueMatch, recordLeagueResult, hasLeagueUnlocked } from "./journey/league.js?v=703";
-import { openGymRoute } from "./ui/gym-route.js?v=703";
-import { ROUTE_STEPS, routeState, buildRouteWild, buildRouteMinor, recordRouteWild, recordRouteMinor, claimRouteRest } from "./journey/gym-route.js?v=703";
-import { regionOf, REGIONS, badgeCountOf } from "./journey/regions.js?v=703";
-import { randomNickname, sanitizeNickname } from "./systems/profile.js?v=703";
-import { openWild } from "./ui/wild.js?v=703";
+import "./systems/evo-rules.js?v=704"; // 先覆盖引擎原进化等级，再加载其余模块
+import { loadSave, createSave, writeSave, startJourney, addMon, hasDex } from "./storage.js?v=704";
+import { renderDex } from "./ui/dex.js?v=704";
+import { renderCareer } from "./ui/career.js?v=704";
+import { renderShop, renderEgg } from "./ui/shop-egg.js?v=704";
+import { openSettings, openSettingsGuide } from "./ui/settings.js?v=704";
+import { renderBag } from "./ui/bag.js?v=704";
+import { renderTeam } from "./ui/team.js?v=704";
+import { renderTrain, focusTrainMon } from "./ui/train.js?v=704";
+import { openDetail } from "./ui/detail.js?v=704";
+import { buildGymMatch, mountMatch, buildQuickMatch, quickRoster, quickDraftPool, QUICK_LEVELS } from "./journey/match-screen.js?v=704";
+import { gameAudio, installAudioUnlock } from "./platform/audio.js?v=704";
+import { watchRewardedAd } from "./platform/ads.js?v=704";
+import { adLeft, adUse } from "./platform/ad-caps.js?v=704";
+import { ensureSeason, currentMatchInfo, myTeamPower, leagueInfo, startNextSeason, FOUR_KINGS_REWARD } from "./journey/season.js?v=704";
+import { settleMatchResult, signContract } from "./journey/settle.js?v=704";
+import { grassState, settleOffline, offlineGrassPending } from "./systems/grass.js?v=704";
+import { showOfflineGrass } from "./ui/offline-grass.js?v=704";
+import { buildDailyMatch, settleDaily, dailyPreview } from "./journey/daily.js?v=704";
+import { openDaily } from "./ui/daily.js?v=704";
+import { openCoachProfile } from "./ui/coach.js?v=704";
+import { addRep, bumpRepMission, repInfo, repMissionRows } from "./systems/reputation.js?v=704";
+import { submitDailyScore } from "./platform/leaderboard.js?v=704";
+import { openAchievements } from "./ui/achv-ui.js?v=704";
+import { startTutorial } from "./ui/tutorial.js?v=704";
+import { startOnboarding, mountGuide } from "./ui/onboarding.js?v=704";
+import { openBadgeDetail, playBadgeGrant } from "./ui/badges.js?v=704";
+import { openEarn, openDailyTasks, bumpDaily, signInfo, dailyClaimable } from "./ui/earn.js?v=704";
+import { ACHV } from "./systems/achv.js?v=704";
+import { eggList } from "./systems/egg.js?v=704";
+import { ensureLineupSlots, monPower, mainOVR, bondMultipliers, rarityOf, RARITY_COLOR, starterIds } from "./systems/build.js?v=704";
+import { playEvolve, playAcquire } from "./ui/anim.js?v=704";
+import { ICON } from "./ui/icons.js?v=704";
+import { LINE_ICON } from "./ui/menu-line-icons.js?v=704";
+import { pendingLegend } from "./journey/legend.js?v=704";
+import { syncAcquireLevel } from "./systems/acquire.js?v=704";
+import { openLegendPicker } from "./ui/legend.js?v=704";
+import { openChampionCeremony } from "./ui/champion.js?v=704";
+import { openMainQuest } from "./ui/main-quest.js?v=704";
+import { openLeaguePage } from "./ui/league.js?v=704";
+import { buildLeagueMatch, recordLeagueResult, hasLeagueUnlocked } from "./journey/league.js?v=704";
+import { openGymRoute } from "./ui/gym-route.js?v=704";
+import { ROUTE_STEPS, routeState, buildRouteWild, buildRouteMinor, recordRouteWild, recordRouteMinor, claimRouteRest } from "./journey/gym-route.js?v=704";
+import { regionOf, REGIONS, badgeCountOf } from "./journey/regions.js?v=704";
+import { randomNickname, sanitizeNickname } from "./systems/profile.js?v=704";
+import { openWild } from "./ui/wild.js?v=704";
 import {
   getPokemon,
   calcOVR,
@@ -64,7 +64,7 @@ import {
   COURT_STYLES,
   defaultCourtStyle,
   LEAGUE_GYMS,
-} from "../engine/readable/play-core.js?v=703";
+} from "../engine/readable/play-core.js?v=704";
 
 const app = document.getElementById("app");
 const el = (html) => {
@@ -443,7 +443,7 @@ function startLeagueBattle(save, spectate = false) {
   if (!hasLeagueUnlocked(f)) { openTournamentTab(); return; }
   if (!hasFullLineup(f)) { openLineupGate(f); return; }
   const cfg = buildLeagueMatch(f);
-  if (!cfg) { openTournamentTab("当前没有可进行的联赛比赛"); return; }
+  if (!cfg) { openTournamentTab("当前没有可进行的联赛比赛", "league"); return; }
   const info = cfg.info;
   const mountCfg = spectate
     ? { ...cfg, home: { ...cfg.home, human: false }, away: { ...cfg.away, human: false } }
@@ -458,7 +458,7 @@ function startLeagueBattle(save, spectate = false) {
     gameAudio.setTrack("menu");
     if (quit) {
       showHome(g);
-      openTournamentTab("中途退出，本轮未计入联赛战绩");
+      openTournamentTab("中途退出，本轮未计入联赛战绩", "league");
       return;
     }
     const my = Number(engine?.score?.[0]) || 0;
@@ -492,7 +492,7 @@ function showLeagueResult(save, { my, opp, won, spectate, info, ended, reward, m
   page.querySelector("#lg-back").addEventListener("click", () => {
     const g = loadSave() || save;
     showHome(g);
-    openTournamentTab();
+    openTournamentTab("", "league");
   });
   page.querySelector("#lg-home").addEventListener("click", () => showHome(loadSave() || save));
 }
@@ -1190,7 +1190,7 @@ const TAB_ITEMS = [
 const TAB_DEX_SUBS = [["dex", "图鉴"], ["achv", "成就"], ["career", "生涯"]];
 const TAB_TEAM_SUBS = [["team", "首发"], ["train", "训练"], ["bag", "背包"]];
 const TAB_SHOP_SUBS = [["shop", "商店"], ["egg", "孵蛋"]];
-const tabState = { tab: "adventure", sub: "map", root: null, save: null, seasonNotice: "", viewRegionNo: 1, tournamentNotice: "" };
+const tabState = { tab: "adventure", sub: "map", root: null, save: null, seasonNotice: "", viewRegionNo: 1, tournamentNotice: "", tournamentView: "menu" };
 const ADV_STEP_ZH = { wild: "野生", minor: "训练家", rest: "补给", leader: "馆主" };
 const ADV_REGION_LIMIT = 2;
 const ADV_ART = {
@@ -1593,34 +1593,77 @@ function openAdventureSub(sub) {
   renderAdventureTab(sub);
 }
 
-function renderTournamentTab() {
+function tournamentMenuHtml(badges) {
+  const unlocked = badges >= 8;
+  return `<div class="page-head"><h2>锦标赛</h2><span class="count">2 项赛事</span></div>
+    <p class="page-sub">联盟邀请赛需要 8 枚徽章 · 快速比赛随时可玩</p>
+    <div class="tour-menu">
+      <div class="tour-card ${unlocked ? "open" : "locked"}">
+        <div class="tour-card-top">
+          <span class="tour-ico">${LINE_ICON.trophy}</span>
+          <div class="tour-copy"><b>联盟邀请赛</b><small>9 队单循环 · 前 4 进四强</small></div>
+          <em>${badges}/8</em>
+        </div>
+        <div class="tour-bar"><i style="width:${Math.round((badges / 8) * 100)}%"></i></div>
+        <div class="tour-foot">
+          <small>${unlocked ? "已解锁 · 与 8 位馆主争夺冠军" : "集齐 8 枚徽章后解锁"}</small>
+          <button class="pk-btn-gold" type="button" data-tour="league">${unlocked ? "进入联盟" : "前往冒险"}</button>
+        </div>
+      </div>
+      <div class="tour-card quick">
+        <div class="tour-card-top">
+          <span class="tour-ico">${LINE_ICON.quick}</span>
+          <div class="tour-copy"><b>快速比赛</b><small>临时选秀 5 人 · 不计战绩</small></div>
+          <em>随时</em>
+        </div>
+        <div class="tour-foot">
+          <small>8 道馆 + 四天王阵容 · 2 节 × 2 分钟</small>
+          <button class="pk-btn-gold" type="button" data-tour="quick">开始比赛</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderTournamentTab(view = "menu") {
   tabState.tab = "tournament";
-  tabState.sub = "tournament";
+  tabState.sub = view;
+  tabState.tournamentView = view;
   const f = loadSave() || tabState.save;
   const badges = badgeCountOf(f);
   renderTabFrame("", (wrap) => {
     const page = createTabPage(wrap);
-    if (badges < 8) {
-      page.innerHTML = `<div class="adv-tour-lock"><span>${LINE_ICON.trophy}</span><b>锦标赛</b><small>集齐 8 枚徽章后解锁</small><div class="adv-tour-bar"><i style="width:${Math.round((badges / 8) * 100)}%"></i></div><em>${badges} / 8 徽章</em><button class="pk-btn-gold" type="button" data-adv="map">前往冒险</button></div>`;
-      page.querySelector('[data-adv="map"]')?.addEventListener("click", () => switchTab("adventure"));
+    if (view === "league" && badges >= 8) {
+      page.classList.add("league-embed");
+      openLeaguePage(f, {
+        host: page,
+        title: "联盟邀请赛",
+        notice: tabState.tournamentNotice,
+        onBack: () => renderTournamentTab("menu"),
+        onPlay: () => startLeagueBattle(f, false),
+        onWatch: () => startLeagueBattle(f, true),
+      });
       return;
     }
-    page.classList.add("league-embed", "tab-page-root");
-    openLeaguePage(f, {
-      host: page,
-      title: "锦标赛",
-      notice: tabState.tournamentNotice,
-      onBack: () => switchTab("adventure"),
-      onPlay: () => startLeagueBattle(f, false),
-      onWatch: () => startLeagueBattle(f, true),
+    page.classList.add("tab-page-root");
+    page.innerHTML = tournamentMenuHtml(badges);
+    page.querySelector('[data-tour="league"]')?.addEventListener("click", () => {
+      if (badges >= 8) { renderTournamentTab("league"); return; }
+      switchTab("adventure");
+    });
+    page.querySelector('[data-tour="quick"]')?.addEventListener("click", () => {
+      const g = loadSave() || f;
+      openQuickMatch(g, { onBack: () => openTournamentTab() });
     });
   });
 }
 
-function openTournamentTab(notice = "") {
+function openTournamentTab(notice = "", view = "menu") {
   if (!tabState.root || !tabState.root.isConnected) showHome(loadSave());
   tabState.tournamentNotice = notice || "";
-  switchTab("tournament");
+  tabState.tournamentView = view;
+  tabState.tab = "tournament";
+  renderTournamentTab(view);
+  updateTabbar();
 }
 
 function renderTeamTab(sub = "team") {
@@ -1690,7 +1733,7 @@ function switchTab(tab) {
   if (tab === "team") renderTeamTab("team");
   else if (tab === "dex") renderDexTab("dex");
   else if (tab === "shop") renderShopTab("shop");
-  else if (tab === "tournament") renderTournamentTab();
+  else if (tab === "tournament") { tabState.tournamentView = "menu"; renderTournamentTab("menu"); }
   else {
     const f = loadSave() || tabState.save;
     tabState.viewRegionNo = Math.max(1, Math.min(ADV_REGION_LIMIT, Number(f?.journey?.regionNo) || 1));
@@ -1963,7 +2006,7 @@ function closeQuickModal(page) {
   page?.closest(".qk-modal")?.remove();
 }
 
-function openQuickMatch(save) {
+function openQuickMatch(save, opts = {}) {
   save = loadSave() || save;
   homeBgStop?.();
   homeBgStop = null;
@@ -2017,7 +2060,12 @@ function openQuickMatch(save) {
   draw();
 
   page.addEventListener("click", (e) => {
-    if (e.target.closest("[data-qk-back]")) { closeQuickModal(page); showHome(loadSave() || save); return; }
+    if (e.target.closest("[data-qk-back]")) {
+      closeQuickModal(page);
+      if (opts.onBack) opts.onBack();
+      else showHome(loadSave() || save);
+      return;
+    }
     const st = e.target.closest("[data-qk-stage]");
     if (st) { ui.stage = st.dataset.qkStage; draw(); return; }
     const lv = e.target.closest("[data-qk-level]");
@@ -2743,7 +2791,7 @@ window.addEventListener("pj-open-train", (e) => {
 
 /* ================= 启动路由 ================= */
 // settle.js 引用 play-core 内部符号（xpToNext/rollGrowth/LEAGUE_GYMS 等已由引擎直连导出）
-window.__PC = await import("../engine/readable/play-core.js?v=703");
+window.__PC = await import("../engine/readable/play-core.js?v=704");
 preloadSprites?.([]); // 触发引擎资源预载（容错）
 installAudioUnlock();
 const existing = loadSave();
