@@ -9,10 +9,10 @@
  *   contracts, contractWins, contractDry, playerStats, ovrBase, awards, mvp }
  * 旧档的 schedule / rounds / table / playoffs / byeRound / round 在读取时清理。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=713";
-import { pickGymRoster } from "./gyms.js?v=713";
-import { teamPower as buildTeamPower } from "../systems/build.js?v=713";
-import { REGIONS, ensureMainline, regionOf } from "./regions.js?v=713";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=714";
+import { pickGymRoster } from "./gyms.js?v=714";
+import { teamPower as buildTeamPower } from "../systems/build.js?v=714";
+import { REGIONS, ensureMainline, regionOf } from "./regions.js?v=714";
 
 const MAINLINE_V = 4;
 const LEGACY_KEYS = ["schedule", "scheduleSeason", "rounds", "table", "playoffs", "byeRound", "round"];
@@ -180,18 +180,24 @@ export function fourKingsInfo(save) {
 }
 
 /** 已通关道馆再战：给经验与少量金币，不推进徽章/主线 */
-export function replayInfo(save, venue) {
+export function replayInfo(save, venue, regionNo = null) {
   const s = ensureSeason(save);
-  const reg = regionOf(save);
+  const currentNo = Number(save.journey?.regionNo) || 1;
+  const wantNo = Math.max(1, Math.min(REGIONS.length, Number(regionNo) || currentNo));
+  const reg = REGIONS[wantNo - 1];
   const i = Number(venue);
-  const row = reg.gyms?.[i];
+  const row = reg?.gyms?.[i];
   const base = LEAGUE_GYMS[i];
-  if (!row || !base || !s.badges?.includes(row.badge)) return null;
+  if (!row || !base) return null;
+  // 旧地区视为已通关；当前地区要求该徽章已获得
+  if (wantNo === currentNo && !s.badges?.includes(row.badge)) return null;
+  if (wantNo > currentNo) return null;
   const types = row.types || base.types;
-  const roster = pickGymRoster(i + 1, types, seasonExtra(s, reg), reg.id);
+  const extra = wantNo === currentNo ? seasonExtra(s, reg) : 0;
+  const roster = pickGymRoster(i + 1, types, extra, reg.id);
   const power = avgOvr(roster);
   return {
-    kind: "replay", season: s.no, venue: i,
+    kind: "replay", season: s.no, venue: i, regionNo: wantNo,
     key: `replay-${reg.no}-${s.no}-${i}`,
     smallName: `再战 · 第 ${i + 1} 馆`,
     gym: {
