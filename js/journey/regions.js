@@ -1,12 +1,13 @@
 /**
- * journey/regions.js —— 主线地区与等级上限（S65，Phase 1）
- * 一个地区 = 8 馆 + 四天王 + 冠军；一个地区固定 20 级段。
- * 等级段：0–1 徽章开段内第 10 级，2–5 徽章第 15 级，6–8 徽章满 20 级。
- * 当前开放：关都；城都数据完整但内容待接入；丰缘数据不足（14/135）。
+ * journey/regions.js —— 主线地区与等级上限（S65 / S109）
+ * 一个地区 = 8 馆 + 四天王 + 冠军；九个地区共用 Lv.1–100。
+ * 地区等级带允许重叠：冠军后进入下一地区，不会从 Lv.1 重开。
+ * 每个地区三档徽章上限：0–1 / 2–5 / 6–8 徽章。
+ * 当前开放：关都 / 城都；其余地区预留等级与 OVR 预算，内容待接入。
  */
 export const REGIONS = [
   {
-    no: 1, id: "kanto", name: "关都", from: 1, to: 20, available: true,
+    no: 1, id: "kanto", name: "关都", from: 1, to: 20, caps: [10, 15, 20], available: true,
     gyms: [
       { name: "深灰道馆", leader: "小刚", type: "岩石", badge: "Boulder" },
       { name: "华蓝道馆", leader: "小霞", type: "水", badge: "Cascade" },
@@ -19,7 +20,7 @@ export const REGIONS = [
     ],
   },
   {
-    no: 2, id: "johto", name: "城都", from: 21, to: 40, available: true,
+    no: 2, id: "johto", name: "城都", from: 18, to: 33, caps: [24, 29, 33], available: true,
     gyms: [
       { name: "桔梗道馆", leader: "阿速", type: "飞行", badge: "Zephyr", types: ["Flying"], abbr: "VIO", color: "#8fb3d9", color2: "#2a3550" },
       { name: "桧皮道馆", leader: "阿笔", type: "虫", badge: "Hive", types: ["Bug"], abbr: "AZA", color: "#8fbf4a", color2: "#1f3512" },
@@ -31,7 +32,13 @@ export const REGIONS = [
       { name: "烟墨道馆", leader: "小椿", type: "龙", badge: "Rising", types: ["Dragon"], abbr: "BLA", color: "#7a5ad8", color2: "#241a3a" },
     ],
   },
-  { no: 3, id: "hoenn", name: "丰缘", from: 41, to: 60, available: false, gyms: [] },
+  { no: 3, id: "hoenn", name: "丰缘", from: 31, to: 45, caps: [36, 41, 45], available: false, gyms: [] },
+  { no: 4, id: "sinnoh", name: "神奥", from: 43, to: 56, caps: [47, 52, 56], available: false, gyms: [] },
+  { no: 5, id: "unova", name: "合众", from: 54, to: 66, caps: [58, 62, 66], available: false, gyms: [] },
+  { no: 6, id: "kalos", name: "卡洛斯", from: 64, to: 75, caps: [68, 72, 75], available: false, gyms: [] },
+  { no: 7, id: "alola", name: "阿罗拉", from: 73, to: 83, caps: [77, 80, 83], available: false, gyms: [] },
+  { no: 8, id: "galar", name: "伽勒尔", from: 81, to: 91, caps: [85, 88, 91], available: false, gyms: [] },
+  { no: 9, id: "paldea", name: "帕底亚", from: 89, to: 100, caps: [93, 96, 100], available: false, gyms: [] },
 ];
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -67,9 +74,10 @@ export function levelCapOf(save) {
   const reg = regionOf(save);
   const s = j.season;
   const n = badgeCountOf(save);
-  if (s?.champion || n >= 6) return reg.to;
-  if (n >= 2) return reg.from + 14;
-  return reg.from + 9;
+  const caps = reg.caps || [reg.from + 9, reg.from + 14, reg.to];
+  if (s?.champion || n >= 6) return caps[2];
+  if (n >= 2) return caps[1];
+  return caps[0];
 }
 
 /** UI 用：当前等级上限、地区、徽章与下一档提示 */
@@ -79,11 +87,12 @@ export function capInfo(save) {
   const reg = regionOf(save);
   const n = badgeCountOf(save);
   const champion = !!j.season?.champion;
+  const caps = reg.caps || [reg.from + 9, reg.from + 14, reg.to];
   let nextText;
   if (j.capExempt) nextText = "旧档兼容：不受等级上限限制";
   else if (champion) nextText = "冠军达成，前往下一地区";
-  else if (n < 2) nextText = `再拿 ${2 - n} 枚徽章 → Lv.${reg.from + 14}`;
-  else if (n < 6) nextText = `再拿 ${6 - n} 枚徽章 → Lv.${reg.to}`;
+  else if (n < 2) nextText = `再拿 ${2 - n} 枚徽章 → Lv.${caps[1]}`;
+  else if (n < 6) nextText = `再拿 ${6 - n} 枚徽章 → Lv.${caps[2]}`;
   else if (n < 8) nextText = `再拿 ${8 - n} 枚徽章 → 解锁四天王`;
   else nextText = "8 徽章达成，挑战四天王";
   return {

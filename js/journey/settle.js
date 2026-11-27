@@ -6,21 +6,21 @@
  *   - 四天王胜利：额外 +400 币；地区冠军额外 +400 币
  * XP：胜 12+分差，按关卡 5.0/7.0/8.0 缩放；负 25（模拟失败 0）；模拟 ×0.8。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=709";
-import { rollGrowth } from "../../engine/growth.js?v=709";
-import { writeSave, addMon, hasDex, markSeen } from "../storage.js?v=709";
-import { monPrice } from "../systems/shop.js?v=709";
-import { ACHV } from "../systems/achv.js?v=709";
-import { bumpDaily } from "../ui/earn.js?v=709";
-import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=709";
-import { activeBonds, starterIds, ITEM_TYPES, LEGENDARY_DEX, growthZh, rarityOf } from "../systems/build.js?v=709";
-import { offerLegendReward } from "./legend.js?v=709";
-import { syncAcquireLevel } from "../systems/acquire.js?v=709";
-import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=709";
-import { ensureCareerStats } from "../systems/career.js?v=709";
-import { levelCapOf } from "./regions.js?v=709";
-import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=709";
-import { routePlanFor } from "./route-plan.js?v=709";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=710";
+import { rollGrowth } from "../../engine/growth.js?v=710";
+import { writeSave, addMon, hasDex, markSeen } from "../storage.js?v=710";
+import { monPrice } from "../systems/shop.js?v=710";
+import { ACHV } from "../systems/achv.js?v=710";
+import { bumpDaily } from "../ui/earn.js?v=710";
+import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=710";
+import { activeBonds, starterIds, ITEM_TYPES, LEGENDARY_DEX, growthZh, rarityOf } from "../systems/build.js?v=710";
+import { offerLegendReward } from "./legend.js?v=710";
+import { syncAcquireLevel } from "../systems/acquire.js?v=710";
+import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=710";
+import { ensureCareerStats } from "../systems/career.js?v=710";
+import { levelCapOf } from "./regions.js?v=710";
+import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=710";
+import { routePlanFor } from "./route-plan.js?v=710";
 
 const CONTRACT_DISCOUNT = 1; // 合同按商店原价出售，不再打折
 // S31：每场胜利 35% 概率出现合同；连续 3 胜未出，下一场必出

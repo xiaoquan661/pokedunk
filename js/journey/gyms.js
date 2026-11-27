@@ -2,7 +2,7 @@
  * journey/gyms.js —— 八馆 + 四天王配置（pokedunk-v2）
  * 从 match-screen.js 抽出，供主线与比赛屏共用。
  */
-import { LEAGUE_GYMS, buildPlayer, POKEMON_LIST } from "../../engine/readable/play-core.js?v=709";
+import { LEAGUE_GYMS, buildPlayer, POKEMON_LIST } from "../../engine/readable/play-core.js?v=710";
 
 const GYM_DEXES = {
   Rock: [95, 111, 74, 138, 247],
@@ -42,13 +42,23 @@ export const GYM_ROSTERS = {
 };
 
 /**
- * 首个地区的原始目标平均战力：
- * 60 / 63 / 66 / 69 / 72 / 75 / 78 / 81，四天王 88。
- * 下面的加成是把各馆原版阵容校准到该目标后反推的值。
- * 进入下一地区后 +2 全属性（由 season.js 的 extra 注入）。
+ * 九地区共用 Lv.1–100，馆主 OVR 也必须共用 55–99 的预算。
+ * 每地区按「8 馆 + 四天王」留出一段，不能再用关都 60–81 → 城都 85–98 的写法，
+ * 否则第三地区就会撞上 99 上限。
  */
-export const GYM_TARGETS = { 1: 60, 2: 63, 3: 66, 4: 69, 5: 72, 6: 75, 7: 78, 8: 81, elite: 88 };
-export const GYM_BONUS = { 1: -3, 2: -4, 3: -7, 4: 2, 5: 2, 6: -1, 7: 3, 8: 2, elite: 2 };
+export const GYM_TARGETS_BY_REGION = {
+  kanto: [55, 57, 59, 61, 63, 65, 67, 70, 73],
+  johto: [67, 69, 70, 72, 73, 75, 76, 77, 81],
+  hoenn: [75, 77, 79, 80, 81, 82, 83, 84, 86],
+  sinnoh: [81, 82, 83, 84, 85, 86, 87, 88, 90],
+  unova: [85, 86, 87, 88, 89, 90, 91, 92, 93],
+  kalos: [89, 90, 91, 92, 93, 94, 94, 95, 96],
+  alola: [92, 93, 94, 95, 95, 96, 96, 97, 98],
+  galar: [94, 95, 96, 96, 97, 97, 98, 98, 99],
+  paldea: [96, 97, 97, 98, 98, 99, 99, 99, 99],
+};
+export const GYM_TARGETS = { 1: 55, 2: 57, 3: 59, 4: 61, 5: 63, 6: 65, 7: 67, 8: 70, elite: 73 };
+export const GYM_BONUS = { 1: -7, 2: -9, 3: -12, 4: -5, 5: -5, 6: -9, 7: -6, 8: -7, elite: -10 };
 
 /** 城都八馆 + 四天王阵容（原作代表阵容） */
 const JOHTO_ROSTERS = {
@@ -64,8 +74,8 @@ const JOHTO_ROSTERS = {
 };
 const GYM_BONUS_BY_REGION = {
   kanto: GYM_BONUS,
-  // 城都基础阵容 OVR 偏低，用馆序加成拉成 85 → 94，四天王 98
-  johto: { 1: 18, 2: 23, 3: 15, 4: 11, 5: 12, 6: 15, 7: 15, 8: 20, elite: 14 },
+  // 城都目标 67 → 77，四天王 81；为丰缘及以后留出 78–99 的空间
+  johto: { 1: 4, 2: 7, 3: 1, 4: -2, 5: -2, 6: 0, 7: 1, 8: 0, elite: -3 },
 };
 const GYM_ROSTERS_BY_REGION = { kanto: GYM_ROSTERS, johto: JOHTO_ROSTERS };
 
