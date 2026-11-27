@@ -458,7 +458,7 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 .tab-shell .tour-bar{height:5px;margin:10px 0 0;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}
 .tab-shell .tour-bar i{display:block;height:100%;border-radius:3px;background:var(--r-green,#b8e63c)}
 .tab-shell .tour-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
-.tab-shell .tour-foot small{flex:1;min-width:0;font-size:9px;line-height:1.4;color:var(--text-dim,#9a9a9a)}
+.tab-shell .tour-foot small{flex:1;min-width:0;font-size:9px;line-height:1.4;color:var(--text-dim,#9a9a9a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab-shell .tour-foot .pk-btn-gold{flex:0 0 auto;width:auto;min-width:96px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:7px 14px;font-size:11px}
 
 /* 新手之路：冒险页顶部入口 */
