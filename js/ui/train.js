@@ -1,32 +1,28 @@
 /**
- * ui/train.js —— 培养页（S16）
- * 两个 tab：
+ * ui/train.js —— 精灵 Tab 的草地与培养强化（S16 / S112）
  *   草地：SVG 草坪场景，拥有的精灵可直接拖上草地挂机（2 经验/分钟，无上限）；拖出草地即收回
- *   训练：给精灵分配训练点（自由点 / 返还点 / 购买点）+ 一键推荐 + 广告 +5 + 重置
+ *   培养强化：给精灵分配训练点（自由点 / 返还点 / 购买点）+ 一键推荐 + 广告 +5 + 重置
+ * 两个功能已拆成精灵 Tab 下的独立二级页，不再共用页内分段 Tab。
  */
-import { loadSave, writeSave } from "../storage.js?v=717";
-import { gameAudio } from "../platform/audio.js?v=717";
+import { loadSave, writeSave } from "../storage.js?v=718";
+import { gameAudio } from "../platform/audio.js?v=718";
 import { watchRewardedAd } from "../platform/ads.js";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=717";
-import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=717";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=718";
+import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=718";
 import {
   STAT_KEYS, STAT_ZH, growthStats, mainOVR, trainCaps, trainPrice, trainStat, resetTrain,
   ITEM_TYPES, itemCount, useItem,
-} from "../systems/build.js?v=717";
+} from "../systems/build.js?v=718";
 import {
   grassState, grassCandidates, placeOnGrass, collectGrass, removeFromGrass, isStarter,
-} from "../systems/grass.js?v=717";
-import { openDetail } from "./detail.js?v=717";
+} from "../systems/grass.js?v=718";
+import { openDetail } from "./detail.js?v=718";
 
 const AD_TRAIN_MAX = 3;
 const AD_TRAIN_POINTS = 10;
 const POS_CN = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
 
 const CSS = `
-.tn-tabs{display:flex;gap:6px;margin:8px 0 10px}
-.tn-tabs button{flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--line,rgba(255,255,255,.14));
-  background:rgba(0,0,0,.2);color:var(--text-dim);font:700 12px var(--sport)}
-.tn-tabs button.on{border-color:var(--gold);color:var(--gold);background:rgba(245,197,66,.14)}
 /* —— 草坪场景 —— */
 .gs-field{position:relative;height:196px;border-radius:10px;overflow:hidden;border:1px solid rgba(103,196,120,.4);background:#0d2418}
 .gs-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -427,13 +423,14 @@ let pendingFocus = null;
 /** 从精灵详情页「去升级」进入：下一次渲染直接定位到培养强化 + 对应精灵 */
 export function focusTrainMon(monId) { pendingFocus = monId; }
 
-export function renderTrain(page, save) {
+export function renderTrain(page, save, mode = "grass") {
   ensureCss();
   save = loadSave() || save;
   const ui = page.__trainUI ||= {
     tab: "grass", selGrass: null, selMon: null, pickOpen: false, noClick: 0,
   };
   ui.selMon ??= null;
+  ui.tab = mode === "train" ? "train" : "grass";
   if (pendingFocus != null && save.mons?.[pendingFocus]) {
     ui.tab = "train";
     ui.selMon = pendingFocus;
@@ -730,14 +727,11 @@ export function renderTrain(page, save) {
 
   function draw() {
     save = loadSave() || save;
+    const grass = ui.tab === "grass";
     page.innerHTML = `
-      <div class="page-head"><button class="back" data-back>‹</button><h2>培养</h2><span class="count">${team.length + save.box.length} 只</span></div>
-      <p class="page-sub">草地挂机升级 · 训练加点与药剂强化</p>
-      <div class="tn-tabs">
-        <button data-tab="grass" class="${ui.tab === "grass" ? "on" : ""}">草地</button>
-        <button data-tab="train" class="${ui.tab === "train" ? "on" : ""}">培养强化</button>
-      </div>
-      ${ui.tab === "grass" ? drawGrass() : drawTrain()}
+      <div class="page-head"><h2>${grass ? "草地" : "培养强化"}</h2><span class="count">${team.length + save.box.length} 只</span></div>
+      <p class="page-sub">${grass ? "把精灵放上草地挂机升级 · 2 经验/分钟" : "训练加点与药剂强化"}</p>
+      ${grass ? drawGrass() : drawTrain()}
     `;
   }
 
@@ -745,9 +739,6 @@ export function renderTrain(page, save) {
     page.__trainBound = true;
     page.addEventListener("click", (e) => {
       if (e.target.closest("[data-back]")) { page.dispatchEvent(new CustomEvent("page-back")); return; }
-
-      const tabBtn = e.target.closest("[data-tab]");
-      if (tabBtn) { ui.tab = tabBtn.dataset.tab; draw(); return; }
 
       // —— 草地 ——
       if (Date.now() < (ui.noClick || 0)) return;
@@ -879,7 +870,7 @@ export function renderTrain(page, save) {
         const fresh = loadSave() || save;
         const mon = fresh.mons[ui.selMon];
         if (!mon) return;
-        openDetail(mon.dex, ui.selMon, () => renderTrain(page, loadSave() || fresh));
+        openDetail(mon.dex, ui.selMon, () => renderTrain(page, loadSave() || fresh, "train"));
         return;
       }
     });
