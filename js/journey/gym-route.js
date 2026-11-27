@@ -5,17 +5,18 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=699";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=699";
-import { pickGymRoster } from "./gyms.js?v=699";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=699";
-import { leagueInfo } from "./season.js?v=699";
-import { regionOf } from "./regions.js?v=699";
-import { starterIds } from "../systems/build.js?v=699";
-import { loadSet } from "../ui/settings.js?v=699";
-import { grantXp } from "../systems/xp.js?v=699";
-import { bumpDaily } from "../ui/earn.js?v=699";
-import { ACHV } from "../systems/achv.js?v=699";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=700";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=700";
+import { pickGymRoster } from "./gyms.js?v=700";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=700";
+import { leagueInfo } from "./season.js?v=700";
+import { regionOf } from "./regions.js?v=700";
+import { starterIds } from "../systems/build.js?v=700";
+import { loadSet } from "../ui/settings.js?v=700";
+import { grantXp } from "../systems/xp.js?v=700";
+import { bumpDaily } from "../ui/earn.js?v=700";
+import { ACHV } from "../systems/achv.js?v=700";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=700";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -79,6 +80,12 @@ export function routeForGym(gym) {
   return WILD_ROUTES.find((r) => r.id === "grass") || WILD_ROUTES[0];
 }
 
+/** 路线野生等级按馆序走，不再跟路线属性等级带走 */
+export function routeForVenue(gym, venue) {
+  const band = routeWildBand(venue);
+  return { ...routeForGym(gym), minLevel: band.min, maxLevel: band.max };
+}
+
 /** 路线第一步：野生宝可梦 1v1；monId 可指定首发，未传则用首发第一位 */
 export function buildRouteWild(save, monId = null) {
   const st = routeState(save);
@@ -86,7 +93,7 @@ export function buildRouteWild(save, monId = null) {
   const ids = starterIds(save);
   if (!ids.length) return null;
   const cur = st.steps[st.step];
-  const route = { ...routeForGym(st.gym), name: cur.title };
+  const route = { ...routeForVenue(st.gym, st.info.venue), name: cur.title };
   const opp = pickWildOpponent(save, route);
   const leadId = ids.find((id) => String(id) === String(monId)) || ids[0];
   const cfg = buildWildMatch(save, route, leadId, opp);
@@ -140,7 +147,10 @@ export function recordRouteWild(save, engine, stage, quit = false) {
   const won = !quit && !!engine && engine.score[0] > engine.score[1];
   const opp = stage?.opp;
   const monId = stage?.monId;
-  const r = recordWildResult(save, { won, opp, monId, engine });
+  const st = routeState(save);
+  const plan = st ? routePlanFor(st.info.venue) : null;
+  const xp = plan ? (won ? plan.wildXp : Math.round(plan.wildXp * 0.25)) : undefined;
+  const r = recordWildResult(save, { won, opp, monId, engine, xp });
   if (won) advance(save, stage?.step ?? 0);
   return { ...r, won };
 }
@@ -153,7 +163,9 @@ export function recordRouteMinor(save, engine, stage, quit = false) {
   const margin = Math.min(10, Math.abs(myScore - oppScore));
   const coins = won ? 35 + margin * 2 : 5;
   save.coins = (save.coins || 0) + coins;
-  const xp = won ? 18 + margin * 3 : 6;
+  const st = routeState(save);
+  const plan = st ? routePlanFor(st.info.venue) : null;
+  const xp = plan ? (won ? plan.trainerXp : Math.round(plan.trainerXp * 0.25)) : (won ? 18 + margin * 3 : 6);
   const events = [];
   for (const id of starterIds(save)) {
     const mon = save.mons?.[id];

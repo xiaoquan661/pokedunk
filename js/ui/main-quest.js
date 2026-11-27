@@ -3,16 +3,16 @@
  * 视觉结构：当前目标大卡 → 8 馆节点轴 → 接下来 → 底部固定操作栏。
  * 目标：玩家不滚动也能回答「我在哪 / 下一步做什么 / 奖励是什么」。
  */
-import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=699";
-import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=699";
-import { routeState, routeForGym } from "../journey/gym-route.js?v=699";
-import { wildRoutePool } from "../journey/wild.js?v=699";
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=699";
-import { loadSave, writeSave } from "../storage.js?v=699";
-import { teamPower } from "../systems/build.js?v=699";
-import { leagueSummary } from "../journey/league.js?v=699";
-import { GYM_BADGES, badgeMedal } from "./badges.js?v=699";
-import { ICON } from "./icons.js?v=699";
+import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=700";
+import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=700";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=700";
+import { wildRoutePool } from "../journey/wild.js?v=700";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=700";
+import { loadSave, writeSave } from "../storage.js?v=700";
+import { teamPower } from "../systems/build.js?v=700";
+import { leagueSummary } from "../journey/league.js?v=700";
+import { GYM_BADGES, badgeMedal } from "./badges.js?v=700";
+import { ICON } from "./icons.js?v=700";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -25,7 +25,7 @@ const shortVenue = (name) => String(name || "").replace(/道馆$/, "");
 function gymChapter(index) {
   const base = LEAGUE_GYMS[index];
   if (!base) return null;
-  const route = routeForGym(base);
+  const route = routeForVenue(base, index);
   const pool = wildRoutePool(route);
   const target = 45 + ((route.minLevel + route.maxLevel) / 2) * 1.2;
   const picks = pool.slice()
