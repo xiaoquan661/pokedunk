@@ -6,12 +6,12 @@
  *   - 看广告双倍（每日 1 次）
  * 收取后写回存档，并用 existing grass report 展示升级/进化汇总。
  */
-import { loadSave, writeSave } from "../storage.js?v=715";
-import { watchRewardedAd } from "../platform/ads.js?v=715";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=715";
-import { gameAudio } from "../platform/audio.js?v=715";
-import { claimOfflineGrass } from "../systems/grass.js?v=715";
-import { showGrassReport } from "./grass-report.js?v=715";
+import { loadSave, writeSave } from "../storage.js?v=716";
+import { watchRewardedAd } from "../platform/ads.js?v=716";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=716";
+import { gameAudio } from "../platform/audio.js?v=716";
+import { claimOfflineGrass } from "../systems/grass.js?v=716";
+import { showGrassReport } from "./grass-report.js?v=716";
 
 const OFFLINE_CSS = `
 .offline-card .off-lead{margin:0 0 10px;font-size:10.5px;line-height:1.5;color:var(--text-dim)}

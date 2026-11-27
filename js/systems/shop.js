@@ -7,11 +7,12 @@
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
 import { getPokemon } from "../../engine/data/pokemon.js";
-import { addMon, hasDex, writeSave } from "../storage.js?v=715";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=715";
-import { facilityState } from "./badge-unlocks.js?v=715";
-import { minAcquireLevel } from "./acquire.js?v=715";
-import { levelCapOf } from "../journey/regions.js?v=715";
+import { addMon, hasDex, writeSave } from "../storage.js?v=716";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=716";
+import { facilityState } from "./badge-unlocks.js?v=716";
+import { minAcquireLevel } from "./acquire.js?v=716";
+import { levelCapOf } from "../journey/regions.js?v=716";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=716";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -176,10 +177,16 @@ function rollShop(save) {
   items.push({ t: "egg", tier: "premium", dex: rollEggDex(save, "premium"), price: EGG_TIERS.premium.price });
   items.push({ t: "berry", tier: "normal", price: PRICES.berry });
   items.push({ t: "berry", tier: "premium", price: PRICES.berryPremium });
+  const badges = (save.journey?.season?.badges || []).filter((b) => b !== "champion").length;
+  const evoPool = evoItemsForRegion(Number(save.journey?.regionNo) || 1, badges);
+  if (evoPool.length) {
+    const evo = evoPool[Math.floor(Math.random() * evoPool.length)];
+    items.push({ t: "evo", itemId: evo.id, price: evo.price });
+  }
   const day = todayStr();
   const sameDay = save.shop?.date === day;
   const bought = sameDay ? { ...emptyBought(), ...(save.shop.bought || {}) } : emptyBought();
-  save.shop = { date: day, genV: 6, slots: items, soldFlags: {}, adDay: save.shop?.adDay || null, freeDay: save.shop?.freeDay || null, bought };
+  save.shop = { date: day, genV: 7, slots: items, soldFlags: {}, adDay: save.shop?.adDay || null, freeDay: save.shop?.freeDay || null, bought };
 }
 
 /** 懒刷新：跨天重摇货架（写回 save.shop） */
@@ -187,7 +194,7 @@ function shopEnsure(save) {
   const slots = Array.isArray(save.shop?.slots) ? save.shop.slots : [];
   const hasPremium = slots.some((it) => it.t === "egg" && it.tier === "premium");
   const hasLegendMon = slots.some((it) => it.t === "mon" && LEGENDARY_DEX.has(it.dex));
-  if (save.shop && save.shop.date === todayStr() && save.shop.genV === 6 && hasPremium && !hasLegendMon) {
+  if (save.shop && save.shop.date === todayStr() && save.shop.genV === 7 && hasPremium && !hasLegendMon) {
     save.shop.bought = { ...emptyBought(), ...(save.shop.bought || {}) };
     return;
   }
@@ -260,6 +267,9 @@ export function shopList(save) {
       type: it.t,
       tier: it.tier || null,
       dex: it.dex ?? null,
+      itemId: it.itemId ?? null,
+      name: it.itemId ? EVO_ITEMS[it.itemId]?.name : null,
+      desc: it.itemId ? EVO_ITEMS[it.itemId]?.desc : null,
       // 精灵价实时按 OVR 档位计算，避免旧货架沿用历史价格；新手之路走特惠价
       price: it.t === "mon" ? priceFor(save, it.dex) : it.price,
       ovr: it.t === "mon" ? getPokemon(it.dex).ovr : null,
@@ -294,6 +304,16 @@ export function shopBuy(save, slot) {
   }
 
   if (isPremiumAd(it)) return { ok: false, error: "高级商品需看广告领取" };
+
+  if (it.t === "evo") {
+    const def = EVO_ITEMS[it.itemId];
+    if (!def) return { ok: false, error: "未知进化道具" };
+    if (save.coins < it.price) return { ok: false, error: "篮球币不足" };
+    save.coins -= it.price;
+    save.bag.items ||= {};
+    save.bag.items[it.itemId] = (save.bag.items[it.itemId] || 0) + 1;
+    return { ok: true, kind: "evo", itemId: it.itemId, name: def.name, count: save.bag.items[it.itemId] };
+  }
 
   if (it.t === "egg") {
     save.eggs.stock ||= [];

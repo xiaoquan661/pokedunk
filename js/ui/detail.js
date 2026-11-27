@@ -5,20 +5,21 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=715";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=716";
 import {
   STAT_KEYS, growthStats, mainOVR, versatility, rarityOf, RARITY_COLOR, posMult,
   growthZh, recommendedPositions,
-} from "../systems/build.js?v=715";
-import { rollGrowth } from "../../engine/growth.js?v=715";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=715";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=715";
-import { BERRY_XP } from "../systems/shop.js?v=715";
-import { bumpDaily } from "./earn.js?v=715";
-import { playEvolve } from "./anim.js?v=715";
-import { ICON } from "./icons.js?v=715";
-import { levelCapOf } from "../journey/regions.js?v=715";
+} from "../systems/build.js?v=716";
+import { rollGrowth } from "../../engine/growth.js?v=716";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=716";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=716";
+import { BERRY_XP } from "../systems/shop.js?v=716";
+import { bumpDaily } from "./earn.js?v=716";
+import { playEvolve } from "./anim.js?v=716";
+import { ICON } from "./icons.js?v=716";
+import { levelCapOf } from "../journey/regions.js?v=716";
 import { EVOLUTIONS } from "../../engine/data/evolutions.js";
+import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=716";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
@@ -49,11 +50,13 @@ function evoFamily(dex) {
   for (let d = 0; d < 4; d++) {
     const next = [];
     const lv = new Set();
+    let itemTier = false;
     for (const id of tiers[d]) {
       const ev = EVOLUTIONS[id];
       if (!ev) continue;
       for (const to of ev.to) {
-        lv.add(ev.level);
+        if (evoItemFor(Number(id), to)) itemTier = true;
+        else lv.add(ev.level);
         if (!depth.has(to)) {
           depth.set(to, d + 1);
           next.push(to);
@@ -61,7 +64,7 @@ function evoFamily(dex) {
       }
     }
     if (!next.length) break;
-    levels.push([...lv].sort((a, b) => a - b));
+    levels.push(itemTier && !lv.size ? ["道具"] : [...lv].sort((a, b) => a - b));
     tiers.push(next);
   }
   return { tiers, levels };
@@ -78,18 +81,24 @@ function evoHtml(dex, save) {
     const cur = id === dex;
     // 已结缘或赛场上遇见过才显示立绘与名字；否则剪影 + 问号
     const has = !!seen[id] || !!encountered[id] || owned.has(id);
+    const parent = Object.keys(EVOLUTIONS).find((k) => EVOLUTIONS[k].to.includes(id));
+    const item = parent ? evoItemFor(Number(parent), id) : null;
+    const need = item ? ` · 需${EVO_ITEMS[item]?.name || "道具"}` : "";
     return `<button type="button" class="evo-node${cur ? " cur" : ""}${has ? "" : " sil"}" data-evo="${id}"${cur || !has ? " disabled" : ""}>
       <img src="./sprites/${id}.png" alt="" loading="lazy">
       <b>${has ? monName(id) : "？？？"}</b>
-      <small>${cur ? "当前形态" : has ? "点击查看" : "尚未发现"}</small>
+      <small>${cur ? "当前形态" : has ? `点击查看${need}` : "尚未发现"}</small>
     </button>`;
   };
   let out = "";
   tiers.forEach((tier, i) => {
-    if (i > 0) out += `<span class="evo-arrow"><small>Lv.${levels[i - 1].join("/")}</small><i>›</i></span>`;
+    if (i > 0) {
+      const lv = levels[i - 1].join("/");
+      out += `<span class="evo-arrow"><small>${lv === "道具" ? "道具" : `Lv.${lv}`}</small><i>›</i></span>`;
+    }
     out += tier.map(node).join("");
   });
-  return `<div class="dsec">进化 <small>到达等级后在详情页手动进化</small></div><div class="evo-chain">${out}</div>`;
+  return `<div class="dsec">进化 <small>到达等级或使用对应道具后在详情页手动进化</small></div><div class="evo-chain">${out}</div>`;
 }
 
 let toastTimer = null;
@@ -168,10 +177,8 @@ export function openDetail(dexNo, monId = null, onClose = null) {
   const maxed = mon ? mon.level >= 99 : true;
   const feedN = !mon || maxed || (berries.berryNormal || 0) <= 0;
   const feedP = !mon || maxed || (berries.berryPremium || 0) <= 0;
-  const evo = EVOLUTIONS[dexNo];
   const evolveCap = levelCapOf(save);
-  const canEvolve = !!(mon && evo && mon.level >= evo.level && evo.to.length && mon.level <= evolveCap);
-  const evoTarget = canEvolve ? evo.to[0] : null;
+  const evoOptions = mon ? evoOptionsFor(mon, save, evolveCap) : [];
 
   const xpHtml = mon
     ? `<div class="detail-xp"><div class="row"><b>Lv.${mon.level}</b><span>经验 ${mon.xp} / ${xpToNext(mon.level)}</span></div>
@@ -205,7 +212,10 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       ${specialHtml}
       ${xpHtml}
       ${mon ? `<div class="dsec">养成与调动</div>
-      ${canEvolve ? `<div class="dact-row"><button class="dbtn b" data-do-evolve style="border-color:var(--gold,#f5c542);color:var(--gold,#f5c542)">进化！${monName(evoTarget)}</button></div>` : ""}
+      ${(() => {
+        const shown = evoOptions.filter((o) => o.item || o.ready);
+        return shown.length ? `<div class="dact-row" style="flex-wrap:wrap">${shown.map((o) => `<button class="dbtn b" data-do-evolve="${o.to}"${o.ready ? "" : " disabled"} style="border-color:var(--gold,#f5c542);color:var(--gold,#f5c542)">进化！${monName(o.to)}${o.item ? `（${o.itemName}）` : ""}</button>`).join("")}</div>` : "";
+      })()}
       <div class="dact-row">
         <button class="dbtn b" data-feed="normal"${feedN ? " disabled" : ""}><span class="btn-ico">${ICON.berry}</span>普通树果 +${BERRY_XP.normal} XP（×${berries.berryNormal || 0}）</button>
         <button class="dbtn b" data-feed="premium"${feedP ? " disabled" : ""}><span class="btn-ico">${ICON.berry}</span>高级树果 +${BERRY_XP.premium} XP（×${berries.berryPremium || 0}）</button>
@@ -229,15 +239,17 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       }
       return;
     }
-    if (e.target.closest("[data-do-evolve]") && mon) {
-      const evoNow = EVOLUTIONS[mon.dex];
-      if (!evoNow || mon.level < evoNow.level || !evoNow.to?.length || mon.level > levelCapOf(save)) return;
+    const evolveBtn = e.target.closest("[data-do-evolve]");
+    if (evolveBtn && mon) {
+      const targetDex = Number(evolveBtn.dataset.doEvolve);
+      const opt = evoOptionsFor(mon, save, levelCapOf(save)).find((o) => o.to === targetDex);
+      if (!opt?.ready) return toast(opt?.reason || "当前无法进化");
       const oldDex = mon.dex;
       const oldName = monName(oldDex);
-      const targetDex = evoNow.to[0];
       const merged = mergeOwnedSpecies(save, monId, targetDex);
       const r = recordEvolution(save, monId, targetDex);
       if (!r.ok) return toast("进化失败：" + r.error);
+      if (opt.item) consumeEvoItem(save, opt.item);
       writeSave(save);
       ov.remove();
       const newDex = r.newDex;
@@ -246,7 +258,7 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       playEvolve({
         oldDex, newDex,
         title: `进化！${oldName} → ${newName}`,
-        sub: `Lv.${mon.level} · ${merged?.merged ? "与已有同种融合，训练点已返还" : "位置已随形态更新"}`,
+        sub: `Lv.${mon.level}${opt.item ? ` · 消耗${opt.itemName}` : ""} · ${merged?.merged ? "与已有同种融合，训练点已返还" : "位置已随形态更新"}`,
         changes: [],
         onSkipAll: done,
       }, done);

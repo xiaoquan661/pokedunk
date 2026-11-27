@@ -126,6 +126,13 @@ export const ICON = {
   potionBoard: svg(potionBody("ic-potion-board", "#b9f0a8", "#2f9f4a",
     `<rect x="9.2" y="11.6" width="5.6" height="3.4" rx=".6" fill="#eafff0" stroke="#12561f" stroke-width="1"/>` +
     `<path d="M11.2 15v2.2M12.8 15v2.2" stroke="#12561f" stroke-width="1"/>`)),
+  /* 进化石/进化道具：钻石徽章 */
+  stone: svg(
+    grad("ic-stone", "#cfe8ff", "#5b7fd8") +
+      `<path d="M12 2.8l7.2 5.1 2.4 7.4-6.1 5.5h-7l-6.1-5.5 2.4-7.4z" fill="url(#ic-stone)" stroke="#27356b" stroke-width="1.6" stroke-linejoin="round"/>` +
+      `<path d="M12 3.1v17.5M4.8 8.1l14.4 0M6.1 15.2l11.8 0M7.9 6.2l4.1 3.1 4.1-3.1M7.9 18l4.1-3.1 4.1 3.1" fill="none" stroke="#eaf3ff" stroke-width="1" opacity=".65"/>` +
+      `<path d="M8.8 6.1l1.6-2.2 1.6 2.2" fill="#fff" opacity=".7"/>`
+  ),
   /* 孵蛋加速券 */
   ticket: svg(
     grad("ic-ticket", "#9fe0ff", "#2f7fc9") +
