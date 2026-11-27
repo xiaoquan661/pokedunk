@@ -4,13 +4,13 @@
  * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了它加入，参赛精灵获得 XP。
  * 不推进主线、不计生涯战绩、不发合同；每天 3 次，广告 +1 次。
  */
-import { POKEMON_LIST, getPokemon } from "../../engine/readable/play-core.js?v=701";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=701";
-import { addMon, hasDex } from "../storage.js?v=701";
-import { grantXp } from "../systems/xp.js?v=701";
-import { bumpDaily } from "../ui/earn.js?v=701";
-import { ACHV } from "../systems/achv.js?v=701";
-import { facilityState } from "../systems/badge-unlocks.js?v=701";
+import { POKEMON_LIST, getPokemon } from "../../engine/readable/play-core.js?v=702";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=702";
+import { addMon, hasDex } from "../storage.js?v=702";
+import { grantXp } from "../systems/xp.js?v=702";
+import { bumpDaily } from "../ui/earn.js?v=702";
+import { ACHV } from "../systems/achv.js?v=702";
+import { facilityState } from "../systems/badge-unlocks.js?v=702";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;

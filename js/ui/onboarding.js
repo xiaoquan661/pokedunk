@@ -4,7 +4,7 @@
  * 比赛内操作仍使用原有 rookie-guide，不在这里重复。
  * 状态：save.guide = { v: 1, step: 0, done: false }
  */
-import { loadSave, writeSave } from "../storage.js?v=701";
+import { loadSave, writeSave } from "../storage.js?v=702";
 
 const STEPS = [
   {
@@ -44,9 +44,9 @@ const STEPS = [
   },
   {
     screen: "home",
-    target: '[data-nav-tab="team"]',
-    title: "生涯统计",
-    text: "生涯统计在「球队」Tab 的二级导航里，汇总执教战绩、场均得失分、连胜、总冠军，以及球员场均数据和图鉴/队伍收集。",
+    target: '[data-nav-tab="dex"]',
+    title: "档案与生涯",
+    text: "「档案」Tab 汇总图鉴、成就与生涯统计；生涯分类里可以查看执教战绩、场均得失分、连胜、总冠军，以及球员场均数据和图鉴/队伍收集。",
     action: "下一步",
   },
   {
@@ -60,7 +60,7 @@ const STEPS = [
     screen: "home",
     target: '[data-adv="route"]',
     title: "开始比赛",
-    text: "冒险页会高亮当前道馆；点「查看当前关卡」进入对手阵容与首发选择，再开始比赛。赛前对阵、结算和四天王规则写在「设置 → 说明」里。",
+    text: "冒险页会高亮当前道馆；点「查看当前关卡」打开路线弹窗，选择对手阵容与首发后开始比赛。赛前对阵、结算和四天王规则写在「导引 → 说明」里。",
     action: "完成引导",
   },
 ];
