@@ -5,19 +5,19 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=712";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=713";
 import {
   STAT_KEYS, growthStats, mainOVR, versatility, rarityOf, RARITY_COLOR, posMult,
   growthZh, recommendedPositions,
-} from "../systems/build.js?v=712";
-import { rollGrowth } from "../../engine/growth.js?v=712";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=712";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=712";
-import { BERRY_XP } from "../systems/shop.js?v=712";
-import { bumpDaily } from "./earn.js?v=712";
-import { playEvolve } from "./anim.js?v=712";
-import { ICON } from "./icons.js?v=712";
-import { levelCapOf } from "../journey/regions.js?v=712";
+} from "../systems/build.js?v=713";
+import { rollGrowth } from "../../engine/growth.js?v=713";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=713";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=713";
+import { BERRY_XP } from "../systems/shop.js?v=713";
+import { bumpDaily } from "./earn.js?v=713";
+import { playEvolve } from "./anim.js?v=713";
+import { ICON } from "./icons.js?v=713";
+import { levelCapOf } from "../journey/regions.js?v=713";
 import { EVOLUTIONS } from "../../engine/data/evolutions.js";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
@@ -169,7 +169,8 @@ export function openDetail(dexNo, monId = null, onClose = null) {
   const feedN = !mon || maxed || (berries.berryNormal || 0) <= 0;
   const feedP = !mon || maxed || (berries.berryPremium || 0) <= 0;
   const evo = EVOLUTIONS[dexNo];
-  const canEvolve = !!(mon && evo && mon.level >= evo.level && evo.to.length);
+  const evolveCap = levelCapOf(save);
+  const canEvolve = !!(mon && evo && mon.level >= evo.level && evo.to.length && mon.level <= evolveCap);
   const evoTarget = canEvolve ? evo.to[0] : null;
 
   const xpHtml = mon
@@ -230,7 +231,7 @@ export function openDetail(dexNo, monId = null, onClose = null) {
     }
     if (e.target.closest("[data-do-evolve]") && mon) {
       const evoNow = EVOLUTIONS[mon.dex];
-      if (!evoNow || mon.level < evoNow.level || !evoNow.to?.length) return;
+      if (!evoNow || mon.level < evoNow.level || !evoNow.to?.length || mon.level > levelCapOf(save)) return;
       const oldDex = mon.dex;
       const oldName = monName(oldDex);
       const targetDex = evoNow.to[0];

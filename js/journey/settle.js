@@ -6,29 +6,29 @@
  *   - 四天王胜利：额外 +400 币；地区冠军额外 +400 币
  * XP：胜 12+分差，按关卡 5.0/7.0/8.0 缩放；负 25（模拟失败 0）；模拟 ×0.8。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=712";
-import { rollGrowth } from "../../engine/growth.js?v=712";
-import { writeSave, addMon, hasDex, markSeen } from "../storage.js?v=712";
-import { monPrice } from "../systems/shop.js?v=712";
-import { ACHV } from "../systems/achv.js?v=712";
-import { bumpDaily } from "../ui/earn.js?v=712";
-import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=712";
-import { activeBonds, starterIds, ITEM_TYPES, LEGENDARY_DEX, growthZh, rarityOf } from "../systems/build.js?v=712";
-import { offerLegendReward } from "./legend.js?v=712";
-import { syncAcquireLevel, minAcquireLevel } from "../systems/acquire.js?v=712";
-import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=712";
-import { ensureCareerStats } from "../systems/career.js?v=712";
-import { levelCapOf } from "./regions.js?v=712";
-import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=712";
-import { routePlanFor } from "./route-plan.js?v=712";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=713";
+import { rollGrowth } from "../../engine/growth.js?v=713";
+import { writeSave, addMon, hasDex, markSeen } from "../storage.js?v=713";
+import { monPrice } from "../systems/shop.js?v=713";
+import { ACHV } from "../systems/achv.js?v=713";
+import { bumpDaily } from "../ui/earn.js?v=713";
+import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=713";
+import { activeBonds, starterIds, ITEM_TYPES, LEGENDARY_DEX, growthZh, rarityOf } from "../systems/build.js?v=713";
+import { offerLegendReward } from "./legend.js?v=713";
+import { syncAcquireLevel, minAcquireLevel } from "../systems/acquire.js?v=713";
+import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=713";
+import { ensureCareerStats } from "../systems/career.js?v=713";
+import { levelCapOf } from "./regions.js?v=713";
+import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=713";
+import { routePlanFor } from "./route-plan.js?v=713";
 
 const CONTRACT_DISCOUNT = 1; // 合同按商店原价出售，不再打折
 // S31：每场胜利 35% 概率出现合同；连续 3 胜未出，下一场必出
 const CONTRACT_CHANCE = 0.35;
 const CONTRACT_PITY = 3;
 // S13：道馆战收益上调，避免“打一场不如看一条广告”；四天王同步提高
-const KIND_COIN = { league: 0.7, playoff: 1.5, final: 2.0, elite: 3.0 };
-const KIND_XP = { league: 10.0, playoff: 13.0, final: 15.0, elite: 15.0 };
+const KIND_COIN = { league: 0.7, replay: 0.35, playoff: 1.5, final: 2.0, elite: 3.0 };
+const KIND_XP = { league: 10.0, replay: 5.0, playoff: 13.0, final: 15.0, elite: 15.0 };
 
 /**
  * 战胜后的精灵合同：每场胜利按 35% 概率出现；连续 3 场胜利未出，下一场必出。
@@ -149,16 +149,20 @@ export function settleMatchResult(save, engine, gym, quit = false, simulated = f
     if (season) season.contractWins = (season.contractWins || 0) + 1;
   }
 
-  // 赛前信息（推进前读取）
-  const info = currentMatchInfo(save, mode) || {
-    kind: mode === "elite" ? "elite" : "league",
-    season: save.journey?.season?.no || 1,
-    smallName: mode === "elite" ? "四天王挑战" : "道馆战",
-    targetPower: 60,
-    gym,
-  };
-  // 道馆战经验走路线预算；四天王等仍用通用倍率
-  const routePlan = info.kind === "league" ? routePlanFor(info.venue, save.journey?.regionNo || 1) : null;
+  // 赛前信息（推进前读取）；再战直接使用调用方传入的 replayInfo
+  const info = (mode && typeof mode === "object" && mode.kind)
+    ? mode
+    : currentMatchInfo(save, mode) || {
+      kind: mode === "elite" ? "elite" : "league",
+      season: save.journey?.season?.no || 1,
+      smallName: mode === "elite" ? "四天王挑战" : "道馆战",
+      targetPower: 60,
+      gym,
+    };
+  // 道馆战/再战经验走路线预算；四天王等仍用通用倍率
+  const routePlan = ["league", "replay"].includes(info.kind)
+    ? routePlanFor(info.venue, save.journey?.regionNo || 1)
+    : null;
 
   // 0. 地区统计（颁奖用）：先补地区 OVR 基线，再累加本场我方数据
   try {
@@ -222,9 +226,12 @@ export function settleMatchResult(save, engine, gym, quit = false, simulated = f
     if (mon) xpEvents.push(...grantXp(save, id, mon, xp, anims));
   });
 
-  // 4. 主线推进（道馆/四天王），再发传说/道具
+  // 4. 主线推进（道馆/四天王），再发传说/道具；再战只给 XP/少量金币
+  const replay = info.kind === "replay";
   const seasonNo = info.season || save.journey?.season?.no || 1;
-  const advance = recordResult(save, info, { won, myScore, oppScore, sim: simulated });
+  const advance = replay
+    ? { badgeGained: null, champion: false, seasonEnded: false, legendTrack: null, nextLabel: "再战结束 · 可再次挑战" }
+    : recordResult(save, info, { won, myScore, oppScore, sim: simulated });
   // 徽章设施永久解锁（2/3/4/5/6/7/8 枚）
   try { ensureBadgeUnlocks(save); } catch {}
   if (advance.champion) {
@@ -247,27 +254,27 @@ export function settleMatchResult(save, engine, gym, quit = false, simulated = f
       if (last && last.no === se.no && awards) last.mvp = res.mvp?.name || "—";
     } catch {}
   }
-  // 5. 精灵合同：胜利后概率出现
-  const contract = won && !quit ? rollContract(save) : null;
+  // 5. 精灵合同：胜利后概率出现；再战不刷合同
+  const contract = won && !quit && !replay ? rollContract(save) : null;
 
 
-  // 战斗掉落：胜利给树果（主要奖励），道具改为 50% 概率
+  // 战斗掉落：胜利给树果（主要奖励），道具改为 50% 概率；再战只给 XP/少量金币
   let berryDrop = null;
-  if (won && !quit) {
+  if (!replay && won && !quit) {
     let normal = 1 + (margin >= 10 ? 1 : 0) + (Math.random() < 0.3 ? 1 : 0);
     let premium = Math.random() < 0.15 ? 1 : 0;
     if (simulated) { normal = Math.max(1, normal - 1); premium = 0; }
     save.bag.berryNormal = (save.bag.berryNormal || 0) + normal;
     if (premium) save.bag.berryPremium = (save.bag.berryPremium || 0) + premium;
     berryDrop = { normal, premium };
-  } else if (!quit && Math.random() < 0.25) {
+  } else if (!replay && !quit && Math.random() < 0.25) {
     // 失败也给一点安慰树果
     save.bag.berryNormal = (save.bag.berryNormal || 0) + 1;
     berryDrop = { normal: 1, premium: 0 };
   }
 
   let itemDrop = null;
-  if (won && !quit && Math.random() < 0.5) {
+  if (!replay && won && !quit && Math.random() < 0.5) {
     save.bag.items ||= {};
     const keys = Object.keys(ITEM_TYPES);
     if (Math.random() < 0.65) {
@@ -310,7 +317,7 @@ export function settleMatchResult(save, engine, gym, quit = false, simulated = f
     xpEvents,
     anims,
     badgeGained: advance.badgeGained,
-    badgeName: info.gym?.name,
+    badgeName: replay ? null : info.gym?.name,
     champion: advance.champion,
     fourKings: !!advance.fourKings,
     fourKingsJustCleared: !!advance.fourKingsJustCleared,
@@ -319,7 +326,7 @@ export function settleMatchResult(save, engine, gym, quit = false, simulated = f
     mvp: awards?.find((a) => a.key === "mvp") || null,
     seasonEnded: advance.seasonEnded,
     legendReward,
-    nextLabel: after ? after.label : (mode === "elite" ? "四天王已通关" : "主线完成"),
+    nextLabel: replay ? "再战结束 · 可再次挑战" : (after ? after.label : (mode === "elite" ? "四天王已通关" : "主线完成")),
     contract,
     simulated,
     levelKind: info.kind,

@@ -3,9 +3,9 @@
  * 四天王通关解锁本地区传说池；领取后立即写入存档。
  */
 import { getPokemon } from "../../engine/data/pokemon.js";
-import { loadSave, writeSave } from "../storage.js?v=712";
-import { claimLegendReward, dexName, LEGEND_DUPE_COINS } from "../journey/legend.js?v=712";
-import { ICON } from "./icons.js?v=712";
+import { loadSave, writeSave } from "../storage.js?v=713";
+import { claimLegendReward, dexName, LEGEND_DUPE_COINS } from "../journey/legend.js?v=713";
+import { ICON } from "./icons.js?v=713";
 
 const TYPE_ZH = {
   Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰",

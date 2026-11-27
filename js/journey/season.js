@@ -9,10 +9,10 @@
  *   contracts, contractWins, contractDry, playerStats, ovrBase, awards, mvp }
  * 旧档的 schedule / rounds / table / playoffs / byeRound / round 在读取时清理。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=712";
-import { pickGymRoster } from "./gyms.js?v=712";
-import { teamPower as buildTeamPower } from "../systems/build.js?v=712";
-import { REGIONS, ensureMainline, regionOf } from "./regions.js?v=712";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=713";
+import { pickGymRoster } from "./gyms.js?v=713";
+import { teamPower as buildTeamPower } from "../systems/build.js?v=713";
+import { REGIONS, ensureMainline, regionOf } from "./regions.js?v=713";
 
 const MAINLINE_V = 4;
 const LEGACY_KEYS = ["schedule", "scheduleSeason", "rounds", "table", "playoffs", "byeRound", "round"];
@@ -176,6 +176,33 @@ export function fourKingsInfo(save) {
     leaderRoster: roster, leaderPower: power, targetPower: power,
     attempt: (s.fourKings.attempts || 0) + 1,
     label: `四天王挑战 · 第 ${(s.fourKings.attempts || 0) + 1} 次`,
+  };
+}
+
+/** 已通关道馆再战：给经验与少量金币，不推进徽章/主线 */
+export function replayInfo(save, venue) {
+  const s = ensureSeason(save);
+  const reg = regionOf(save);
+  const i = Number(venue);
+  const row = reg.gyms?.[i];
+  const base = LEAGUE_GYMS[i];
+  if (!row || !base || !s.badges?.includes(row.badge)) return null;
+  const types = row.types || base.types;
+  const roster = pickGymRoster(i + 1, types, seasonExtra(s, reg), reg.id);
+  const power = avgOvr(roster);
+  return {
+    kind: "replay", season: s.no, venue: i,
+    key: `replay-${reg.no}-${s.no}-${i}`,
+    smallName: `再战 · 第 ${i + 1} 馆`,
+    gym: {
+      ...base, types, abbr: row.abbr || base.abbr, color: row.color || base.color, color2: row.color2 || base.color2,
+      name: row.name, leader: row.leader, typeCn: row.type, venue: i, badge: row.badge,
+    },
+    leaderRoster: roster,
+    leaderPower: power,
+    targetPower: power,
+    attempt: 1,
+    label: `${reg.name} · 再战 ${row.name} · ${row.leader}`,
   };
 }
 
