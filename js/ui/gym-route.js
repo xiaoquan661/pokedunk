@@ -3,17 +3,17 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=705";
-import { routePlanFor } from "../journey/route-plan.js?v=705";
-import { regionOf } from "../journey/regions.js?v=705";
-import { wildRoutePool } from "../journey/wild.js?v=705";
-import { buildMyRoster } from "../journey/match-screen.js?v=705";
-import { pickGymRoster } from "../journey/gyms.js?v=705";
-import { teamPower, starterIds } from "../systems/build.js?v=705";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=705";
-import { GYM_BADGES, badgeMedal } from "./badges.js?v=705";
-import { ICON } from "./icons.js?v=705";
-import { loadSave } from "../storage.js?v=705";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=709";
+import { routePlanFor } from "../journey/route-plan.js?v=709";
+import { regionOf } from "../journey/regions.js?v=709";
+import { wildRoutePool } from "../journey/wild.js?v=709";
+import { buildMyRoster } from "../journey/match-screen.js?v=709";
+import { pickGymRoster } from "../journey/gyms.js?v=709";
+import { teamPower, starterIds } from "../systems/build.js?v=709";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=709";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=709";
+import { ICON } from "./icons.js?v=709";
+import { loadSave } from "../storage.js?v=709";
 
 const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰", Fighting: "格斗", Poison: "毒", Ground: "地面", Flying: "飞行", Psychic: "超能力", Bug: "虫", Rock: "岩石", Ghost: "幽灵", Dragon: "龙", Dark: "恶", Steel: "钢", Fairy: "妖精" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "C" };
@@ -134,7 +134,7 @@ function routeMapHtml(save, st) {
 
 function matchupHtml(save, st, leadId = null) {
   const cur = st.steps[st.step];
-  const gb = GYM_BADGES[Number(st.info.venue)] || GYM_BADGES[0];
+  const gb = badgesForRegion(regionOf(save).id)[Number(st.info.venue)] || GYM_BADGES[0];
   const myRoster = buildMyRoster(save, 1);
   const coach = save.coach?.name || "我";
 
@@ -161,7 +161,7 @@ function matchupHtml(save, st, leadId = null) {
   let typeHtml = "";
 
   if (cur.kind === "wild") {
-    const route = routeForVenue(st.gym, st.info.venue);
+    const route = routeForVenue(st.gym, st.info.venue, save.journey?.regionNo || 1);
     const lead = myRoster.find((p) => String(p.saveId) === String(leadId)) || myRoster[0];
     const pool = wildRoutePool(route).slice();
     const target = 45 + ((route.minLevel + route.maxLevel) / 2) * 1.2;
@@ -184,7 +184,7 @@ function matchupHtml(save, st, leadId = null) {
     </div>`;
   } else {
     if (cur.kind === "minor") {
-      oppRoster = pickGymRoster(st.gym.gym, st.gym.types, -12);
+      oppRoster = pickGymRoster(st.gym.gym, st.gym.types, -12, st.gym.regionId);
       oppName = st.meta.trainer;
       oppSub = `路线训练家 · 战力 ${avgOvr(oppRoster)}`;
     } else {
@@ -209,7 +209,7 @@ function matchupHtml(save, st, leadId = null) {
   }
 
   const winP = winPct(winBase, winOpp);
-  const plan = routePlanFor(st.info.venue);
+  const plan = routePlanFor(st.info.venue, save.journey?.regionNo || 1);
   const winXp = cur.kind === "wild" ? plan.wildXp : cur.kind === "minor" ? plan.trainerXp : cur.kind === "leader" ? plan.leaderXp : 0;
   return `<section class="route-pms" style="--tc:${gb.color}">
     <span class="brief-stage">当前 · ${STEP_ZH[cur.kind] || "关卡"}</span>
@@ -264,7 +264,7 @@ export function openGymRoute(save, opts = {}) {
     }
     const cur = st.steps[st.step];
     const reg = regionOf(f);
-    const gb = GYM_BADGES[Number(st.info.venue)] || GYM_BADGES[0];
+    const gb = badgesForRegion(reg.id)[Number(st.info.venue)] || GYM_BADGES[0];
     const starterList = starterIds(f);
     if (!leadId || !starterList.some((id) => String(id) === String(leadId))) leadId = starterList[0] || null;
     const badgeCount = (f.journey?.season?.badges || []).filter((b) => b !== "champion").length;
@@ -275,7 +275,7 @@ export function openGymRoute(save, opts = {}) {
     const gymArt = hasArt ? {
       gym: `./assets/adventure/gym-${reg.id}-${venueNo}.webp`,
       leader: `./assets/adventure/leader-${reg.id}-${venueNo}.png`,
-      badges: reg.id === "kanto" ? "./assets/adventure/badge-kanto-1.png" : "",
+      badges: reg.id === "kanto" ? "./assets/adventure/badge-kanto-1.png" : reg.id === "johto" ? "./assets/adventure/badge-johto-1.svg" : "",
     } : null;
 
     body.innerHTML = `
@@ -353,6 +353,7 @@ export function openGymRoute(save, opts = {}) {
         .route-pms h2{margin:6px 0 9px;font:700 18px var(--sport,sans-serif);color:var(--text,#fff);letter-spacing:.02em}
         .route-pms .brief-stage{color:var(--r-green,#b8e63c);background:rgba(184,230,60,.12);border-color:rgba(184,230,60,.38)}
         .route-pms .brief-vs-txt{color:var(--r-green,#b8e63c)}
+        .route-pms .pth-head b{color:var(--r-green,#b8e63c)}
         .route-xp{margin:-3px 0 9px;font-size:9px;color:var(--text-dim,#b9b0a0);text-align:center}
         .route-xp b{color:var(--r-green,#b8e63c);font:700 10px var(--sport,sans-serif)}
         .route-pms .pms-mon,.route-pms .pms-opp-card{border-color:transparent;background:none}

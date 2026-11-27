@@ -5,13 +5,13 @@
  * 前 4 进季后赛：半决赛 1v4、2v3 → 总决赛。
  * 不影响徽章、四天王、地区冠军与主线存档。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=705";
-import { pickGymRoster } from "./gyms.js?v=705";
-import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=705";
-import { teamPower, starterIds } from "../systems/build.js?v=705";
-import { grantXp } from "../systems/xp.js?v=705";
-import { regionOf } from "./regions.js?v=705";
-import { loadSet } from "../ui/settings.js?v=705";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=709";
+import { pickGymRoster } from "./gyms.js?v=709";
+import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=709";
+import { teamPower, starterIds } from "../systems/build.js?v=709";
+import { grantXp } from "../systems/xp.js?v=709";
+import { regionOf } from "./regions.js?v=709";
+import { loadSet } from "../ui/settings.js?v=709";
 
 export const LEAGUE_ROUNDS = 9;
 const LEAGUE_V = 1;
@@ -97,13 +97,15 @@ function buildTable(save, s) {
   const myPower = teamPower(save);
   const rows = (reg.gyms || []).map((g, i) => {
     const base = LEAGUE_GYMS[i] || LEAGUE_GYMS[0];
-    const baseRoster = pickGymRoster(base.gym, base.types, 0);
+    const types = g.types || base.types;
+    const baseRoster = pickGymRoster(base.gym, types, 0, reg.id);
     const basePower = avgOvr(baseRoster);
     const target = myPower - 4 + i * 1.2;
     const extra = clamp(Math.round(target - basePower), 0, 24);
-    const roster = pickGymRoster(base.gym, base.types, extra);
+    const roster = pickGymRoster(base.gym, types, extra, reg.id);
     return {
-      id: `g${i}`, venue: i, name: g.name, abbr: base.abbr, color: base.color,
+      id: `g${i}`, venue: i, name: g.name, abbr: g.abbr || base.abbr, color: g.color || base.color,
+      types, regionId: reg.id,
       power: avgOvr(roster), extra, w: 0, l: 0, pf: 0, pa: 0, isMe: false,
     };
   });
@@ -214,9 +216,10 @@ function opponentGym(save, s, id) {
   if (!row || id === "me") return null;
   const reg = regionOf(save);
   const base = LEAGUE_GYMS[row.venue] || LEAGUE_GYMS[0];
-  const roster = pickGymRoster(base.gym, base.types, Number(row.extra) || 0);
+  const types = row.types || reg.gyms?.[row.venue]?.types || base.types;
+  const roster = pickGymRoster(base.gym, types, Number(row.extra) || 0, reg.id);
   return {
-    ...base, name: reg.gyms?.[row.venue]?.name || row.name, venue: row.venue,
+    ...base, ...reg.gyms?.[row.venue], types, name: reg.gyms?.[row.venue]?.name || row.name, venue: row.venue,
     roster, power: row.power,
   };
 }

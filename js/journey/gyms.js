@@ -2,7 +2,7 @@
  * journey/gyms.js —— 八馆 + 四天王配置（pokedunk-v2）
  * 从 match-screen.js 抽出，供主线与比赛屏共用。
  */
-import { LEAGUE_GYMS, buildPlayer, POKEMON_LIST } from "../../engine/readable/play-core.js?v=705";
+import { LEAGUE_GYMS, buildPlayer, POKEMON_LIST } from "../../engine/readable/play-core.js?v=709";
 
 const GYM_DEXES = {
   Rock: [95, 111, 74, 138, 247],
@@ -50,16 +50,36 @@ export const GYM_ROSTERS = {
 export const GYM_TARGETS = { 1: 60, 2: 63, 3: 66, 4: 69, 5: 72, 6: 75, 7: 78, 8: 81, elite: 88 };
 export const GYM_BONUS = { 1: -3, 2: -4, 3: -7, 4: 2, 5: 2, 6: -1, 7: 3, 8: 2, elite: 2 };
 
+/** 城都八馆 + 四天王阵容（原作代表阵容） */
+const JOHTO_ROSTERS = {
+  1: [16, 17, 164, 84, 22],      // 波波 / 比比鸟 / 猫头夜鹰 / 嘟嘟 / 大嘴雀
+  2: [11, 14, 167, 168, 123],    // 铁甲蛹 / 铁壳蛹 / 圆丝蛛 / 阿利多斯 / 飞天螳螂
+  3: [35, 36, 241, 203, 210],    // 皮皮 / 皮可西 / 大奶罐 / 麒麟奇 / 布鲁皇
+  4: [92, 93, 94, 200, 197],     // 鬼斯 / 鬼斯通 / 耿鬼 / 梦妖 / 月伊布
+  5: [57, 62, 67, 106, 107],     // 火爆猴 / 快泳蛙 / 豪力 / 飞腿郎 / 快拳郎
+  6: [81, 82, 208, 205, 227],    // 小磁怪 / 三合一磁怪 / 大钢蛇 / 佛烈托斯 / 盔甲鸟
+  7: [86, 87, 221, 91, 131],     // 小海狮 / 白海狮 / 长毛猪 / 刺甲贝 / 拉普拉斯
+  8: [147, 148, 149, 230, 130],  // 迷你龙 / 哈克龙 / 快龙 / 刺龙王 / 暴鲤龙
+  elite: [149, 230, 130, 248, 227], // 快龙 / 刺龙王 / 暴鲤龙 / 班基拉斯 / 盔甲鸟
+};
+const GYM_BONUS_BY_REGION = {
+  kanto: GYM_BONUS,
+  // 城都基础阵容 OVR 偏低，用馆序加成拉成 85 → 94，四天王 98
+  johto: { 1: 18, 2: 23, 3: 15, 4: 11, 5: 12, 6: 15, 7: 15, 8: 20, elite: 14 },
+};
+const GYM_ROSTERS_BY_REGION = { kanto: GYM_ROSTERS, johto: JOHTO_ROSTERS };
+
 const STAT_KEYS = ["spd", "sht", "ins", "pas", "def", "blk", "reb", "hnd"];
 
 /** 按馆主配置挑 5 只；extra = 地区周目加成（全八维 +N） */
-export function pickGymRoster(stage, types, extra = 0) {
-  const dexes = GYM_ROSTERS[stage] ?? GYM_DEXES[types[0]] ?? [];
+export function pickGymRoster(stage, types, extra = 0, regionId = "kanto") {
+  const table = GYM_ROSTERS_BY_REGION[regionId] || GYM_ROSTERS;
+  const dexes = table[stage] ?? GYM_DEXES[types[0]] ?? [];
   const pool = [];
   for (const d of dexes) if (!pool.includes(d)) pool.push(d);
   for (const p of POKEMON_LIST) if (pool.length < 5 && !pool.includes(p.dex)) pool.push(p.dex);
   const bonus = {};
-  const b = (GYM_BONUS[stage] ?? 0) + extra;
+  const b = ((GYM_BONUS_BY_REGION[regionId] || GYM_BONUS)[stage] ?? 0) + extra;
   if (b !== 0) for (const k of STAT_KEYS) bonus[k] = b;
   return pool.slice(0, 5).map((d) => buildPlayer(d, bonus));
 }

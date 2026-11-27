@@ -3,6 +3,7 @@
  * 8 枚徽章沿用现有徽章形状（奖牌 + 绶带），按道馆主题配色与图腾区分。
  * 徽章页承载四天王入口与当前地区徽章记录。
  */
+import { regionOf } from "../journey/regions.js?v=709";
 
 const GLYPHS = {
   rock: `<path d="M5 16.5 L7.8 9.5 L13 7.2 L19 11 L17.2 17.2 L9.2 18.4 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.8 9.5 L12 14 L17.2 17.2 M12 14 L13 7.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
@@ -13,6 +14,7 @@ const GLYPHS = {
   psychic: `<path d="M12 6.2 A5.8 5.8 0 1 0 17.8 12 A4.2 4.2 0 1 1 13.6 7.8 A2.6 2.6 0 1 0 16.2 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
   fire: `<path d="M3.4 19.4 L9.2 7.4 L12 12.2 L14.2 8.8 L20.6 19.4 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 7.4 L11 11.2 L9 14.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
   earth: `<path d="M4 15.4 H20 M6.4 18.6 H17.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M4.6 12.6 L8.4 9.2 L11.6 12.2 L15 8.4 L19.4 12.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>`,
+  wing: `<path d="M3.2 18.2 C7.2 8.6 13.2 5 21 4.2 C17.4 8.4 15.4 12.6 14 19.2 C11 14.8 7.4 15.6 3.2 18.2 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
 };
 
 export const GYM_BADGES = [
@@ -26,7 +28,20 @@ export const GYM_BADGES = [
   { badge: "Earth", badgeCn: "绿色徽章", venueCn: "常磐道馆", color: "#7c9a3a", color2: "#1e2a0e", glyph: "earth" },
 ];
 
-export const byBadge = (id) => GYM_BADGES.find((g) => g.badge === id) || GYM_BADGES[0];
+/** 城都八枚徽章（与关都共用奖牌形状） */
+export const JOHTO_BADGES = [
+  { badge: "Zephyr", badgeCn: "飞翼徽章", venueCn: "桔梗道馆", color: "#8fb3d9", color2: "#2a3550", glyph: "wing" },
+  { badge: "Hive", badgeCn: "昆虫徽章", venueCn: "桧皮道馆", color: "#8fbf4a", color2: "#1f3512", glyph: "soul" },
+  { badge: "Plain", badgeCn: "一般徽章", venueCn: "满金道馆", color: "#c9b58a", color2: "#3a2f1e", glyph: "rainbow" },
+  { badge: "Fog", badgeCn: "幻影徽章", venueCn: "圆朱道馆", color: "#8a6ad8", color2: "#241a3a", glyph: "psychic" },
+  { badge: "Storm", badgeCn: "打击徽章", venueCn: "湛蓝道馆", color: "#d86a4a", color2: "#3a1a12", glyph: "rock" },
+  { badge: "Mineral", badgeCn: "钢铁徽章", venueCn: "浅葱道馆", color: "#9aa8b3", color2: "#1f2a35", glyph: "earth" },
+  { badge: "Glacier", badgeCn: "冰河徽章", venueCn: "卡吉道馆", color: "#6ac8d8", color2: "#12303a", glyph: "water" },
+  { badge: "Rising", badgeCn: "升龙徽章", venueCn: "烟墨道馆", color: "#7a5ad8", color2: "#241a3a", glyph: "fire" },
+];
+export const ALL_BADGES = [...GYM_BADGES, ...JOHTO_BADGES];
+export const badgesForRegion = (regionId) => (regionId === "johto" ? JOHTO_BADGES : GYM_BADGES);
+export const byBadge = (id) => ALL_BADGES.find((g) => g.badge === id) || GYM_BADGES[0];
 
 /** 徽章奖牌 SVG；earned=false 时降低饱和度 */
 export function badgeMedal(id, size = 64, opts = {}) {
@@ -97,7 +112,8 @@ export function openBadgeDetail(save, opts = {}) {
   ensureCss();
   const cur = save?.journey?.season || {};
   const got = new Set(cur.badges || []);
-  const count = GYM_BADGES.filter((g) => got.has(g.badge)).length;
+  const badgeList = badgesForRegion(regionOf(save)?.id);
+  const count = badgeList.filter((g) => got.has(g.badge)).length;
   const fk = cur.fourKings || {};
 
   const wrap = document.createElement("div");
@@ -107,7 +123,7 @@ export function openBadgeDetail(save, opts = {}) {
     <div class="page-head"><button class="back" data-bd-back>‹</button><h2>道馆徽章</h2><span class="count">${count} / 8</span></div>
     <p class="page-sub">击败道馆馆主获得徽章 · 8 枚解锁四天王</p>
     <div class="bd-grid">
-      ${GYM_BADGES.map((g, i) => {
+      ${badgeList.map((g, i) => {
         const has = got.has(g.badge);
         const rec = badgeRecord(cur, i);
         const sub = has

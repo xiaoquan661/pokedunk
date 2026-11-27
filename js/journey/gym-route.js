@@ -5,18 +5,18 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=705";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=705";
-import { pickGymRoster } from "./gyms.js?v=705";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=705";
-import { leagueInfo } from "./season.js?v=705";
-import { regionOf } from "./regions.js?v=705";
-import { starterIds } from "../systems/build.js?v=705";
-import { loadSet } from "../ui/settings.js?v=705";
-import { grantXp } from "../systems/xp.js?v=705";
-import { bumpDaily } from "../ui/earn.js?v=705";
-import { ACHV } from "../systems/achv.js?v=705";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=705";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=709";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=709";
+import { pickGymRoster } from "./gyms.js?v=709";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=709";
+import { leagueInfo } from "./season.js?v=709";
+import { regionOf } from "./regions.js?v=709";
+import { starterIds } from "../systems/build.js?v=709";
+import { loadSet } from "../ui/settings.js?v=709";
+import { grantXp } from "../systems/xp.js?v=709";
+import { bumpDaily } from "../ui/earn.js?v=709";
+import { ACHV } from "../systems/achv.js?v=709";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=709";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -27,16 +27,28 @@ export const ROUTE_STEPS = [
 ];
 
 /** 每馆路线风味：路线名 / 训练家 / 补给点 */
-const ROUTE_META = [
-  { route: "常磐森林", trainer: "短裤小子 阿明", rest: "尼比市补给", color: "#67a94a" },
-  { route: "月见山", trainer: "捕虫少年 小武", rest: "华蓝市补给", color: "#3b8fd8" },
-  { route: "地鼠洞", trainer: "水手 阿海", rest: "枯叶市补给", color: "#d8b23b" },
-  { route: "岩山隧道", trainer: "园丁 小花", rest: "彩虹市补给", color: "#5aa86a" },
-  { route: "宝可梦塔", trainer: "火箭队手下", rest: "浅红市补给", color: "#8a4a9c" },
-  { route: "西尔佛公司", trainer: "超能少年 阿念", rest: "金黄市补给", color: "#b06ad8" },
-  { route: "宝可梦屋", trainer: "登山男 阿岩", rest: "红莲岛补给", color: "#c8452f" },
-  { route: "冠军之路", trainer: "火箭队干部", rest: "常磐市补给", color: "#a06a3a" },
-];
+const ROUTE_META_BY_REGION = {
+  kanto: [
+    { route: "常磐森林", trainer: "短裤小子 阿明", rest: "尼比市补给", color: "#67a94a" },
+    { route: "月见山", trainer: "捕虫少年 小武", rest: "华蓝市补给", color: "#3b8fd8" },
+    { route: "地鼠洞", trainer: "水手 阿海", rest: "枯叶市补给", color: "#d8b23b" },
+    { route: "岩山隧道", trainer: "园丁 小花", rest: "彩虹市补给", color: "#5aa86a" },
+    { route: "宝可梦塔", trainer: "火箭队手下", rest: "浅红市补给", color: "#8a4a9c" },
+    { route: "西尔佛公司", trainer: "超能少年 阿念", rest: "金黄市补给", color: "#b06ad8" },
+    { route: "宝可梦屋", trainer: "登山男 阿岩", rest: "红莲岛补给", color: "#c8452f" },
+    { route: "冠军之路", trainer: "火箭队干部", rest: "常磐市补给", color: "#a06a3a" },
+  ],
+  johto: [
+    { route: "桔梗草原", trainer: "捕虫少年 阿守", rest: "桔梗市补给", color: "#8fb3d9" },
+    { route: "桧皮森林", trainer: "捕虫少年 阿虫", rest: "桧皮镇补给", color: "#8fbf4a" },
+    { route: "满金牧场", trainer: "短裤小子 阿金", rest: "满金市补给", color: "#c9b58a" },
+    { route: "圆朱铃塔", trainer: "和尚 阿松", rest: "圆朱市补给", color: "#8a6ad8" },
+    { route: "湛蓝海岬", trainer: "冲浪者 阿海", rest: "湛蓝市补给", color: "#d86a4a" },
+    { route: "浅葱灯塔", trainer: "灯塔守卫 阿光", rest: "浅葱市补给", color: "#9aa8b3" },
+    { route: "卡吉冰道", trainer: "登山男 阿冰", rest: "卡吉镇补给", color: "#6ac8d8" },
+    { route: "烟墨龙穴", trainer: "龙之使者 阿龙", rest: "烟墨市补给", color: "#7a5ad8" },
+  ],
+};
 
 function routeKey(save, info) {
   return `${save.journey?.regionNo || 1}-${save.journey?.season?.no || 1}-${info.venue}`;
@@ -51,14 +63,21 @@ export function routeState(save) {
   if (!j.route || j.route.key !== key) j.route = { key, step: 0 };
   j.route.step = Math.max(0, Math.min(ROUTE_STEPS.length - 1, Number(j.route.step) || 0));
   const base = LEAGUE_GYMS[info.venue] || LEAGUE_GYMS[0];
-  const display = regionOf(save).gyms?.[info.venue] || {};
+  const reg = regionOf(save);
+  const display = reg.gyms?.[info.venue] || {};
   const gym = {
     ...base,
+    types: display.types || base.types,
+    abbr: display.abbr || base.abbr,
+    color: display.color || base.color,
+    color2: display.color2 || base.color2,
+    regionId: reg.id,
     name: display.name || info.gym?.name || base.name,
     leader: display.leader || base.leader || "",
     typeCn: display.type || (base.types || []).join("/"),
   };
-  const meta = ROUTE_META[info.venue] || ROUTE_META[0];
+  const metaList = ROUTE_META_BY_REGION[reg.id] || ROUTE_META_BY_REGION.kanto;
+  const meta = metaList[info.venue] || metaList[0];
   const titles = [
     `${meta.route} · 前段`, meta.trainer, meta.rest, `${meta.route} · 深处`, `馆主 ${gym.leader}`,
   ];
@@ -81,8 +100,8 @@ export function routeForGym(gym) {
 }
 
 /** 路线野生等级按馆序走，不再跟路线属性等级带走 */
-export function routeForVenue(gym, venue) {
-  const band = routeWildBand(venue);
+export function routeForVenue(gym, venue, regionNo = 1) {
+  const band = routeWildBand(venue, regionNo);
   return { ...routeForGym(gym), minLevel: band.min, maxLevel: band.max };
 }
 
@@ -93,7 +112,7 @@ export function buildRouteWild(save, monId = null) {
   const ids = starterIds(save);
   if (!ids.length) return null;
   const cur = st.steps[st.step];
-  const route = { ...routeForVenue(st.gym, st.info.venue), name: cur.title };
+  const route = { ...routeForVenue(st.gym, st.info.venue, save.journey?.regionNo || 1), name: cur.title };
   const opp = pickWildOpponent(save, route);
   const leadId = ids.find((id) => String(id) === String(monId)) || ids[0];
   const cfg = buildWildMatch(save, route, leadId, opp);
@@ -109,7 +128,7 @@ export function buildRouteMinor(save) {
   if (!st || st.step !== 1) return null;
   const gym = st.gym;
   const set = loadSet();
-  const roster = pickGymRoster(gym.gym, gym.types, -12);
+  const roster = pickGymRoster(gym.gym, gym.types, -12, gym.regionId);
   const home = {
     name: (save.coach?.name || "ME") + "队",
     abbr: (save.coach?.name || "ME").slice(0, 3).toUpperCase(),
@@ -148,7 +167,7 @@ export function recordRouteWild(save, engine, stage, quit = false) {
   const opp = stage?.opp;
   const monId = stage?.monId;
   const st = routeState(save);
-  const plan = st ? routePlanFor(st.info.venue) : null;
+  const plan = st ? routePlanFor(st.info.venue, save.journey?.regionNo || 1) : null;
   const xp = plan ? (won ? plan.wildXp : Math.round(plan.wildXp * 0.25)) : undefined;
   const r = recordWildResult(save, { won, opp, monId, engine, xp });
   if (won) advance(save, stage?.step ?? 0);
@@ -164,7 +183,7 @@ export function recordRouteMinor(save, engine, stage, quit = false) {
   const coins = won ? 35 + margin * 2 : 5;
   save.coins = (save.coins || 0) + coins;
   const st = routeState(save);
-  const plan = st ? routePlanFor(st.info.venue) : null;
+  const plan = st ? routePlanFor(st.info.venue, save.journey?.regionNo || 1) : null;
   const xp = plan ? (won ? plan.trainerXp : Math.round(plan.trainerXp * 0.25)) : (won ? 18 + margin * 3 : 6);
   const events = [];
   for (const id of starterIds(save)) {

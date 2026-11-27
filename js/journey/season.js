@@ -9,15 +9,17 @@
  *   contracts, contractWins, contractDry, playerStats, ovrBase, awards, mvp }
  * 旧档的 schedule / rounds / table / playoffs / byeRound / round 在读取时清理。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=705";
-import { pickGymRoster } from "./gyms.js?v=705";
-import { teamPower as buildTeamPower } from "../systems/build.js?v=705";
-import { REGIONS, ensureMainline } from "./regions.js?v=705";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=709";
+import { pickGymRoster } from "./gyms.js?v=709";
+import { teamPower as buildTeamPower } from "../systems/build.js?v=709";
+import { REGIONS, ensureMainline, regionOf } from "./regions.js?v=709";
 
 const MAINLINE_V = 4;
 const LEGACY_KEYS = ["schedule", "scheduleSeason", "rounds", "table", "playoffs", "byeRound", "round"];
 
 const avgOvr = (roster) => (roster.length ? Math.round(roster.reduce((a, p) => a + p.ovr, 0) / roster.length) : 60);
+/** 同地区重复周目才补强；进入新地区时 season.no 与 region.no 同步归零 */
+const seasonExtra = (s, reg) => Math.max(0, ((Number(s?.no) || 1) - (Number(reg?.no) || 1)) * 2);
 
 function hashStr(str) {
   let h = 2166136261;
@@ -115,14 +117,16 @@ export function leagueInfo(save) {
   const row = reg.gyms[venue];
   const base = LEAGUE_GYMS[venue];
   if (!base || !row) return { kind: "done", region: reg, badges, smallName: "主线", label: "主线已完成" };
-  const roster = pickGymRoster(base.gym, base.types, (s.no - 1) * 2);
+  const types = row.types || base.types;
+  const roster = pickGymRoster(venue + 1, types, seasonExtra(s, reg), reg.id);
   const power = avgOvr(roster);
   return {
     kind: "league", season: s.no, small: 0,
     venue, key: `gym-${save.journey?.regionNo || 1}-${venue}`,
     smallName: `第 ${venue + 1} 馆`,
     gym: {
-      ...base, name: row.name, leader: row.leader, typeCn: row.type,
+      ...base, types, abbr: row.abbr || base.abbr, color: row.color || base.color, color2: row.color2 || base.color2,
+      name: row.name, leader: row.leader, typeCn: row.type,
       venue, badge: row.badge,
     },
     leaderRoster: roster,
@@ -161,9 +165,10 @@ export function fourKingsInfo(save) {
   const s = ensureSeason(save);
   const badgeCount = (s.badges || []).filter((b) => b !== "champion").length;
   if (badgeCount < 8 || s.fourKings?.cleared) return null;
-  const extra = (s.no - 1) * 2;
+  const reg = regionOf(save);
+  const extra = seasonExtra(s, reg);
   const elite = LEAGUE_GYMS.find((g) => g.elite) || LEAGUE_GYMS[LEAGUE_GYMS.length - 1];
-  const roster = pickGymRoster("elite", elite.types, extra);
+  const roster = pickGymRoster("elite", elite.types, extra, reg.id);
   const power = avgOvr(roster);
   return {
     kind: "elite", season: s.no, smallName: "四天王挑战", venue: 8,
