@@ -3,17 +3,17 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=711";
-import { routePlanFor } from "../journey/route-plan.js?v=711";
-import { regionOf } from "../journey/regions.js?v=711";
-import { wildRoutePool } from "../journey/wild.js?v=711";
-import { buildMyRoster } from "../journey/match-screen.js?v=711";
-import { pickGymRoster } from "../journey/gyms.js?v=711";
-import { teamPower, starterIds } from "../systems/build.js?v=711";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=711";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=711";
-import { ICON } from "./icons.js?v=711";
-import { loadSave } from "../storage.js?v=711";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=712";
+import { routePlanFor } from "../journey/route-plan.js?v=712";
+import { regionOf } from "../journey/regions.js?v=712";
+import { wildRoutePool } from "../journey/wild.js?v=712";
+import { buildMyRoster } from "../journey/match-screen.js?v=712";
+import { pickGymRoster } from "../journey/gyms.js?v=712";
+import { teamPower, starterIds } from "../systems/build.js?v=712";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=712";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=712";
+import { ICON } from "./icons.js?v=712";
+import { loadSave } from "../storage.js?v=712";
 
 const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰", Fighting: "格斗", Poison: "毒", Ground: "地面", Flying: "飞行", Psychic: "超能力", Bug: "虫", Rock: "岩石", Ghost: "幽灵", Dragon: "龙", Dark: "恶", Steel: "钢", Fairy: "妖精" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "C" };
@@ -163,7 +163,7 @@ function matchupHtml(save, st, leadId = null) {
   if (cur.kind === "wild") {
     const route = routeForVenue(st.gym, st.info.venue, save.journey?.regionNo || 1);
     const lead = myRoster.find((p) => String(p.saveId) === String(leadId)) || myRoster[0];
-    const pool = wildRoutePool(route).slice();
+    const pool = wildRoutePool(route, save).slice();
     const target = 45 + ((route.minLevel + route.maxLevel) / 2) * 1.2;
     pool.sort((a, b) => Math.abs((a.ovr || 60) - target) - Math.abs((b.ovr || 60) - target));
     const possible = pool.slice(0, 5);

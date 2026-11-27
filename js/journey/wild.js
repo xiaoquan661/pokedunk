@@ -4,15 +4,16 @@
  * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了它加入，参赛精灵获得 XP。
  * 不推进主线、不计生涯战绩、不发合同；每天 3 次，广告 +1 次。
  */
-import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=711";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=711";
-import { addMon, hasDex } from "../storage.js?v=711";
-import { grantXp } from "../systems/xp.js?v=711";
-import { bumpDaily } from "../ui/earn.js?v=711";
-import { ACHV } from "../systems/achv.js?v=711";
-import { facilityState } from "../systems/badge-unlocks.js?v=711";
-import { regionOf } from "./regions.js?v=711";
-import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=711";
+import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=712";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=712";
+import { addMon, hasDex } from "../storage.js?v=712";
+import { grantXp } from "../systems/xp.js?v=712";
+import { bumpDaily } from "../ui/earn.js?v=712";
+import { ACHV } from "../systems/achv.js?v=712";
+import { facilityState } from "../systems/badge-unlocks.js?v=712";
+import { regionOf, levelCapOf } from "./regions.js?v=712";
+import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=712";
+import { minAcquireLevel } from "../systems/acquire.js?v=712";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;
@@ -122,17 +123,19 @@ function bonusForTarget(dex, target) {
   return bonus;
 }
 
-function routeCandidates(route) {
+function routeCandidates(route, save = null) {
+  const cap = save ? levelCapOf(save) : null;
   return POKEMON_LIST.filter((p) => {
     if (LEGENDARY_DEX.has(p.dex)) return false;
+    if (cap != null && minAcquireLevel(p.dex) > cap) return false;
     const types = getPokemon(p.dex)?.types || p.types || [];
     return types.some((t) => route.types.includes(t));
   });
 }
 
 /** 进度页用：该路线可能出现的野生精灵池（含传说过滤） */
-export function wildRoutePool(route) {
-  return routeCandidates(route);
+export function wildRoutePool(route, save = null) {
+  return routeCandidates(route, save);
 }
 
 function wildOpponent(pick, level, route, target) {
@@ -153,7 +156,7 @@ export function pickWildOpponent(save, route, rng = Math.random) {
   const min = route.minLevel, max = route.maxLevel;
   const level = min + Math.floor(rng() * (max - min + 1));
   const target = Number(route.targetOvr) || 40 + level * 0.9;
-  let pool = routeCandidates(route);
+  let pool = routeCandidates(route, save);
   if (!pool.length) pool = POKEMON_LIST.filter((p) => !LEGENDARY_DEX.has(p.dex));
   const unowned = pool.filter((p) => !hasDex(save, p.dex));
   if (unowned.length && rng() < 0.7) pool = unowned;

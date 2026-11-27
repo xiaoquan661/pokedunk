@@ -33,13 +33,13 @@
  */
 import { getPokemon } from "../engine/data/pokemon.js";
 import { EVOLUTIONS } from "../engine/data/evolutions.js";
-import { rollGrowth } from "../engine/growth.js?v=711";
-import { ensureSeason } from "./journey/season.js?v=711";
-import { ensureMainline } from "./journey/regions.js?v=711";
-import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=711";
-import { ensureMonBuild, ensureLineupSlots } from "./systems/build.js?v=711";
-import { minAcquireLevel } from "./systems/acquire.js?v=711";
-import { ensureNickname } from "./systems/profile.js?v=711";
+import { rollGrowth } from "../engine/growth.js?v=712";
+import { ensureSeason } from "./journey/season.js?v=712";
+import { ensureMainline } from "./journey/regions.js?v=712";
+import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=712";
+import { ensureMonBuild, ensureLineupSlots } from "./systems/build.js?v=712";
+import { minAcquireLevel } from "./systems/acquire.js?v=712";
+import { ensureNickname } from "./systems/profile.js?v=712";
 
 export const SAVE_KEY = "pokedunk.save.v1";
 export const BACKUP_KEY = "pokedunk.save.bak";

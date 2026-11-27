@@ -3,16 +3,16 @@
  * 视觉结构：当前目标大卡 → 8 馆节点轴 → 接下来 → 底部固定操作栏。
  * 目标：玩家不滚动也能回答「我在哪 / 下一步做什么 / 奖励是什么」。
  */
-import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=711";
-import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=711";
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=711";
-import { wildRoutePool } from "../journey/wild.js?v=711";
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=711";
-import { loadSave, writeSave } from "../storage.js?v=711";
-import { teamPower } from "../systems/build.js?v=711";
-import { leagueSummary } from "../journey/league.js?v=711";
-import { badgesForRegion, badgeMedal } from "./badges.js?v=711";
-import { ICON } from "./icons.js?v=711";
+import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=712";
+import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=712";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=712";
+import { wildRoutePool } from "../journey/wild.js?v=712";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=712";
+import { loadSave, writeSave } from "../storage.js?v=712";
+import { teamPower } from "../systems/build.js?v=712";
+import { leagueSummary } from "../journey/league.js?v=712";
+import { badgesForRegion, badgeMedal } from "./badges.js?v=712";
+import { ICON } from "./icons.js?v=712";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22,13 +22,13 @@ const cnDex = (dex) => String((window.__PJ_DEX_ROWS || []).find((r) => r[0] === 
 const shortVenue = (name) => String(name || "").replace(/道馆$/, "");
 
 /** 每个道馆 = 一个章节：路线类型 + 该路线可能出现的野生池 */
-function gymChapter(index, reg = null) {
+function gymChapter(index, reg = null, save = null) {
   const base = LEAGUE_GYMS[index];
   if (!base) return null;
   const regionNo = reg?.no || 1;
   const venue = reg?.gyms?.[index];
   const route = routeForVenue({ ...base, types: venue?.types || base.types }, index, regionNo);
-  const pool = wildRoutePool(route);
+  const pool = wildRoutePool(route, save);
   const target = 45 + ((route.minLevel + route.maxLevel) / 2) * 1.2;
   const picks = pool.slice()
     .sort((a, b) => Math.abs((a.ovr || 60) - target) - Math.abs((b.ovr || 60) - target))
@@ -63,7 +63,7 @@ function gymSheetHtml(save, idx, route) {
   const { done, current } = gymState(gym, idx, badges, leagueInfo(save)?.venue ?? -1);
   const badgeList = badgesForRegion(reg.id);
   const gb = badgeList[idx] || badgeList[0];
-  const chapter = gymChapter(idx, reg);
+  const chapter = gymChapter(idx, reg, save);
   const rec = (s.results || []).filter((r) => r.venue === idx).slice(-1)[0];
   const unlock = badgeUnlockText(idx + 1);
   const mons = chapter ? chapter.picks.map((p) => `<button type="button" class="mq-mon" data-dex="${p.dex}" title="No.${p.dex} ${esc(cnDex(p.dex))}">
@@ -156,7 +156,7 @@ export function openMainQuest(save, opts = {}) {
     const heroBadge = curGym ? badgesForRegion(reg.id)[currentVenue] : null;
     let hero = "";
     if (curGym && heroBadge) {
-      const chapter = gymChapter(currentVenue, reg);
+      const chapter = gymChapter(currentVenue, reg, f);
       const picks = chapter?.picks.slice(0, 5) || [];
       const maxPow = Math.max(myPower, info.targetPower || 1) * 1.18;
       const myPct = Math.max(6, Math.min(100, (myPower / maxPow) * 100));

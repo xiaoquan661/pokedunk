@@ -7,11 +7,11 @@
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
 import { getPokemon } from "../../engine/data/pokemon.js";
-import { addMon, hasDex, writeSave } from "../storage.js?v=711";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=711";
-import { facilityState } from "./badge-unlocks.js?v=711";
-import { minAcquireLevel } from "./acquire.js?v=711";
-import { levelCapOf } from "../journey/regions.js?v=711";
+import { addMon, hasDex, writeSave } from "../storage.js?v=712";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=712";
+import { facilityState } from "./badge-unlocks.js?v=712";
+import { minAcquireLevel } from "./acquire.js?v=712";
+import { levelCapOf } from "../journey/regions.js?v=712";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
