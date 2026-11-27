@@ -3,17 +3,17 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=700";
-import { routePlanFor } from "../journey/route-plan.js?v=700";
-import { regionOf } from "../journey/regions.js?v=700";
-import { wildRoutePool } from "../journey/wild.js?v=700";
-import { buildMyRoster } from "../journey/match-screen.js?v=700";
-import { pickGymRoster } from "../journey/gyms.js?v=700";
-import { teamPower, starterIds } from "../systems/build.js?v=700";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=700";
-import { GYM_BADGES, badgeMedal } from "./badges.js?v=700";
-import { ICON } from "./icons.js?v=700";
-import { loadSave } from "../storage.js?v=700";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=701";
+import { routePlanFor } from "../journey/route-plan.js?v=701";
+import { regionOf } from "../journey/regions.js?v=701";
+import { wildRoutePool } from "../journey/wild.js?v=701";
+import { buildMyRoster } from "../journey/match-screen.js?v=701";
+import { pickGymRoster } from "../journey/gyms.js?v=701";
+import { teamPower, starterIds } from "../systems/build.js?v=701";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=701";
+import { GYM_BADGES, badgeMedal } from "./badges.js?v=701";
+import { ICON } from "./icons.js?v=701";
+import { loadSave } from "../storage.js?v=701";
 
 const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰", Fighting: "格斗", Poison: "毒", Ground: "地面", Flying: "飞行", Psychic: "超能力", Bug: "虫", Rock: "岩石", Ghost: "幽灵", Dragon: "龙", Dark: "恶", Steel: "钢", Fairy: "妖精" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "C" };
@@ -280,11 +280,12 @@ export function openGymRoute(save, opts = {}) {
 
     body.innerHTML = `
       <style>
-        .route-modal .pj-page-card{height:auto;max-height:min(84%,720px)}
+        .route-modal{padding:12px!important}
+        .route-modal .pj-page-card{width:min(390px,calc(100% - 24px));height:min(84%,720px);max-height:none;border-radius:10px}
         .route-shell{display:flex;flex-direction:column;flex:1;min-height:0}
         .route-embed-shell{height:100%}
         .route-embed .route-body{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 10px!important;background:transparent}
-        .route-body{flex:1;min-height:0;overflow-y:auto;padding:0 14px 12px!important}
+        .route-body{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 10px!important}
         .route-foot{flex:none;display:flex;gap:7px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line,rgba(255,255,255,.12));background:var(--panel,#12224a);box-shadow:0 -8px 20px rgba(0,0,0,.18)}
         .route-foot .pk-btn-gold{flex:1;min-width:0;padding:10px 6px}
         .route-foot .pk-btn-gold.pm-ghost{background:var(--panel-2,#12224a)!important;color:var(--text,#fff)!important;border:1px solid var(--line,rgba(255,255,255,.18))!important;box-shadow:none!important}
@@ -407,6 +408,7 @@ export function openGymRoute(save, opts = {}) {
 
   wrap.addEventListener("click", (e) => {
     if (e.target.closest("[data-back]")) { close(); return; }
+    if (!embed && e.target === wrap) { close(); return; }
     if (e.target.closest("[data-progress]")) {
       if (!embed) wrap.remove();
       opts.onProgress?.();
