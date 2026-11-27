@@ -210,7 +210,7 @@
   });
   function start() {
     document.documentElement.lang = "zh-Hans";
-    document.title = "口袋灌篮";
+    document.title = "口袋灌篮2";
     obs.observe(document.documentElement, {
       subtree: true,
       childList: true,
