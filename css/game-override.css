@@ -455,14 +455,13 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 
 /* 冒险美术：复用口袋冒险的地区/道馆/馆主素材 */
 .tab-shell .adv-region-hero{position:relative;height:104px;border:1px solid rgba(255,255,255,.16);border-radius:8px;overflow:hidden;margin-bottom:8px;background-image:linear-gradient(90deg,rgba(4,6,10,.86),rgba(4,6,10,.26)),var(--banner);background-size:cover;background-position:center 42%;box-shadow:0 8px 20px rgba(0,0,0,.28)}
-.tab-shell .adv-region-hero-mask{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.58))}
 .tab-shell .adv-region-hero-body{position:relative;z-index:1;height:100%;display:flex;align-items:center;gap:8px;padding:0 9px;box-sizing:border-box}
 .tab-shell .adv-region-hero-body>button{width:31px;height:40px;flex:0 0 auto;border:1px solid rgba(255,255,255,.24);border-radius:5px;background:rgba(0,0,0,.48);color:var(--r-green,#b8e63c);font:700 19px/1 var(--sport,sans-serif)}
 .tab-shell .adv-region-hero-body>button:disabled{opacity:.22}
 .tab-shell .adv-region-hero-copy{flex:1;min-width:0;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.8)}
 .tab-shell .adv-region-hero-copy small{display:block;font-size:8px;letter-spacing:1.4px;color:rgba(255,255,255,.75)}
 .tab-shell .adv-region-hero-copy b{display:block;margin-top:2px;font:700 22px var(--sport,sans-serif);color:#fff;letter-spacing:.06em}
-.tab-shell .adv-region-hero-copy span{display:block;margin-top:3px;font-size:9px;color:var(--r-green,#b8e63c)}
+.tab-shell .adv-region-hero-copy span{display:block;margin-top:3px;font-size:9px;color:#f2f2f2;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .tab-shell .adv-node-thumb{position:relative;width:58px;height:42px;flex:0 0 auto;border:1px solid rgba(255,255,255,.15);border-radius:5px;overflow:hidden;background-image:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.3)),var(--thumb);background-size:cover;background-position:center;box-shadow:inset 0 0 12px rgba(0,0,0,.35)}
 .tab-shell .adv-node.current .adv-node-thumb{width:70px;height:50px;border-color:color-mix(in srgb,var(--r-green,#b8e63c) 65%,transparent)}
 .tab-shell .adv-node.locked .adv-node-thumb{filter:grayscale(1) brightness(.55)}
@@ -486,32 +485,3 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 /* Tab 根页面不显示返回键：根页面用底部 Tab 导航，只有二级页保留返回 */
 .tab-shell .tab-page-root .page-head [data-back]{display:none!important}
 .tab-shell .tab-page-root .lg-foot [data-back]{display:none!important}
-
-/* ================= 复古体育主题：Tab / 冒险 / 路线适配 ================= */
-html[data-ui-theme="retro"] .screen-menu.tab-shell{background:radial-gradient(120% 60% at 50% 0%,rgba(233,220,192,.72),transparent 62%),var(--r-paper,#f4ead2)}
-html[data-ui-theme="retro"] .tab-shell .tabbar{background:linear-gradient(180deg,var(--r-paper-3,#fff8e8),var(--r-paper-2,#e9dcc0));border-top-color:var(--r-line,#b9ad92);box-shadow:0 -6px 18px rgba(28,36,30,.14)}
-html[data-ui-theme="retro"] .tab-shell .tabbar-item{color:rgba(28,36,30,.62)}
-html[data-ui-theme="retro"] .tab-shell .tabbar-item.on{color:var(--r-green,#1f5c3a)}
-html[data-ui-theme="retro"] .tab-shell .tabbar-item.on::before{background:var(--r-green,#1f5c3a);box-shadow:none}
-html[data-ui-theme="retro"] .tab-shell .tabbar-item:active{background:rgba(28,36,30,.05)}
-html[data-ui-theme="retro"] .tab-shell .tab-subnav{background:linear-gradient(180deg,var(--r-paper-3,#fff8e8),transparent);border-bottom-color:var(--r-line,#b9ad92)}
-html[data-ui-theme="retro"] .tab-shell .tab-subnav button{color:rgba(28,36,30,.62)}
-html[data-ui-theme="retro"] .tab-shell .tab-subnav button.on{color:var(--r-green,#1f5c3a)}
-html[data-ui-theme="retro"] .tab-shell .top-row .icon-chip{background:var(--r-paper-3,#fff8e8);border-color:var(--r-line,#b9ad92);color:var(--r-ink,#1c241e);box-shadow:2px 2px 0 rgba(28,36,30,.16)}
-html[data-ui-theme="retro"] .tab-shell .adv-region-hero-body>button{color:var(--r-paper-3,#fff8e8);border-color:rgba(255,248,232,.5);background:rgba(20,26,22,.6)}
-html[data-ui-theme="retro"] .tab-shell .adv-region-hero-copy span{color:var(--r-paper-3,#fff8e8);font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.75)}
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-node-scene{opacity:.8}
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-node-copy b{color:var(--r-paper-3,#fff8e8);text-shadow:0 1px 2px rgba(0,0,0,.85)}
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-node-copy small{color:rgba(255,248,232,.84);text-shadow:0 1px 2px rgba(0,0,0,.85)}
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step{background:rgba(20,26,22,.64);border-color:rgba(255,248,232,.2)}
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step i,
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step small{color:rgba(255,248,232,.9);text-shadow:0 1px 2px rgba(0,0,0,.9)}
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.cur{border-color:var(--r-paper-3,#fff8e8);background:rgba(255,248,232,.18)}
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.cur i,
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.cur small{color:var(--r-paper-3,#fff8e8)}
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.lock{opacity:.9}
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.done{opacity:.9}
-html[data-ui-theme="retro"] .tab-shell .adv-node-cta{background:var(--r-paper-3,#fff8e8);border-top-color:var(--r-line,#b9ad92);color:var(--r-green,#1f5c3a)}
-html[data-ui-theme="retro"] .tab-shell .adv-node.done .adv-node-icon,
-html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-node-icon{color:var(--r-paper-3,#fff8e8);border-color:var(--r-paper-3,#fff8e8);background:rgba(20,26,22,.78)}
-html[data-ui-theme="retro"] .tab-shell .adv-node.locked{opacity:.72}

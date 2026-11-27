@@ -2,7 +2,7 @@
  * journey/route-plan.js —— 道馆路线等级与经验预算（S102）
  * 每馆路线目标推进 2 级；经验预算按等级曲线反推，再分配到野生 / 训练家 / 馆主。
  */
-import { xpToNext } from "../../engine/growth.js?v=702";
+import { xpToNext } from "../../engine/growth.js?v=703";
 
 /** 关都 8 馆的路线入口等级（出口 = 入口 + 2，最后一馆收在 Lv.20） */
 const ENTRY_LEVELS = [4, 6, 8, 10, 12, 14, 16, 18];

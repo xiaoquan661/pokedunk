@@ -1,17 +1,16 @@
 /**
  * ui/settings.js —— 设置中心（pokedunk-v2，移植自旧 pokedunk settings-ui.js）
- * 页签：比赛 / 操作 / 声音 / 外观 / 存档。
+ * 页签：比赛 / 操作 / 声音 / 存档。
  * 「说明」已移到主页导引，由 openSettingsGuide 单独打开。
  * - 比赛：难度/节长/自动换人/防守切换/赛前演出 → localStorage pokedunk.settings（buildGymMatch 读取）
  * - 声音：音乐/音效/解说开关（v2 当前静音适配器，存偏好待接音频）
  * - 存档：重置本机偏好（不影响生涯存档）
  */
-import { gameAudio } from "../platform/audio.js?v=702";
-import { resetSave } from "../storage.js?v=702";
-import { VISIBLE_THEMES, THEME_SWITCH_ENABLED, loadTheme, setTheme } from "./theme.js?v=702";
-import { BONDS } from "../systems/build.js?v=702";
-import { EGG_TIERS } from "../systems/shop.js?v=702";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=702";
+import { gameAudio } from "../platform/audio.js?v=703";
+import { resetSave } from "../storage.js?v=703";
+import { BONDS } from "../systems/build.js?v=703";
+import { EGG_TIERS } from "../systems/shop.js?v=703";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=703";
 
 const SET_KEY = "pokedunk.settings";
 
@@ -82,14 +81,6 @@ function tabFeel(c) {
     '<p class="pj-mut">这里与战斗内暂停菜单共用同一套设置，下一场生效。</p>';
 }
 
-function tabLook() {
-  const desc = THEME_SWITCH_ENABLED
-    ? "体验版：开放全部主题用于对比。"
-    : "正式版：复古体育 / 墨黑两套风格。";
-  return field("界面风格", "切换局外界面的视觉主题；对局内球场与操作不变", seg("uiTheme", VISIBLE_THEMES, loadTheme())) +
-    `<p class="pj-mut">${desc}</p>` +
-    '<p class="pj-mut">切换后立即生效，并记住到下一次启动。</p>';
-}
 function tabSound() {
   let t = "";
   AUDIO_ROWS.forEach((row) => {
@@ -272,7 +263,6 @@ function renderBody(panel) {
   body.innerHTML = curTab === "match" ? tabMatch(c)
     : curTab === "feel" ? tabFeel(c)
     : curTab === "sound" ? tabSound()
-    : curTab === "look" ? tabLook()
     : curTab === "guide" ? tabGuide()
     : tabSave();
 }
@@ -301,7 +291,6 @@ export function openSettings() {
         <button data-tab="match" class="on">比赛</button>
         <button data-tab="feel">操作</button>
         <button data-tab="sound">声音</button>
-        <button data-tab="look">外观</button>
         <button data-tab="save">存档</button>
       </div>
       <div id="pj-set-body"></div>
@@ -324,7 +313,6 @@ export function openSettings() {
     if (sb) {
       const f = sb.dataset.f, v = sb.dataset.v;
       if (f.startsWith("pokedunk.")) { setAudio(f, v === "1"); }
-      else if (f === "uiTheme") { setTheme(v); }
       else {
         const patch = {};
         if (f === "autoSubs") patch[f] = v !== "manual";
