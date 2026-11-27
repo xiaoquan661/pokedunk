@@ -486,3 +486,32 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 /* Tab 根页面不显示返回键：根页面用底部 Tab 导航，只有二级页保留返回 */
 .tab-shell .tab-page-root .page-head [data-back]{display:none!important}
 .tab-shell .tab-page-root .lg-foot [data-back]{display:none!important}
+
+/* ================= 复古体育主题：Tab / 冒险 / 路线适配 ================= */
+html[data-ui-theme="retro"] .screen-menu.tab-shell{background:radial-gradient(120% 60% at 50% 0%,rgba(233,220,192,.72),transparent 62%),var(--r-paper,#f4ead2)}
+html[data-ui-theme="retro"] .tab-shell .tabbar{background:linear-gradient(180deg,var(--r-paper-3,#fff8e8),var(--r-paper-2,#e9dcc0));border-top-color:var(--r-line,#b9ad92);box-shadow:0 -6px 18px rgba(28,36,30,.14)}
+html[data-ui-theme="retro"] .tab-shell .tabbar-item{color:rgba(28,36,30,.62)}
+html[data-ui-theme="retro"] .tab-shell .tabbar-item.on{color:var(--r-green,#1f5c3a)}
+html[data-ui-theme="retro"] .tab-shell .tabbar-item.on::before{background:var(--r-green,#1f5c3a);box-shadow:none}
+html[data-ui-theme="retro"] .tab-shell .tabbar-item:active{background:rgba(28,36,30,.05)}
+html[data-ui-theme="retro"] .tab-shell .tab-subnav{background:linear-gradient(180deg,var(--r-paper-3,#fff8e8),transparent);border-bottom-color:var(--r-line,#b9ad92)}
+html[data-ui-theme="retro"] .tab-shell .tab-subnav button{color:rgba(28,36,30,.62)}
+html[data-ui-theme="retro"] .tab-shell .tab-subnav button.on{color:var(--r-green,#1f5c3a)}
+html[data-ui-theme="retro"] .tab-shell .top-row .icon-chip{background:var(--r-paper-3,#fff8e8);border-color:var(--r-line,#b9ad92);color:var(--r-ink,#1c241e);box-shadow:2px 2px 0 rgba(28,36,30,.16)}
+html[data-ui-theme="retro"] .tab-shell .adv-region-hero-body>button{color:var(--r-paper-3,#fff8e8);border-color:rgba(255,248,232,.5);background:rgba(20,26,22,.6)}
+html[data-ui-theme="retro"] .tab-shell .adv-region-hero-copy span{color:var(--r-paper-3,#fff8e8);font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.75)}
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-node-scene{opacity:.8}
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-node-copy b{color:var(--r-paper-3,#fff8e8);text-shadow:0 1px 2px rgba(0,0,0,.85)}
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-node-copy small{color:rgba(255,248,232,.84);text-shadow:0 1px 2px rgba(0,0,0,.85)}
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step{background:rgba(20,26,22,.64);border-color:rgba(255,248,232,.2)}
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step i,
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step small{color:rgba(255,248,232,.9);text-shadow:0 1px 2px rgba(0,0,0,.9)}
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.cur{border-color:var(--r-paper-3,#fff8e8);background:rgba(255,248,232,.18)}
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.cur i,
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.cur small{color:var(--r-paper-3,#fff8e8)}
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.lock{opacity:.9}
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-step.done{opacity:.9}
+html[data-ui-theme="retro"] .tab-shell .adv-node-cta{background:var(--r-paper-3,#fff8e8);border-top-color:var(--r-line,#b9ad92);color:var(--r-green,#1f5c3a)}
+html[data-ui-theme="retro"] .tab-shell .adv-node.done .adv-node-icon,
+html[data-ui-theme="retro"] .tab-shell .adv-node.current .adv-node-icon{color:var(--r-paper-3,#fff8e8);border-color:var(--r-paper-3,#fff8e8);background:rgba(20,26,22,.78)}
+html[data-ui-theme="retro"] .tab-shell .adv-node.locked{opacity:.72}
