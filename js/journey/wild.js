@@ -4,16 +4,17 @@
  * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了可由玩家决定是否用精灵球收服。
  * 不推进主线、不计生涯战绩；野球场独立入口已关闭，路线野生为主入口。
  */
-import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=740";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=740";
-import { addMon, hasDex } from "../storage.js?v=740";
-import { grantXp } from "../systems/xp.js?v=740";
-import { bumpDaily } from "../ui/earn.js?v=740";
-import { ACHV } from "../systems/achv.js?v=740";
-import { facilityState } from "../systems/badge-unlocks.js?v=740";
-import { regionOf, levelCapOf } from "./regions.js?v=740";
-import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=740";
-import { minAcquireLevel } from "../systems/acquire.js?v=740";
+import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=742";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=742";
+import { addMon, hasDex } from "../storage.js?v=742";
+import { grantXp } from "../systems/xp.js?v=742";
+import { bumpDaily } from "../ui/earn.js?v=742";
+import { ACHV } from "../systems/achv.js?v=742";
+import { bumpRepMission } from "../systems/reputation.js?v=742";
+import { facilityState } from "../systems/badge-unlocks.js?v=742";
+import { regionOf, levelCapOf } from "./regions.js?v=742";
+import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=742";
+import { minAcquireLevel } from "../systems/acquire.js?v=742";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;
@@ -174,7 +175,7 @@ export function pickWildOpponent(save, route, rng = Math.random) {
  * 改为返回 capture 提议，由结算页让玩家选择是否消耗精灵球收服。
  * 同种已拥有时折算篮球币 + 普通树果。
  */
-export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride, replay = false, autoCapture = true, captureOnReplay = false }) {
+export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride, replay = false, autoCapture = true, captureOnReplay = false, countMatch = true }) {
   const w = wildEnsure(save);
   const p = engine?.players?.find((x) => x.team === 0);
   const st = p?.stats || {};
@@ -231,11 +232,19 @@ export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride
       };
     }
   }
-  // 野球场也属于“打完一场”：接入每日任务计数与比赛类成就
+  // 正常打完才算“打完一场”：中途退出不计入每日任务与比赛类成就
   const myScore = Number(engine?.score?.[0]) || 0;
   const oppScore = Number(engine?.score?.[1]) || 0;
-  bumpDaily("match");
-  ACHV.evaluateMatch(save, { won, margin: Math.abs(myScore - oppScore), myScore });
+  if (countMatch) {
+    bumpDaily("match");
+    if (won) {
+      save.flags ||= {};
+      save.flags.wildWin1 = true;
+      bumpDaily("wildwin");
+      bumpRepMission(save, "wild", 1);
+    }
+    ACHV.evaluateMatch(save, { won, margin: Math.abs(myScore - oppScore), myScore });
+  }
   w.last = { at: Date.now(), dex: opp.dex, won, xp, recruit: !!recruit, dup, coins, capture: !!capture };
   return {
     won, xp, events, anims, recruit, dup, coins, capture,
@@ -256,10 +265,6 @@ export function captureWild(save, offer) {
     save.bag.pokeBall = balls;
     return { ok: false, error: r.error || "收服失败" };
   }
-  save.flags = save.flags || {};
-  save.flags.capture1 = true;
-  bumpDaily("capture");
-  try { ACHV.refresh(save); } catch {}
   return {
     ok: true,
     dex: offer.dex,

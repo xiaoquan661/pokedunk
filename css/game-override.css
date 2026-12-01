@@ -525,7 +525,7 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 
 /* 固定小弹窗：获取金币 / 体力面板等内容较少的二级面板 */
 .pj-scrim .pj-page-card.pj-mini-card{width:min(326px,calc(100% - 26px));height:auto;max-height:calc(100% - 26px);border-radius:8px}
-.pj-scrim .pj-page-card.pj-mini-card .pj-page-body{padding:12px 14px 14px;overflow:visible}
+.pj-scrim .pj-page-card.pj-mini-card .pj-page-body{padding:12px 14px 14px;overflow-y:auto;overscroll-behavior:contain}
 .pj-scrim .pj-page-card.pj-mini-card .page-head{margin-bottom:9px;padding-bottom:6px}
 
 /* 路线野生结算：可选收服面板 */
@@ -559,3 +559,11 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
     radial-gradient(120% 60% at 50% 0%,rgba(42,47,85,.55),transparent 62%),
     var(--r-paper,#060606);
 }
+
+.result-screen .rs-actions [hidden]{display:none!important}
+.result-screen .rs-capture .rs-capture-buy{width:100%;margin-top:2px;padding:6px 8px;border:1px dashed rgba(245,197,66,.5);border-radius:6px;background:rgba(245,197,66,.06);color:var(--gold,#f5c542);font:700 9.5px var(--sport,sans-serif)}
+.result-screen .rs-capture .rs-capture-buy[disabled]{opacity:.45}
+
+/* 顶栏红点：教练可领取 / 公告未读 */
+.tab-shell .top-row .coach-chip,.tab-shell .top-row .notice-chip{position:relative}
+.tab-shell .top-row .dot{position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:#ff5a5a;border:1px solid #0a0a0a;pointer-events:none;box-sizing:border-box}

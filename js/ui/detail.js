@@ -5,21 +5,21 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=740";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=742";
 import {
   STAT_KEYS, growthStats, mainOVR, versatility, rarityOf, RARITY_COLOR, posMult,
   growthZh, recommendedPositions,
-} from "../systems/build.js?v=740";
-import { rollGrowth } from "../../engine/growth.js?v=740";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=740";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=740";
-import { BERRY_XP } from "../systems/shop.js?v=740";
-import { bumpDaily } from "./earn.js?v=740";
-import { playEvolve } from "./anim.js?v=740";
-import { ICON } from "./icons.js?v=740";
-import { levelCapOf } from "../journey/regions.js?v=740";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js";
-import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=740";
+} from "../systems/build.js?v=742";
+import { rollGrowth } from "../../engine/growth.js?v=742";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=742";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=742";
+import { BERRY_XP } from "../systems/shop.js?v=742";
+import { bumpDaily } from "./earn.js?v=742";
+import { playEvolve } from "./anim.js?v=742";
+import { ICON } from "./icons.js?v=742";
+import { levelCapOf } from "../journey/regions.js?v=742";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=742";
+import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=742";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
@@ -143,7 +143,7 @@ export function openDetail(dexNo, monId = null, onClose = null) {
           <b class="lock-name">${monName(dexNo)}</b>
           <p class="lock-hint">尚未结缘 · 资料未解锁</p>
           <small>遇见后解锁能力与必杀资料</small>
-          <p class="lock-hint" style="margin-top:10px;font-size:11px;line-height:1.7">获取途径：每日商店 · 孵蛋 · 道馆路线 · 战胜签约 · 地区传说</p>
+          <p class="lock-hint" style="margin-top:10px;font-size:11px;line-height:1.7">获取途径：每日商店 · 孵蛋 · 道馆路线野生 · 地区传说</p>
         </div>
       </div>`;
     ov.addEventListener("click", (e) => {
@@ -183,7 +183,7 @@ export function openDetail(dexNo, monId = null, onClose = null) {
   const xpHtml = mon
     ? `<div class="detail-xp"><div class="row"><b>Lv.${mon.level}</b><span>经验 ${mon.xp} / ${xpToNext(mon.level)}</span></div>
        <div class="track"><i style="width:${Math.min(100, Math.round((mon.xp / xpToNext(mon.level)) * 100))}%"></i></div></div>`
-    : `<div class="detail-xp"><div class="row"><span>尚未结缘 —— 在商店 / 孵蛋 / 比赛签约中与它相遇</span></div></div>`;
+    : `<div class="detail-xp"><div class="row"><span>尚未结缘 —— 在商店 / 孵蛋 / 道馆路线中与它相遇</span></div></div>`;
 
 
   const moveHtml = mon
@@ -218,7 +218,7 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       })()}
       <div class="dact-row">
         <button class="dbtn b" data-feed="normal"${feedN ? " disabled" : ""}><span class="btn-ico">${ICON.berry}</span>普通树果 +${BERRY_XP.normal} XP（×${berries.berryNormal || 0}）</button>
-        <button class="dbtn b" data-feed="premium"${feedP ? " disabled" : ""}><span class="btn-ico">${ICON.berry}</span>高级树果 +${BERRY_XP.premium} XP（×${berries.berryPremium || 0}）</button>
+        <button class="dbtn b" data-feed="premium"${feedP ? " disabled" : ""}><span class="btn-ico">${ICON.berryPremium}</span>高级树果 +${BERRY_XP.premium} XP（×${berries.berryPremium || 0}）</button>
       </div>
       <div class="dact-row"><button class="dbtn b" data-go-train>去升级 · 培养强化</button></div>
       <div class="dact-row">${moveHtml}</div>` : ""}

@@ -7,7 +7,7 @@
  *   - 看广告每日可领一次 +100 声望
  * 声望升级只发教练称号（外观/档案展示），不发金币、树果或道具，避免重复奖励通胀。
  */
-import { syncStaminaMax, STAMINA_PER_LEVEL } from "./stamina.js?v=740";
+import { syncStaminaMax, STAMINA_PER_LEVEL } from "./stamina.js?v=742";
 
 const MAX_LEVEL = 30;
 const REP_KEY = "rep";
@@ -115,7 +115,7 @@ export function addRep(save, amount, source = "") {
 export const REP_MISSIONS = [
   { id: "match", name: "完成 1 场比赛", goal: 1, rep: 20 },
   { id: "daily", name: "完成 1 次每日挑战", goal: 1, rep: 20 },
-  { id: "wild", name: "野球场赢 1 场", goal: 1, rep: 20 },
+  { id: "wild", name: "路线野生赢 1 场", goal: 1, rep: 20 },
 ];
 
 export function bumpRepMission(save, key, n = 1) {
@@ -161,7 +161,7 @@ export function repAdLeft(save) {
 export const REP_SOURCES = [
   ["比赛", "胜利 +20 / 失败 +8", "四天王额外 +15"],
   ["每日挑战", "胜利 +18 / 失败 +8", "不计模拟"],
-  ["野球场 1v1", "胜利 +15 / 失败 +6", "赢球同时推进今日任务"],
+  ["路线野生 1v1", "胜利推进今日任务", "任务领取 +20 声望"],
   ["今日任务", "每项 +20", "比赛 / 每日挑战 / 野球各 1 项"],
   ["广告应援", "每日 +100", "每天 1 次"],
   ["升级称号", "自动解锁", "只改教练档案展示，不发资源"],

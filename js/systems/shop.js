@@ -6,13 +6,13 @@
  * S15：精灵 4→6 格，普通蛋 3 个/天、高级蛋 2 个/天；精灵按种族 OVR 分档 100/150/220/300/400；普通蛋 50/20min；高级蛋 160/2h/必稀有；
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
-import { getPokemon } from "../../engine/data/pokemon.js";
-import { addMon, hasDex, writeSave } from "../storage.js?v=740";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=740";
-import { facilityState } from "./badge-unlocks.js?v=740";
-import { minAcquireLevel } from "./acquire.js?v=740";
-import { levelCapOf } from "../journey/regions.js?v=740";
-import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=740";
+import { getPokemon } from "../../engine/data/pokemon.js?v=742";
+import { addMon, hasDex, writeSave } from "../storage.js?v=742";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=742";
+import { facilityState } from "./badge-unlocks.js?v=742";
+import { minAcquireLevel } from "./acquire.js?v=742";
+import { levelCapOf } from "../journey/regions.js?v=742";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=742";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -278,6 +278,15 @@ export function shopList(save) {
   });
 }
 
+/** 购买单个精灵球（商店货架与捕捉结果页共用） */
+export function buyPokeBall(save) {
+  if ((save.coins || 0) < PRICES.ball) return { ok: false, error: "篮球币不足" };
+  save.coins -= PRICES.ball;
+  save.bag ||= {};
+  save.bag.pokeBall = (save.bag.pokeBall || 0) + 1;
+  return { ok: true, count: save.bag.pokeBall, price: PRICES.ball, coins: save.coins };
+}
+
 /**
  * 购买：统一走 addMon（同种唯一/队满入仓/图鉴点亮都在里面）。
  * 返回 { ok, kind, ... } 或 { ok:false, error }
@@ -300,11 +309,8 @@ export function shopBuy(save, slot) {
   if (isPremiumAd(it)) return { ok: false, error: "高级商品需看广告领取" };
 
   if (it.t === "ball") {
-    if (save.coins < it.price) return { ok: false, error: "篮球币不足" };
-    save.coins -= it.price;
-    save.bag ||= {};
-    save.bag.pokeBall = (save.bag.pokeBall || 0) + 1;
-    return { ok: true, kind: "ball", count: save.bag.pokeBall, price: it.price };
+    const r = buyPokeBall(save);
+    return r.ok ? { ok: true, kind: "ball", ...r } : r;
   }
 
   if (it.t === "evo") {

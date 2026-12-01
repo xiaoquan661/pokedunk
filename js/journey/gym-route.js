@@ -5,18 +5,19 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=740";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=740";
-import { pickGymRoster } from "./gyms.js?v=740";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=740";
-import { leagueInfo, replayInfo } from "./season.js?v=740";
-import { REGIONS, regionOf } from "./regions.js?v=740";
-import { starterIds } from "../systems/build.js?v=740";
-import { loadSet } from "../ui/settings.js?v=740";
-import { grantXp } from "../systems/xp.js?v=740";
-import { bumpDaily } from "../ui/earn.js?v=740";
-import { ACHV } from "../systems/achv.js?v=740";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=740";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=742";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=742";
+import { pickGymRoster } from "./gyms.js?v=742";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=742";
+import { leagueInfo, replayInfo } from "./season.js?v=742";
+import { REGIONS, regionOf } from "./regions.js?v=742";
+import { starterIds } from "../systems/build.js?v=742";
+import { loadSet } from "../ui/settings.js?v=742";
+import { grantXp } from "../systems/xp.js?v=742";
+import { bumpDaily } from "../ui/earn.js?v=742";
+import { ACHV } from "../systems/achv.js?v=742";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=742";
+import { facilityState } from "../systems/badge-unlocks.js?v=742";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -203,9 +204,9 @@ export function recordRouteWild(save, engine, stage, quit = false) {
   const replay = !!st?.replay;
   const regionNo = st?.info?.regionNo || save.journey?.regionNo || 1;
   const plan = st ? routePlanFor(st.info.venue, regionNo) : null;
-  const xp = plan ? (won ? plan.wildXp : Math.round(plan.wildXp * 0.25)) : undefined;
+  const xp = quit ? 0 : (plan ? (won ? plan.wildXp : Math.round(plan.wildXp * 0.25)) : undefined);
   // 路线野生：打赢后由结算页选择是否用精灵球收服；再战也允许收服补齐图鉴
-  const r = recordWildResult(save, { won, opp, monId, engine, xp, replay, autoCapture: false, captureOnReplay: true });
+  const r = recordWildResult(save, { won, opp, monId, engine, xp, replay, autoCapture: false, captureOnReplay: true, countMatch: !quit });
   if (won) advance(save, stage?.step ?? 0);
   return { ...r, won, replay };
 }
@@ -220,18 +221,20 @@ export function recordRouteMinor(save, engine, stage, quit = false) {
   const replay = !!st?.replay;
   const regionNo = st?.info?.regionNo || save.journey?.regionNo || 1;
   const normalCoins = won ? 35 + margin * 2 : 5;
-  const coins = replay ? Math.max(1, Math.round(normalCoins * 0.1)) : normalCoins;
+  const coins = quit ? 0 : replay ? Math.max(1, Math.round(normalCoins * 0.1)) : normalCoins;
   save.coins = (save.coins || 0) + coins;
   const plan = st ? routePlanFor(st.info.venue, regionNo) : null;
-  const xp = plan ? (won ? plan.trainerXp : Math.round(plan.trainerXp * 0.25)) : (won ? 18 + margin * 3 : 6);
+  const xp = quit ? 0 : (plan ? (won ? plan.trainerXp : Math.round(plan.trainerXp * 0.25)) : (won ? 18 + margin * 3 : 6));
   const events = [];
   const anims = [];
   for (const id of starterIds(save)) {
     const mon = save.mons?.[id];
     if (mon) events.push(...grantXp(save, id, mon, xp, anims));
   }
-  bumpDaily("match");
-  try { ACHV.evaluateMatch(save, { won, margin, myScore }); } catch {}
+  if (!quit) {
+    bumpDaily("match");
+    try { ACHV.evaluateMatch(save, { won, margin, myScore }); } catch {}
+  }
   if (won) advance(save, stage?.step ?? 1);
   return { won, coins, xp, events, anims, replay };
 }
@@ -241,13 +244,14 @@ export function claimRouteRest(save, { double = false } = {}) {
   const st = routeState(save);
   if (!st || st.steps[st.step]?.kind !== "rest") return null;
   const mult = double ? 2 : 1;
+  const baseCoins = 20 + (facilityState(save).wildBonus ? 10 : 0);
   save.bag ||= {};
   save.bag.berryNormal = (save.bag.berryNormal || 0) + mult;
-  save.coins = (save.coins || 0) + 20 * mult;
+  save.coins = (save.coins || 0) + baseCoins * mult;
   advance(save, st.step);
   return {
     berry: mult,
-    coins: 20 * mult,
+    coins: baseCoins * mult,
     step: st.step,
     replay: !!st.replay,
     double: !!double,

@@ -110,7 +110,7 @@ export function nextRegionOf(save) {
 export function badgeUnlockText(n) {
   return {
     2: "第 2 个孵蛋槽",
-    3: "野球场每日 +1 次",
+    3: "路线宝箱金币 +10",
     4: "商店精灵货架 +1 格",
     5: "训练上限 +5 点",
     6: "第 3 个孵蛋槽",

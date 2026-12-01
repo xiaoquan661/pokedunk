@@ -5,13 +5,13 @@
  *   - 筛选：全部 / 已获得 / 按系别（18 属性 chips，属性色，取引擎 getPokemon(types[0])）
  * 数据源 = 新存档 save.dex；快照 dex-data.js 提供中文名/位置/综合。
  */
-import { loadSave, writeSave } from "../storage.js?v=740";
-import { gameAudio } from "../platform/audio.js?v=740";
-import { getPokemon } from "../../engine/readable/play-core.js?v=740";
-import { rarityOf, RARITY_COLOR } from "../systems/build.js?v=740";
-import { openDetail } from "./detail.js?v=740";
-import { typeRewardRows, claimTypeReward } from "../systems/milestones.js?v=740";
-import { claimChapterReward, DEX_CHAPTER_REWARDS } from "../systems/dex-chapters.js?v=740";
+import { loadSave, writeSave } from "../storage.js?v=742";
+import { gameAudio } from "../platform/audio.js?v=742";
+import { getPokemon } from "../../engine/readable/play-core.js?v=742";
+import { rarityOf, RARITY_COLOR } from "../systems/build.js?v=742";
+import { openDetail } from "./detail.js?v=742";
+import { typeRewardRows, claimTypeReward } from "../systems/milestones.js?v=742";
+import { claimChapterReward, DEX_CHAPTER_REWARDS } from "../systems/dex-chapters.js?v=742";
 
 const ROWS = window.__PJ_DEX_ROWS || [];
 let curFilter = "all"; // "all" | "own" | "Type:Fire" ...
@@ -111,7 +111,7 @@ function renderGrid(root, owned, seen) {
   }
   body.innerHTML = list.length
     ? list.map((r) => cardHtml(r, owned, seen)).join("")
-    : '<div class="dex-empty">这里还没有收集记录。<br>比赛签约、孵蛋和商店获得的精灵会点亮图鉴。</div>';
+    : '<div class="dex-empty">这里还没有收集记录。<br>道馆路线捕捉、孵蛋和商店获得的精灵会点亮图鉴。</div>';
 }
 
 /** 各地区收集进度；前两地区可展开，后续地区统一显示敬请期待 */

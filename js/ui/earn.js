@@ -5,16 +5,16 @@
  *  2. 每日活跃任务：按日重置的任务列表（打比赛/投喂/签约…），完成领币。
  * 存档：pokedunk.daily.v1（{date, tasks:{id:true}, adAt}）。
  */
-import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=740";
-import { getPokemon } from "../../engine/data/pokemon.js";
-import { LEGENDARY_DEX } from "../systems/build.js?v=740";
-import { minAcquireLevel } from "../systems/acquire.js?v=740";
-import { levelCapOf } from "../journey/regions.js?v=740";
-import { watchRewardedAd } from "../platform/ads.js?v=740";
-import { gameAudio } from "../platform/audio.js?v=740";
-import { rollEggDex } from "../systems/shop.js?v=740";
-import { ICON } from "./icons.js?v=740";
-import { playAcquire } from "./anim.js?v=740";
+import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=742";
+import { getPokemon } from "../../engine/data/pokemon.js?v=742";
+import { LEGENDARY_DEX } from "../systems/build.js?v=742";
+import { minAcquireLevel } from "../systems/acquire.js?v=742";
+import { levelCapOf } from "../journey/regions.js?v=742";
+import { watchRewardedAd } from "../platform/ads.js?v=742";
+import { gameAudio } from "../platform/audio.js?v=742";
+import { rollEggDex } from "../systems/shop.js?v=742";
+import { ICON } from "./icons.js?v=742";
+import { playAcquire } from "./anim.js?v=742";
 
 const DAILY_KEY = "pokedunk.daily.v1";
 const AD_COINS = 200;     // 每次看广告奖励（S46：300→200，并加每日上限）
@@ -38,7 +38,7 @@ const TASKS = [
   { id: "play1",  name: "打一场比赛",     goal: 1, coin: 30,  check: (s) => (daily().cnt.match || 0) >= 1 },
   { id: "play3",  name: "打三场比赛",     goal: 3, coin: 60,  check: (s) => (daily().cnt.match || 0) >= 3 },
   { id: "feed2",  name: "投喂树果 2 次",  goal: 2, coin: 30,  check: (s) => (daily().cnt.feed || 0) >= 2 },
-  { id: "capture1", name: "捕捉 1 只宝可梦", goal: 1, coin: 80, check: (s) => (daily().cnt.capture || 0) >= 1 },
+  { id: "wildwin", name: "赢下 1 场野生战", goal: 1, coin: 80, check: (s) => (daily().cnt.wildwin || 0) >= 1 },
   { id: "visit",  name: "逛一逛商店/孵蛋", goal: 1, coin: 20, check: (s) => (daily().cnt.visit || 0) >= 1 },
 ];
 
@@ -276,7 +276,7 @@ export function openDailyTasks(save, onCoins, opts = {}) {
           const can = t.check(save) && !done;
           const cnt = t.id === "play1" || t.id === "play3" ? (d.cnt.match || 0)
             : t.id === "feed2" ? (d.cnt.feed || 0)
-            : t.id === "capture1" ? (d.cnt.capture || 0)
+            : t.id === "wildwin" ? (d.cnt.wildwin || 0)
             : (d.cnt.visit || 0);
           return `<div class="pj-row"><span>${t.name} <small style="opacity:.55">${cnt >= t.goal ? "✓" : `(${Math.min(cnt, t.goal)}/${t.goal})`}</small></span><button class="pj-btn ${done ? "done" : ""}" data-task-claim="${t.id}" ${can ? "" : "disabled"}>${done ? "已领取" : `领 +${t.coin} 币`}</button></div>`;
         }).join("")}

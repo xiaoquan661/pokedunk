@@ -1,6 +1,6 @@
 /**
  * systems/badge-unlocks.js —— 徽章永久设施解锁（S65，Phase 1）
- * 阈值：2 蛋槽 / 3 野球 / 4 商店格 / 5 训练+5 / 6 蛋槽 / 7 免费刷新 / 8 蛋槽+训练+5。
+ * 阈值：2 蛋槽 / 3 路线宝箱金币+10 / 4 商店格 / 5 训练+5 / 6 蛋槽 / 7 免费刷新 / 8 蛋槽+训练+5。
  * 跨地区永久保留：用 journey.unlocks 记录，不随当前地区徽章重置。
  */
 export function maxBadgeCount(save) {
