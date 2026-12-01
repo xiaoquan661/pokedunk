@@ -6,12 +6,12 @@
  *   - 上线时自动结算离线收益并弹窗汇报；页面上可随时手动领取
  * 存档：save.grass = { slots: [null | { monId, dex, lastTs, bankXp }], seenAt }
  */
-import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=719";
-import { grantXp } from "./xp.js?v=719";
-import { xpToNext } from "../../engine/growth.js?v=719";
+import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=720";
+import { grantXp } from "./xp.js?v=720";
+import { xpToNext } from "../../engine/growth.js?v=720";
 import { EVOLUTIONS } from "../../engine/data/evolutions.js";
-import { starterIds, ensureLineupSlots } from "./build.js?v=719";
-import { levelCapOf } from "../journey/regions.js?v=719";
+import { starterIds, ensureLineupSlots } from "./build.js?v=720";
+import { levelCapOf } from "../journey/regions.js?v=720";
 
 export { GRASS_SLOTS };
 
