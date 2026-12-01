@@ -5,21 +5,21 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=742";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=743";
 import {
   STAT_KEYS, growthStats, mainOVR, versatility, rarityOf, RARITY_COLOR, posMult,
   growthZh, recommendedPositions,
-} from "../systems/build.js?v=742";
-import { rollGrowth } from "../../engine/growth.js?v=742";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=742";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=742";
-import { BERRY_XP } from "../systems/shop.js?v=742";
-import { bumpDaily } from "./earn.js?v=742";
-import { playEvolve } from "./anim.js?v=742";
-import { ICON } from "./icons.js?v=742";
-import { levelCapOf } from "../journey/regions.js?v=742";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=742";
-import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=742";
+} from "../systems/build.js?v=743";
+import { rollGrowth } from "../../engine/growth.js?v=743";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=743";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=743";
+import { BERRY_XP } from "../systems/shop.js?v=743";
+import { bumpDaily } from "./earn.js?v=743";
+import { playEvolve } from "./anim.js?v=743";
+import { ICON } from "./icons.js?v=743";
+import { levelCapOf } from "../journey/regions.js?v=743";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=743";
+import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=743";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };

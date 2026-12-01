@@ -2,10 +2,10 @@
  * ui/legend.js —— 地区传说 2 选 1 弹窗（v3）
  * 四天王通关解锁本地区传说池；领取后立即写入存档。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=742";
-import { loadSave, writeSave } from "../storage.js?v=742";
-import { claimLegendReward, dexName, LEGEND_DUPE_COINS } from "../journey/legend.js?v=742";
-import { ICON } from "./icons.js?v=742";
+import { getPokemon } from "../../engine/data/pokemon.js?v=743";
+import { loadSave, writeSave } from "../storage.js?v=743";
+import { claimLegendReward, dexName, LEGEND_DUPE_COINS } from "../journey/legend.js?v=743";
+import { ICON } from "./icons.js?v=743";
 
 const TYPE_ZH = {
   Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰",

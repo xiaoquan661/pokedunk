@@ -2,16 +2,20 @@
  * ui/achv-ui.js —— 成就面板 UI（pokedunk-v2，移植自旧 achievements-ui.js）
  * 主界面成就入口 → 面板：总进度条 + 生涯/单场两页签 + 卡片流。
  */
-import { ACHV } from "../systems/achv.js?v=742";
-import { ICON } from "./icons.js?v=742";
+import { ACHV } from "../systems/achv.js?v=743";
+import { ICON } from "./icons.js?v=743";
 
 // 成就解锁提示统一走 #pk-toast，外观随主题
 
 const CAREER_IDS = new Set([
-  "stage1", "badges2", "badges4", "badges8", "champion", "tour1",
-  "evo1", "evo5", "evo10", "vet16", "lv25", "lv40",
-  "coll10", "coll30", "coll50", "coll80", "types18", "team10", "grass3",
-  "rich1k", "rich5k", "w10", "w30", "w50", "wild1", "streak7", "daily90", "daily120",
+  "stage1", "badges2", "badges4", "badges6", "badges8", "champion", "tour1",
+  "evo1", "evo5", "evo10", "vet16", "lv25", "lv40", "lv60", "lv80",
+  "coll10", "coll30", "coll50", "coll80", "coll120", "coll150", "coll200", "types18",
+  "team10", "all5lv50", "grass3",
+  "rich1k", "rich5k", "rich10k", "rich20k",
+  "w10", "w30", "w50", "w100", "bestStreak10", "bestStreak20",
+  "wild1", "streak7", "streak30", "daily90", "daily120", "daily150",
+  "rep10", "rep20",
 ]);
 const ICON_CAREER = ICON.trophy, ICON_MATCH = ICON.ball;
 

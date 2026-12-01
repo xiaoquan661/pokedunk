@@ -3,14 +3,20 @@
  * 存档：pokedunk.achv.v1（{成就id: 解锁时间戳}）。
  * 判定源：v2 生涯存档（stats/journey/mons/dex）+ 启动全量评估；比赛类成就由 settle 结算后调 evaluateMatch。
  */
-import { getPokemon } from "../../engine/readable/play-core.js?v=742";
-import { writeSave } from "../storage.js?v=742";
-import { rollEggDex } from "./shop.js?v=742";
+import { getPokemon } from "../../engine/readable/play-core.js?v=743";
+import { writeSave } from "../storage.js?v=743";
+import { rollEggDex } from "./shop.js?v=743";
 
 const KEY = "pokedunk.achv.v1";
 const SAVE_KEY = "pokedunk.save.v1";
 /** 只靠历史记录、不随当前存档状态回退的成就 */
-const KEEP_IDS = new Set(["w1", "close5", "blow20", "rich1k", "score100", "score120", "stage1", "badges2", "badges4", "badges8", "champion", "tour1"]);
+const KEEP_IDS = new Set([
+  "w1", "close5", "blow20", "rich1k", "score100", "score120", "score150",
+  "stage1", "badges2", "badges4", "badges6", "badges8", "champion", "tour1",
+  "lv60", "lv80", "coll120", "coll150", "coll200",
+  "rich10k", "rich20k", "w100", "streak30", "bestStreak10", "bestStreak20",
+  "rep10", "rep20", "daily150",
+]);
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } }
 function persist(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} }
@@ -41,6 +47,7 @@ function isStillValid(id, save) {
     case "stage1": return badgeCount(save) >= 1 || hasChampion(save);
     case "badges2": return badgeCount(save) >= 2 || hasChampion(save);
     case "badges4": return badgeCount(save) >= 4 || hasChampion(save);
+    case "badges6": return badgeCount(save) >= 6 || hasChampion(save);
     case "badges8": return badgeCount(save) >= 8 || hasChampion(save);
     case "champion": return hasChampion(save);
     case "tour1": return hasChampion(save);
@@ -50,21 +57,36 @@ function isStillValid(id, save) {
     case "vet16": return maxLevel(save) >= 16;
     case "lv25": return maxLevel(save) >= 25;
     case "lv40": return maxLevel(save) >= 40;
+    case "lv60": return maxLevel(save) >= 60;
+    case "lv80": return maxLevel(save) >= 80;
     case "coll10": return Object.keys(save?.dex || {}).length >= 10;
     case "coll30": return Object.keys(save?.dex || {}).length >= 30;
     case "coll50": return Object.keys(save?.dex || {}).length >= 50;
     case "coll80": return Object.keys(save?.dex || {}).length >= 80;
+    case "coll120": return Object.keys(save?.dex || {}).length >= 120;
+    case "coll150": return Object.keys(save?.dex || {}).length >= 150;
+    case "coll200": return Object.keys(save?.dex || {}).length >= 200;
     case "types18": return typeCoverage(save) >= 18;
     case "team10": return (save?.team || []).length >= 10;
     case "grass3": return (save?.grass?.slots || []).filter(Boolean).length >= 3;
     case "rich5k": return (save?.coins || 0) >= 5000;
+    case "rich10k": return (save?.coins || 0) >= 10000;
+    case "rich20k": return (save?.coins || 0) >= 20000;
     case "w10": return (save?.stats?.w || 0) >= 10;
     case "w30": return (save?.stats?.w || 0) >= 30;
     case "w50": return (save?.stats?.w || 0) >= 50;
+    case "w100": return (save?.stats?.w || 0) >= 100;
+    case "bestStreak10": return (save?.stats?.bestStreak || 0) >= 10;
+    case "bestStreak20": return (save?.stats?.bestStreak || 0) >= 20;
+    case "all5lv50": return Object.values(save?.mons || {}).filter((m) => (m?.level || 0) >= 50).length >= 5;
+    case "rep10": return (save?.rep?.level || 1) >= 10;
+    case "rep20": return (save?.rep?.level || 1) >= 20;
     case "wild1": return !!save?.flags?.wildWin1;
     case "streak7": return (save?.signin?.streak || 0) >= 7;
+    case "streak30": return (save?.signin?.streak || 0) >= 30;
     case "daily90": return dailyBest(save) >= 90;
     case "daily120": return dailyBest(save) >= 120;
+    case "daily150": return dailyBest(save) >= 150;
     default: return true;
   }
 }
@@ -152,6 +174,7 @@ const defs = [
   { id: "stage1",  name: "初出茅庐", desc: "击败道馆馆主，拿下第一枚徽章", check: (s) => s.journey.gymBadges.length >= 1, reward: { coins: 25 } },
   { id: "badges2", name: "初露锋芒", desc: "集齐 2 枚道馆徽章",            check: (s) => badgeCount(s) >= 2, reward: { coins: 40 } },
   { id: "badges4", name: "四方来朝", desc: "集齐 4 枚道馆徽章",            check: (s) => s.journey.gymBadges.length >= 4, reward: { coins: 75 } },
+  { id: "badges6", name: "六馆劲旅", desc: "集齐 6 枚道馆徽章",            check: (s) => badgeCount(s) >= 6, reward: { coins: 100 } },
   { id: "badges8", name: "八方来朝", desc: "集齐 8 枚道馆徽章",            check: (s) => s.journey.gymBadges.length >= 8, reward: { coins: 125, item: "hatch" } },
   { id: "champion", name: "联盟之王", desc: "赢得地区冠军",              check: (s) => hasChampion(s), reward: { coins: 200, item: "hatch", n: 2 } },
   { id: "tour1",   name: "巡回骑士", desc: "进入巡回赛，踏上无尽挑战",      check: (s) => s.journey.stage === "tour" || s.journey.gymBadges.includes("champion"), reward: { coins: 75 } },
@@ -161,22 +184,37 @@ const defs = [
   { id: "vet16",   name: "身经百战", desc: "任一精灵等级达到 16 级",        check: (s) => maxLevel(s) >= 16, reward: { coins: 40 } },
   { id: "lv25",    name: "精兵强将", desc: "任一精灵等级达到 25 级",        check: (s) => maxLevel(s) >= 25, reward: { coins: 60 } },
   { id: "lv40",    name: "王牌训练家", desc: "任一精灵等级达到 40 级",      check: (s) => maxLevel(s) >= 40, reward: { coins: 125 } },
+  { id: "lv60",    name: "六十级王牌", desc: "任一精灵等级达到 60 级",      check: (s) => maxLevel(s) >= 60, reward: { coins: 100 } },
+  { id: "lv80",    name: "八十级传说", desc: "任一精灵等级达到 80 级",      check: (s) => maxLevel(s) >= 80, reward: { coins: 150, item: "berryPremium" } },
   { id: "coll10",  name: "结缘十只", desc: "与 10 种精灵结缘（图鉴点亮）",  check: (s) => Object.keys(s.dex).length >= 10, reward: { coins: 25 } },
   { id: "coll30",  name: "结缘三十", desc: "与 30 种精灵结缘",             check: (s) => Object.keys(s.dex).length >= 30, reward: { coins: 60 } },
   { id: "coll50",  name: "图鉴收藏家", desc: "与 50 种精灵结缘",            check: (s) => Object.keys(s.dex).length >= 50, reward: { coins: 100, item: "berryPremium" } },
   { id: "coll80",  name: "图鉴大师", desc: "与 80 种精灵结缘",              check: (s) => Object.keys(s.dex).length >= 80, reward: { coins: 150 } },
+  { id: "coll120", name: "图鉴百二", desc: "与 120 种精灵结缘",            check: (s) => Object.keys(s.dex).length >= 120, reward: { coins: 150 } },
+  { id: "coll150", name: "图鉴百五", desc: "与 150 种精灵结缘",            check: (s) => Object.keys(s.dex).length >= 150, reward: { coins: 180 } },
+  { id: "coll200", name: "图鉴两百", desc: "与 200 种精灵结缘",            check: (s) => Object.keys(s.dex).length >= 200, reward: { coins: 240, item: "hatch", n: 2 } },
   { id: "types18", name: "全属性制霸", desc: "图鉴覆盖全部 18 种属性",       check: (s) => typeCoverage(s) >= 18, reward: { coins: 200, item: "hatch", n: 2 } },
   { id: "team10",  name: "满编教练", desc: "队伍满员 10 人",               check: (s) => (s.team || []).length >= 10, reward: { coins: 50 } },
+  { id: "all5lv50", name: "全队五十级", desc: "拥有 5 只 Lv.50 以上精灵",     check: (s) => Object.values(s.mons || {}).filter((m) => (m?.level || 0) >= 50).length >= 5, reward: { coins: 150 } },
   { id: "grass3",  name: "牧场主", desc: "草地 3 个位置同时挂机",           check: (s) => (s.grass?.slots || []).filter(Boolean).length >= 3, reward: { coins: 50, item: "berryPremium" } },
   { id: "rich1k",  name: "小康教练", desc: "持有 1000 篮球币",             check: (s) => s.coins >= 1000, reward: { coins: 25 } },
   { id: "rich5k",  name: "财大气粗", desc: "持有 5000 篮球币",             check: (s) => s.coins >= 5000, reward: { coins: 75 } },
+  { id: "rich10k", name: "万元教练", desc: "持有 10000 篮球币",            check: (s) => s.coins >= 10000, reward: { coins: 100 } },
+  { id: "rich20k", name: "富甲一方", desc: "持有 20000 篮球币",            check: (s) => s.coins >= 20000, reward: { coins: 200 } },
   { id: "w10",     name: "十胜教头", desc: "生涯取得 10 场胜利",           check: (s) => s.stats.w >= 10, reward: { coins: 40 } },
   { id: "w30",     name: "三十胜", desc: "生涯取得 30 场胜利",             check: (s) => s.stats.w >= 30, reward: { coins: 100 } },
   { id: "w50",     name: "五十胜", desc: "生涯取得 50 场胜利",             check: (s) => s.stats.w >= 50, reward: { coins: 150 } },
+  { id: "w100",    name: "百胜教头", desc: "生涯取得 100 场胜利",           check: (s) => s.stats.w >= 100, reward: { coins: 200 } },
+  { id: "bestStreak10", name: "十连胜", desc: "生涯最长连胜达到 10 场",    check: (s) => (s.stats?.bestStreak || 0) >= 10, reward: { coins: 80 } },
+  { id: "bestStreak20", name: "二十连胜", desc: "生涯最长连胜达到 20 场",  check: (s) => (s.stats?.bestStreak || 0) >= 20, reward: { coins: 150 } },
+  { id: "rep10",   name: "名帅初成", desc: "教练声望达到 Lv.10",           check: (s) => (s.rep?.level || 1) >= 10, reward: { coins: 80 } },
+  { id: "rep20",   name: "殿堂教练", desc: "教练声望达到 Lv.20",           check: (s) => (s.rep?.level || 1) >= 20, reward: { coins: 150, item: "berryPremium" } },
   { id: "wild1",   name: "初入原野", desc: "首次赢下路线野生战",            check: (s) => !!s.flags?.wildWin1, reward: { coins: 25, item: "hatch" } },
   { id: "streak7", name: "全勤一周", desc: "连续签到 7 天",                check: (s) => (s.signin?.streak || 0) >= 7, reward: { coins: 75, item: "berryPremium" } },
+  { id: "streak30", name: "签到满月", desc: "连续签到 30 天",               check: (s) => (s.signin?.streak || 0) >= 30, reward: { coins: 180 } },
   { id: "daily90", name: "每日之星", desc: "每日挑战单日拿到 90 分",        check: (s) => dailyBest(s) >= 90, reward: { coins: 50 } },
   { id: "daily120", name: "挑战极限", desc: "每日挑战单日拿到 120 分",      check: (s) => dailyBest(s) >= 120, reward: { coins: 100, item: "hatch", n: 1 } },
+  { id: "daily150", name: "每日传奇", desc: "每日挑战单日拿到 150 分",      check: (s) => dailyBest(s) >= 150, reward: { coins: 150, item: "berryPremium" } },
 ];
 
 /** 所有进化后的形态（作为其他形态的进化目标出现） */
@@ -212,6 +250,7 @@ const matchDefs = [
   { id: "blow20", name: "碾压全场", desc: "以 ≥20 分分差赢下比赛",  check: (d) => d.won && d.margin >= 20, reward: { coins: 50 } },
   { id: "score100", name: "百分大战", desc: "单场得到 100 分",      check: (d) => (d.myScore || 0) >= 100, reward: { coins: 75 } },
   { id: "score120", name: "得分机器", desc: "单场得到 120 分",      check: (d) => (d.myScore || 0) >= 120, reward: { coins: 125, item: "berryPremium" } },
+  { id: "score150", name: "单场传奇", desc: "单场得到 150 分",      check: (d) => (d.myScore || 0) >= 150, reward: { coins: 150 } },
 ];
 
 function evaluateAll(save) {
@@ -228,7 +267,7 @@ function evaluateMatch(save, result) {
   evaluateAll(save);
 }
 
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=742";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=743";
 
 export const ACHV = {
   list: (save) => {
