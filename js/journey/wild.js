@@ -4,16 +4,16 @@
  * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了它加入，参赛精灵获得 XP。
  * 不推进主线、不计生涯战绩、不发合同；每天 3 次，广告 +1 次。
  */
-import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=725";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=725";
-import { addMon, hasDex } from "../storage.js?v=725";
-import { grantXp } from "../systems/xp.js?v=725";
-import { bumpDaily } from "../ui/earn.js?v=725";
-import { ACHV } from "../systems/achv.js?v=725";
-import { facilityState } from "../systems/badge-unlocks.js?v=725";
-import { regionOf, levelCapOf } from "./regions.js?v=725";
-import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=725";
-import { minAcquireLevel } from "../systems/acquire.js?v=725";
+import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=727";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=727";
+import { addMon, hasDex } from "../storage.js?v=727";
+import { grantXp } from "../systems/xp.js?v=727";
+import { bumpDaily } from "../ui/earn.js?v=727";
+import { ACHV } from "../systems/achv.js?v=727";
+import { facilityState } from "../systems/badge-unlocks.js?v=727";
+import { regionOf, levelCapOf } from "./regions.js?v=727";
+import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=727";
+import { minAcquireLevel } from "../systems/acquire.js?v=727";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;
@@ -172,7 +172,7 @@ export function pickWildOpponent(save, route, rng = Math.random) {
  * 赛后结算：参赛精灵拿 XP；赢下后野生精灵加入。
  * 同种已拥有时折算篮球币 + 普通树果。
  */
-export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride }) {
+export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride, replay = false }) {
   const w = wildEnsure(save);
   const p = engine?.players?.find((x) => x.team === 0);
   const st = p?.stats || {};
@@ -195,15 +195,18 @@ export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride
 
   if (won) {
     w.wins++;
-    const r = addMon(save, opp.dex, { level: opp.level });
-    if (r.ok) {
-      recruit = { dex: opp.dex, level: save.mons[r.id]?.level || opp.level, placed: r.movedTo };
-    } else {
-      dup = true;
-      coins = 25;
-      save.coins = (save.coins || 0) + coins;
-      save.bag ||= {};
-      save.bag.berryNormal = (save.bag.berryNormal || 0) + 1;
+    // 再战路线只结算经验，不重复收服或折算同种奖励
+    if (!replay) {
+      const r = addMon(save, opp.dex, { level: opp.level });
+      if (r.ok) {
+        recruit = { dex: opp.dex, level: save.mons[r.id]?.level || opp.level, placed: r.movedTo };
+      } else {
+        dup = true;
+        coins = 25;
+        save.coins = (save.coins || 0) + coins;
+        save.bag ||= {};
+        save.bag.berryNormal = (save.bag.berryNormal || 0) + 1;
+      }
     }
   }
   // 野球场也属于“打完一场”：接入每日任务计数与比赛类成就

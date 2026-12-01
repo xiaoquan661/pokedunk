@@ -5,18 +5,18 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=725";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=725";
-import { pickGymRoster } from "./gyms.js?v=725";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=725";
-import { leagueInfo } from "./season.js?v=725";
-import { regionOf } from "./regions.js?v=725";
-import { starterIds } from "../systems/build.js?v=725";
-import { loadSet } from "../ui/settings.js?v=725";
-import { grantXp } from "../systems/xp.js?v=725";
-import { bumpDaily } from "../ui/earn.js?v=725";
-import { ACHV } from "../systems/achv.js?v=725";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=725";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=727";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=727";
+import { pickGymRoster } from "./gyms.js?v=727";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=727";
+import { leagueInfo, replayInfo } from "./season.js?v=727";
+import { REGIONS, regionOf } from "./regions.js?v=727";
+import { starterIds } from "../systems/build.js?v=727";
+import { loadSet } from "../ui/settings.js?v=727";
+import { grantXp } from "../systems/xp.js?v=727";
+import { bumpDaily } from "../ui/earn.js?v=727";
+import { ACHV } from "../systems/achv.js?v=727";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=727";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -54,42 +54,71 @@ function routeKey(save, info) {
   return `${save.journey?.regionNo || 1}-${save.journey?.season?.no || 1}-${info.venue}`;
 }
 
-/** 当前道馆路线状态；非道馆战（四天王/结束）返回 null */
-export function routeState(save) {
-  const info = leagueInfo(save);
-  if (!info || info.kind !== "league") return null;
-  const j = (save.journey ||= {});
-  const key = routeKey(save, info);
-  if (!j.route || j.route.key !== key) j.route = { key, step: 0 };
-  j.route.step = Math.max(0, Math.min(ROUTE_STEPS.length - 1, Number(j.route.step) || 0));
-  const base = LEAGUE_GYMS[info.venue] || LEAGUE_GYMS[0];
-  const reg = regionOf(save);
-  const display = reg.gyms?.[info.venue] || {};
+/** 由信息、地区与进度对象生成统一的 5 关路线状态 */
+function routeStateFor(save, info, reg, route, replay) {
+  route.step = Math.max(0, Math.min(ROUTE_STEPS.length - 1, Number(route.step) || 0));
+  const venue = Number(info.venue) || 0;
+  const base = LEAGUE_GYMS[venue] || LEAGUE_GYMS[0];
+  const display = reg.gyms?.[venue] || {};
+  const src = info.gym || {};
   const gym = {
     ...base,
-    types: display.types || base.types,
-    abbr: display.abbr || base.abbr,
-    color: display.color || base.color,
-    color2: display.color2 || base.color2,
+    ...src,
+    types: display.types || src.types || base.types,
+    abbr: display.abbr || src.abbr || base.abbr,
+    color: display.color || src.color || base.color,
+    color2: display.color2 || src.color2 || base.color2,
     regionId: reg.id,
-    name: display.name || info.gym?.name || base.name,
-    leader: display.leader || base.leader || "",
-    typeCn: display.type || (base.types || []).join("/"),
+    name: display.name || src.name || base.name,
+    leader: display.leader || src.leader || "",
+    typeCn: display.type || src.typeCn || (src.types || base.types || []).join("/"),
   };
   const metaList = ROUTE_META_BY_REGION[reg.id] || ROUTE_META_BY_REGION.kanto;
-  const meta = metaList[info.venue] || metaList[0];
+  const meta = metaList[venue] || metaList[0];
   const titles = [
     `${meta.route} · 前段`, meta.trainer, meta.rest, `${meta.route} · 深处`, `馆主 ${gym.leader}`,
   ];
   const steps = ROUTE_STEPS.map((s, i) => ({
     ...s,
     index: i,
-    done: i < j.route.step,
-    current: i === j.route.step,
-    locked: i > j.route.step,
+    done: i < route.step,
+    current: i === route.step,
+    locked: i > route.step,
     title: titles[i] || s.name,
   }));
-  return { info, gym, route: j.route, steps, step: j.route.step, meta };
+  return { info, gym, route, steps, step: route.step, meta, reg, replay: !!replay };
+}
+
+/** 当前主线道馆路线；非道馆战（四天王/结束）返回 null */
+function currentRouteState(save) {
+  const info = leagueInfo(save);
+  if (!info || info.kind !== "league") return null;
+  const j = (save.journey ||= {});
+  const key = routeKey(save, info);
+  if (!j.route || j.route.key !== key) j.route = { key, step: 0 };
+  return routeStateFor(save, info, regionOf(save), j.route, false);
+}
+
+/** 已通关道馆的整条再战路线：独立进度，不占用主线 route */
+function replayRouteState(save, r) {
+  const regNo = Math.max(1, Math.min(REGIONS.length, Number(r.regionNo) || save.journey?.regionNo || 1));
+  const venue = Number(r.venue) || 0;
+  const info = replayInfo(save, venue, regNo);
+  if (!info || info.kind !== "replay") return null;
+  const key = `replay-${regNo}-${venue}`;
+  const j = (save.journey ||= {});
+  if (!j.replayRoute || j.replayRoute.key !== key) j.replayRoute = { key, venue, regionNo: regNo, step: 0 };
+  return routeStateFor(save, info, REGIONS[regNo - 1], j.replayRoute, true);
+}
+
+/** 路线状态：优先读取再战路线，否则走当前主线道馆 */
+export function routeState(save) {
+  if (save?.journey?.replayRoute) {
+    const st = replayRouteState(save, save.journey.replayRoute);
+    if (st) return st;
+    try { delete save.journey.replayRoute; } catch {}
+  }
+  return currentRouteState(save);
 }
 
 export function routeForGym(gym) {
@@ -112,13 +141,14 @@ export function buildRouteWild(save, monId = null) {
   const ids = starterIds(save);
   if (!ids.length) return null;
   const cur = st.steps[st.step];
-  const route = { ...routeForVenue(st.gym, st.info.venue, save.journey?.regionNo || 1), name: cur.title };
+  const regionNo = st.info.regionNo || save.journey?.regionNo || 1;
+  const route = { ...routeForVenue(st.gym, st.info.venue, regionNo), name: cur.title };
   const opp = pickWildOpponent(save, route);
   const leadId = ids.find((id) => String(id) === String(monId)) || ids[0];
   const cfg = buildWildMatch(save, route, leadId, opp);
   if (!cfg) return null;
   cfg.mode = "route";
-  cfg.routeStage = { kind: "wild", step: st.step, opp, monId: leadId };
+  cfg.routeStage = { kind: "wild", step: st.step, opp, monId: leadId, replay: !!st.replay };
   return cfg;
 }
 
@@ -152,13 +182,15 @@ export function buildRouteMinor(save) {
     mode: "route",
     stamina: true,
     gym: { name: away.name, abbr: "TRN", color: away.color, color2: away.color2, elite: false },
-    routeStage: { kind: "minor", step: 1 },
+    routeStage: { kind: "minor", step: st.step, replay: !!st.replay },
   };
 }
 
 function advance(save, expected) {
   const st = routeState(save);
-  if (st && st.step === expected) st.route.step = Math.min(ROUTE_STEPS.length - 1, st.step + 1);
+  if (!st || st.step !== expected) return;
+  const route = st.replay ? save.journey.replayRoute : save.journey.route;
+  if (route) route.step = Math.min(ROUTE_STEPS.length - 1, st.step + 1);
 }
 
 /** 结算路线野生战：复用野球场收服/经验逻辑，但不消耗每日次数 */
@@ -167,11 +199,14 @@ export function recordRouteWild(save, engine, stage, quit = false) {
   const opp = stage?.opp;
   const monId = stage?.monId;
   const st = routeState(save);
-  const plan = st ? routePlanFor(st.info.venue, save.journey?.regionNo || 1) : null;
+  const replay = !!st?.replay;
+  const regionNo = st?.info?.regionNo || save.journey?.regionNo || 1;
+  const plan = st ? routePlanFor(st.info.venue, regionNo) : null;
   const xp = plan ? (won ? plan.wildXp : Math.round(plan.wildXp * 0.25)) : undefined;
-  const r = recordWildResult(save, { won, opp, monId, engine, xp });
+  // 再战路线只发经验，不重复收服/折算金币与树果
+  const r = recordWildResult(save, { won, opp, monId, engine, xp, replay });
   if (won) advance(save, stage?.step ?? 0);
-  return { ...r, won };
+  return { ...r, won, replay };
 }
 
 /** 结算路线小人物球队：金币 + 首发 XP，不推进主线 */
@@ -180,10 +215,13 @@ export function recordRouteMinor(save, engine, stage, quit = false) {
   const myScore = Number(engine?.score?.[0]) || 0;
   const oppScore = Number(engine?.score?.[1]) || 0;
   const margin = Math.min(10, Math.abs(myScore - oppScore));
-  const coins = won ? 35 + margin * 2 : 5;
-  save.coins = (save.coins || 0) + coins;
   const st = routeState(save);
-  const plan = st ? routePlanFor(st.info.venue, save.journey?.regionNo || 1) : null;
+  const replay = !!st?.replay;
+  const regionNo = st?.info?.regionNo || save.journey?.regionNo || 1;
+  const normalCoins = won ? 35 + margin * 2 : 5;
+  const coins = replay ? Math.max(1, Math.round(normalCoins * 0.1)) : normalCoins;
+  save.coins = (save.coins || 0) + coins;
+  const plan = st ? routePlanFor(st.info.venue, regionNo) : null;
   const xp = plan ? (won ? plan.trainerXp : Math.round(plan.trainerXp * 0.25)) : (won ? 18 + margin * 3 : 6);
   const events = [];
   const anims = [];
@@ -194,18 +232,21 @@ export function recordRouteMinor(save, engine, stage, quit = false) {
   bumpDaily("match");
   try { ACHV.evaluateMatch(save, { won, margin, myScore }); } catch {}
   if (won) advance(save, stage?.step ?? 1);
-  return { won, coins, xp, events, anims };
+  return { won, coins, xp, events, anims, replay };
 }
 
 /** 补给点：领 1 个普通树果 + 20 币，直接推进路线 */
 export function claimRouteRest(save) {
   const st = routeState(save);
   if (!st || st.steps[st.step]?.kind !== "rest") return null;
-  save.bag ||= {};
-  save.bag.berryNormal = (save.bag.berryNormal || 0) + 1;
-  save.coins = (save.coins || 0) + 20;
+  // 再战路线不重复发放补给，只推进进度
+  if (!st.replay) {
+    save.bag ||= {};
+    save.bag.berryNormal = (save.bag.berryNormal || 0) + 1;
+    save.coins = (save.coins || 0) + 20;
+  }
   advance(save, st.step);
-  return { berry: 1, coins: 20, step: st.step };
+  return { berry: st.replay ? 0 : 1, coins: st.replay ? 0 : 20, step: st.step, replay: !!st.replay };
 }
 
 /** 馆主战前把路线标记为已清（馆主胜负由主线结算处理） */
