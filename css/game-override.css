@@ -567,3 +567,6 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 /* 顶栏红点：教练可领取 / 公告未读 */
 .tab-shell .top-row .coach-chip,.tab-shell .top-row .notice-chip{position:relative}
 .tab-shell .top-row .dot{position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:#ff5a5a;border:1px solid #0a0a0a;pointer-events:none;box-sizing:border-box}
+
+/* 冒险当前关卡 CTA 箭头尺寸 */
+.tab-shell .adv-node-cta svg{width:12px;height:12px;flex:none;fill:currentColor;display:block}
