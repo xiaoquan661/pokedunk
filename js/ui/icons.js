@@ -111,6 +111,16 @@ export const ICON = {
       `<path d="M12 10.2l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="#fff8d6" stroke="#8a5510" stroke-width=".7" stroke-linejoin="round"/>` +
       `<ellipse cx="9.2" cy="12" rx="2" ry="1.3" fill="#fff" opacity=".5" transform="rotate(-22 9.2 12)"/>`
   ),
+  /* 宝箱：路线中途奖励 */
+  chest: svg(
+    grad("ic-chest", "#ffe08a", "#c98b23") +
+      `<rect x="3.4" y="7.4" width="17.2" height="5.2" rx="1.6" fill="url(#ic-chest)" stroke="#5a3510" stroke-width="1.6"/>` +
+      `<path d="M4.6 12.4h14.8v7.2a1.4 1.4 0 0 1-1.4 1.4H6a1.4 1.4 0 0 1-1.4-1.4z" fill="#b8781c" stroke="#5a3510" stroke-width="1.6"/>` +
+      `<path d="M8.2 7.8v12.8M15.8 7.8v12.8" stroke="#6b4212" stroke-width="1.4"/>` +
+      `<rect x="10.2" y="12.6" width="3.6" height="4.2" rx=".8" fill="#ffeeba" stroke="#5a3510" stroke-width="1.2"/>` +
+      `<circle cx="12" cy="14.2" r=".7" fill="#5a3510"/>` +
+      `<path d="M5.4 8.6h5" stroke="#fff" stroke-width="1" opacity=".55" stroke-linecap="round"/>`
+  ),
   /* 训练药剂（5 种属性，瓶身颜色 + 内部印记区分） */
   potion: svg(potionBody("ic-potion", "#ffd479", "#d97b1a", "")),
   potionPower: svg(potionBody("ic-potion-power", "#ff9a8a", "#c9301f",

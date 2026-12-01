@@ -5,23 +5,23 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=727";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=727";
-import { pickGymRoster } from "./gyms.js?v=727";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=727";
-import { leagueInfo, replayInfo } from "./season.js?v=727";
-import { REGIONS, regionOf } from "./regions.js?v=727";
-import { starterIds } from "../systems/build.js?v=727";
-import { loadSet } from "../ui/settings.js?v=727";
-import { grantXp } from "../systems/xp.js?v=727";
-import { bumpDaily } from "../ui/earn.js?v=727";
-import { ACHV } from "../systems/achv.js?v=727";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=727";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=728";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=728";
+import { pickGymRoster } from "./gyms.js?v=728";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=728";
+import { leagueInfo, replayInfo } from "./season.js?v=728";
+import { REGIONS, regionOf } from "./regions.js?v=728";
+import { starterIds } from "../systems/build.js?v=728";
+import { loadSet } from "../ui/settings.js?v=728";
+import { grantXp } from "../systems/xp.js?v=728";
+import { bumpDaily } from "../ui/earn.js?v=728";
+import { ACHV } from "../systems/achv.js?v=728";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=728";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
   { id: "minor", kind: "minor", name: "路线训练家", desc: "5v5 · 小人物球队" },
-  { id: "rest", kind: "rest", name: "补给点", desc: "领取树果与篮球币" },
+  { id: "rest", kind: "rest", name: "宝箱", desc: "开启宝箱，可看广告领取双倍" },
   { id: "wild2", kind: "wild", name: "野生宝可梦", desc: "1v1 · 路线深处" },
   { id: "leader", kind: "leader", name: "馆主", desc: "5v5 · 胜利获得徽章" },
 ];
@@ -75,8 +75,9 @@ function routeStateFor(save, info, reg, route, replay) {
   };
   const metaList = ROUTE_META_BY_REGION[reg.id] || ROUTE_META_BY_REGION.kanto;
   const meta = metaList[venue] || metaList[0];
+  const chestTitle = /补给$/.test(meta.rest) ? meta.rest.replace(/补给$/, "宝箱") : `${meta.route} · 宝箱`;
   const titles = [
-    `${meta.route} · 前段`, meta.trainer, meta.rest, `${meta.route} · 深处`, `馆主 ${gym.leader}`,
+    `${meta.route} · 前段`, meta.trainer, chestTitle, `${meta.route} · 深处`, `馆主 ${gym.leader}`,
   ];
   const steps = ROUTE_STEPS.map((s, i) => ({
     ...s,
@@ -235,18 +236,22 @@ export function recordRouteMinor(save, engine, stage, quit = false) {
   return { won, coins, xp, events, anims, replay };
 }
 
-/** 补给点：领 1 个普通树果 + 20 币，直接推进路线 */
-export function claimRouteRest(save) {
+/** 宝箱关：普通开启 1 个树果 + 20 币；看广告可双倍，随后推进路线 */
+export function claimRouteRest(save, { double = false } = {}) {
   const st = routeState(save);
   if (!st || st.steps[st.step]?.kind !== "rest") return null;
-  // 再战路线不重复发放补给，只推进进度
-  if (!st.replay) {
-    save.bag ||= {};
-    save.bag.berryNormal = (save.bag.berryNormal || 0) + 1;
-    save.coins = (save.coins || 0) + 20;
-  }
+  const mult = double ? 2 : 1;
+  save.bag ||= {};
+  save.bag.berryNormal = (save.bag.berryNormal || 0) + mult;
+  save.coins = (save.coins || 0) + 20 * mult;
   advance(save, st.step);
-  return { berry: st.replay ? 0 : 1, coins: st.replay ? 0 : 20, step: st.step, replay: !!st.replay };
+  return {
+    berry: mult,
+    coins: 20 * mult,
+    step: st.step,
+    replay: !!st.replay,
+    double: !!double,
+  };
 }
 
 /** 馆主战前把路线标记为已清（馆主胜负由主线结算处理） */

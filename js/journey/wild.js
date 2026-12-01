@@ -4,16 +4,16 @@
  * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了它加入，参赛精灵获得 XP。
  * 不推进主线、不计生涯战绩、不发合同；每天 3 次，广告 +1 次。
  */
-import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=727";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=727";
-import { addMon, hasDex } from "../storage.js?v=727";
-import { grantXp } from "../systems/xp.js?v=727";
-import { bumpDaily } from "../ui/earn.js?v=727";
-import { ACHV } from "../systems/achv.js?v=727";
-import { facilityState } from "../systems/badge-unlocks.js?v=727";
-import { regionOf, levelCapOf } from "./regions.js?v=727";
-import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=727";
-import { minAcquireLevel } from "../systems/acquire.js?v=727";
+import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=728";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=728";
+import { addMon, hasDex } from "../storage.js?v=728";
+import { grantXp } from "../systems/xp.js?v=728";
+import { bumpDaily } from "../ui/earn.js?v=728";
+import { ACHV } from "../systems/achv.js?v=728";
+import { facilityState } from "../systems/badge-unlocks.js?v=728";
+import { regionOf, levelCapOf } from "./regions.js?v=728";
+import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=728";
+import { minAcquireLevel } from "../systems/acquire.js?v=728";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;

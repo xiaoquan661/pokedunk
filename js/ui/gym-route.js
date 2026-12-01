@@ -3,17 +3,17 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=727";
-import { routePlanFor } from "../journey/route-plan.js?v=727";
-import { regionOf } from "../journey/regions.js?v=727";
-import { wildRoutePool } from "../journey/wild.js?v=727";
-import { buildMyRoster } from "../journey/match-screen.js?v=727";
-import { pickGymRoster } from "../journey/gyms.js?v=727";
-import { teamPower, starterIds } from "../systems/build.js?v=727";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=727";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=727";
-import { ICON } from "./icons.js?v=727";
-import { loadSave } from "../storage.js?v=727";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=728";
+import { routePlanFor } from "../journey/route-plan.js?v=728";
+import { regionOf } from "../journey/regions.js?v=728";
+import { wildRoutePool } from "../journey/wild.js?v=728";
+import { buildMyRoster } from "../journey/match-screen.js?v=728";
+import { pickGymRoster } from "../journey/gyms.js?v=728";
+import { teamPower, starterIds } from "../systems/build.js?v=728";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=728";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=728";
+import { ICON } from "./icons.js?v=728";
+import { loadSave } from "../storage.js?v=728";
 
 const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰", Fighting: "格斗", Poison: "毒", Ground: "地面", Flying: "飞行", Psychic: "超能力", Bug: "虫", Rock: "岩石", Ghost: "幽灵", Dragon: "龙", Dark: "恶", Steel: "钢", Fairy: "妖精" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "C" };
@@ -86,7 +86,7 @@ const leadCardHtml = (p, selected, save) => {
 };
 
 /** 当前关卡：沿用赛前对阵结构 */
-const STEP_ZH = { wild: "野生", minor: "训练家", rest: "补给", leader: "馆主" };
+const STEP_ZH = { wild: "野生", minor: "训练家", rest: "宝箱", leader: "馆主" };
 
 /** 宏大地图：8 馆轴 + 四天王/冠军/联盟 + 当前路线 5 关 */
 function routeMapHtml(save, st) {
@@ -141,15 +141,11 @@ function matchupHtml(save, st, leadId = null) {
   const coach = save.coach?.name || "我";
 
   if (cur.kind === "rest") {
-    if (st.replay) {
-      return `<section class="route-rest-card">
-        <div class="pms-sec"><b>${esc(cur.title)}</b></div>
-        <p class="route-xp">再战路线不重复发放补给，确认后继续前进</p>
-      </section>`;
-    }
-    return `<section class="route-rest-card">
-      <div class="pms-sec"><b>${esc(cur.title)}</b></div>
-      <div class="route-rest">
+    return `<section class="route-chest">
+      <div class="route-chest-ico">${ICON.chest}</div>
+      <b class="route-chest-title">${esc(cur.title)}</b>
+      <span class="route-chest-sub">开启获得基础奖励 · 看广告可领取双倍</span>
+      <div class="route-chest-rewards">
         <div class="route-rest-item"><i>${ICON.berry}</i><b>普通树果 ×1</b></div>
         <div class="route-rest-item"><i>${ICON.coin}</i><b>篮球币 +20</b></div>
       </div>
@@ -374,6 +370,12 @@ export function openGymRoute(save, opts = {}) {
         .route-one .pms-mon{width:78px;flex:none}
         .route-empty{font-size:10px;color:var(--text-dim,#b9b0a0);padding:14px 2px}
         .route-rest-card{text-align:left}
+        .route-chest{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 8px;padding:13px 10px 11px;border:1px solid rgba(245,197,66,.34);border-radius:10px;background:radial-gradient(90% 90% at 50% 0%,rgba(245,197,66,.17),rgba(0,0,0,.2))}
+        .route-chest-ico{width:76px;height:76px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+        .route-chest-ico svg{width:100%;height:100%}
+        .route-chest-title{font:700 16px var(--sport,sans-serif);color:var(--gold,#f5c542);letter-spacing:.03em}
+        .route-chest-sub{font-size:9.5px;color:var(--text-dim,#b9b0a0);text-align:center}
+        .route-chest-rewards{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-top:4px}
         .route-rest{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 8px}
         .route-rest-item{display:flex;align-items:center;gap:6px;padding:9px 8px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:7px;background:rgba(0,0,0,.14)}
         .route-rest-item i{width:22px;height:22px;flex:none;display:grid;place-items:center}
@@ -410,7 +412,8 @@ export function openGymRoute(save, opts = {}) {
       : `${cur.kind === "leader"
         ? `<button class="pk-btn-gold" data-leader>挑战馆主</button>`
         : cur.kind === "rest"
-          ? `<button class="pk-btn-gold" data-rest>${st.replay ? "继续前进" : "领取补给"}</button>`
+          ? `<button class="pk-btn-gold" data-rest-ad>看广告 · 双倍</button>
+             <button class="pk-btn-gold pm-ghost" data-rest>直接开启</button>`
           : `<button class="pk-btn-gold" data-stage>挑战 路线训练家</button>`}
       <button class="pk-btn-gold pm-ghost" data-back>返 回</button>`;
   };
@@ -453,9 +456,14 @@ export function openGymRoute(save, opts = {}) {
       opts.onStage?.(st.steps[st.step], { monId: leadId, spectate: true });
       return;
     }
+    if (e.target.closest("[data-rest-ad]")) {
+      if (!embed) wrap.remove();
+      opts.onRest?.({ double: true });
+      return;
+    }
     if (e.target.closest("[data-rest]")) {
       if (!embed) wrap.remove();
-      opts.onRest?.();
+      opts.onRest?.({ double: false });
       return;
     }
     if (e.target.closest("[data-leader]")) {
