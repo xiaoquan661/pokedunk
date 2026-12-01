@@ -3,12 +3,12 @@
  * 格子展示持有物品（树果/精灵蛋），点击格子 → 进入物品详情页（大图+描述+数量）。
  * 使用入口不在背包：树果投喂走精灵详情页（detail.js），孵蛋走孵蛋页。
  */
-import { getPokemon, xpToNext } from "../../engine/readable/play-core.js?v=734";
-import { rollGrowth } from "../../engine/growth.js?v=734";
-import { writeSave } from "../storage.js?v=734";
-import { ICON } from "./icons.js?v=734";
-import { levelCapOf } from "../journey/regions.js?v=734";
-import { EVO_ITEMS } from "../systems/evo-items.js?v=734";
+import { getPokemon, xpToNext } from "../../engine/readable/play-core.js?v=735";
+import { rollGrowth } from "../../engine/growth.js?v=735";
+import { writeSave } from "../storage.js?v=735";
+import { ICON } from "./icons.js?v=735";
+import { levelCapOf } from "../journey/regions.js?v=735";
+import { EVO_ITEMS } from "../systems/evo-items.js?v=735";
 
 const BERRY_XP = 50;
 
@@ -89,6 +89,12 @@ const ITEMS = {
     name: "孵蛋加速券",
     desc: "在孵蛋页对一颗孵化中的蛋使用，立刻减少剩余时间的一半（至少 1 分钟）。战斗胜利掉落。",
     count: (save) => trainCount(save, "hatch"),
+  },
+  pokeBall: {
+    icon: ICON.ball,
+    name: "精灵球",
+    desc: "在道馆路线野生战胜利后使用，收服该野生宝可梦。商店可购买；新手赠送 5 个。",
+    count: (save) => save.bag?.pokeBall || 0,
   },
   berry: {
     icon: ICON.berry,

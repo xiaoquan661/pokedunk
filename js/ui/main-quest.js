@@ -3,16 +3,16 @@
  * 视觉结构：当前目标大卡 → 8 馆节点轴 → 接下来 → 底部固定操作栏。
  * 目标：玩家不滚动也能回答「我在哪 / 下一步做什么 / 奖励是什么」。
  */
-import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=734";
-import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=734";
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=734";
-import { wildRoutePool } from "../journey/wild.js?v=734";
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=734";
-import { loadSave, writeSave } from "../storage.js?v=734";
-import { teamPower } from "../systems/build.js?v=734";
-import { leagueSummary } from "../journey/league.js?v=734";
-import { badgesForRegion, badgeMedal } from "./badges.js?v=734";
-import { ICON } from "./icons.js?v=734";
+import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=735";
+import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=735";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=735";
+import { wildRoutePool } from "../journey/wild.js?v=735";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=735";
+import { loadSave, writeSave } from "../storage.js?v=735";
+import { teamPower } from "../systems/build.js?v=735";
+import { leagueSummary } from "../journey/league.js?v=735";
+import { badgesForRegion, badgeMedal } from "./badges.js?v=735";
+import { ICON } from "./icons.js?v=735";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -446,7 +446,6 @@ export function openMainQuest(save, opts = {}) {
       <div class="mq-prep-pop"><b>出发前准备</b>
         <div>
           <button type="button" data-prep="train">练级</button>
-          <button type="button" data-prep="wild">捕捉</button>
           <button type="button" data-prep="team">队伍</button>
           <button type="button" data-prep="shop">商店</button>
           <button type="button" data-prep="egg">孵蛋</button>

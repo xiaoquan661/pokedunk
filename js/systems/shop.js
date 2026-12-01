@@ -7,12 +7,12 @@
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
 import { getPokemon } from "../../engine/data/pokemon.js";
-import { addMon, hasDex, writeSave } from "../storage.js?v=734";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=734";
-import { facilityState } from "./badge-unlocks.js?v=734";
-import { minAcquireLevel } from "./acquire.js?v=734";
-import { levelCapOf } from "../journey/regions.js?v=734";
-import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=734";
+import { addMon, hasDex, writeSave } from "../storage.js?v=735";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=735";
+import { facilityState } from "./badge-unlocks.js?v=735";
+import { minAcquireLevel } from "./acquire.js?v=735";
+import { levelCapOf } from "../journey/regions.js?v=735";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=735";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -22,7 +22,7 @@ export const EGG_TIERS = {
   normal: { id: "normal", name: "普通蛋", price: 150, hatchMs: MIN20, legendOdds: 1, odds: { 普通: 70, 稀有: 30 } },
   premium: { id: "premium", name: "高级蛋", price: 600, hatchMs: HOUR2, legendOdds: 6, odds: { 普通: 0, 稀有: 100 } },
 };
-export const PRICES = { mon: 300, monMax: 1800, egg: 150, premiumEgg: 600, berry: 25, berryPremium: 150 };
+export const PRICES = { mon: 300, monMax: 1800, egg: 150, premiumEgg: 600, berry: 25, berryPremium: 150, ball: 40 };
 export const HATCH_MS = MIN20;
 export const EGG_SLOTS = 1;
 export const DUPE_REFUND = 40;
@@ -116,8 +116,8 @@ function weightedPick(list, used) {
 }
 
 const RARE_SLOT_CHANCE = 0.55;
-const SHOP_MON_SLOTS = 6;
-/** 货架精灵：6 格；只出未拥有；每天至少 1 只稀有（新手期除外） */
+const SHOP_MON_SLOTS = 3;
+/** 货架精灵：3 格；只出未拥有；每天至少 1 只稀有（新手期除外） */
 function pickShopMons(save) {
   const cap = levelCapOf(save);
   const all = (window.__PJ_DEX_ROWS || []).filter((r) => !LEGENDARY_DEX.has(r[0]) && minAcquireLevel(r[0]) <= cap);
@@ -148,14 +148,6 @@ function pickShopMons(save) {
   else take(common);
   // 第 3 格：普通档为主，补足每日可购数量
   if (!take(common)) take(rare);
-  // 第 4 格：仅 20% 稀有，其余普通，控制强势精灵投放
-  if (rare.length && Math.random() < 0.2) take(rare);
-  else take(common);
-  // 第 5、6 格：以普通档为主（15% 稀有），把日常可购数量提到 6
-  for (let i = 0; i < 2; i++) {
-    if (rare.length && Math.random() < 0.15) take(rare);
-    else if (!take(common)) take(rare);
-  }
   while (picks.length < slots && take(pool)) {}
   // 每日稀有保底：非新手期货架至少 1 只稀有（OVR≥70）
   if (!isNewbie && picks.length && !picks.some((r) => rarityOf(r[0]) !== "普通")) {
@@ -167,12 +159,13 @@ function pickShopMons(save) {
   return picks.slice(0, slots);
 }
 
-/** 重摇当日货架（6 精灵 + 普通蛋 + 高级蛋 + 树果） */
+/** 重摇当日货架（3 精灵 + 精灵球 + 普通蛋 + 高级蛋 + 树果） */
 function rollShop(save) {
   const items = [];
   for (const r of pickShopMons(save)) {
     items.push({ t: "mon", dex: r[0], price: monPrice(r[0]) });
   }
+  items.push({ t: "ball", price: PRICES.ball });
   items.push({ t: "egg", tier: "normal", dex: rollEggDex(save, "normal"), price: EGG_TIERS.normal.price });
   items.push({ t: "egg", tier: "premium", dex: rollEggDex(save, "premium"), price: EGG_TIERS.premium.price });
   items.push({ t: "berry", tier: "normal", price: PRICES.berry });
@@ -186,15 +179,16 @@ function rollShop(save) {
   const day = todayStr();
   const sameDay = save.shop?.date === day;
   const bought = sameDay ? { ...emptyBought(), ...(save.shop.bought || {}) } : emptyBought();
-  save.shop = { date: day, genV: 7, slots: items, soldFlags: {}, adDay: save.shop?.adDay || null, freeDay: save.shop?.freeDay || null, bought };
+  save.shop = { date: day, genV: 8, slots: items, soldFlags: {}, adDay: save.shop?.adDay || null, freeDay: save.shop?.freeDay || null, bought };
 }
 
 /** 懒刷新：跨天重摇货架（写回 save.shop） */
 function shopEnsure(save) {
   const slots = Array.isArray(save.shop?.slots) ? save.shop.slots : [];
   const hasPremium = slots.some((it) => it.t === "egg" && it.tier === "premium");
+  const hasBall = slots.some((it) => it.t === "ball");
   const hasLegendMon = slots.some((it) => it.t === "mon" && LEGENDARY_DEX.has(it.dex));
-  if (save.shop && save.shop.date === todayStr() && save.shop.genV === 7 && hasPremium && !hasLegendMon) {
+  if (save.shop && save.shop.date === todayStr() && save.shop.genV === 8 && hasPremium && hasBall && !hasLegendMon) {
     save.shop.bought = { ...emptyBought(), ...(save.shop.bought || {}) };
     return;
   }
@@ -304,6 +298,14 @@ export function shopBuy(save, slot) {
   }
 
   if (isPremiumAd(it)) return { ok: false, error: "高级商品需看广告领取" };
+
+  if (it.t === "ball") {
+    if (save.coins < it.price) return { ok: false, error: "篮球币不足" };
+    save.coins -= it.price;
+    save.bag ||= {};
+    save.bag.pokeBall = (save.bag.pokeBall || 0) + 1;
+    return { ok: true, kind: "ball", count: save.bag.pokeBall, price: it.price };
+  }
 
   if (it.t === "evo") {
     const def = EVO_ITEMS[it.itemId];

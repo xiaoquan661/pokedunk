@@ -3,54 +3,54 @@
  * 场景流：开始界面 →（点击开始）→ 五位置选初始伙伴 → 主界面（图二布局）
  * 存档判定：进入即 loadSave()——有档直接进主界面（单档自动，GDD S8），无档走开局。
  */
-import "./systems/evo-rules.js?v=734"; // 先覆盖引擎原进化等级，再加载其余模块
-import { loadSave, createSave, writeSave, startJourney, addMon, hasDex, markSeen } from "./storage.js?v=734";
-import { renderDex } from "./ui/dex.js?v=734";
-import { renderCareer } from "./ui/career.js?v=734";
-import { renderShop, renderEgg } from "./ui/shop-egg.js?v=734";
-import { openSettings, openSettingsGuide } from "./ui/settings.js?v=734";
-import { renderBag } from "./ui/bag.js?v=734";
-import { renderTeam } from "./ui/team.js?v=734";
-import { renderTrain, focusTrainMon } from "./ui/train.js?v=734";
-import { openDetail } from "./ui/detail.js?v=734";
-import { buildGymMatch, mountMatch, buildQuickMatch, quickRoster, quickDraftPool, QUICK_LEVELS } from "./journey/match-screen.js?v=734";
-import { gameAudio, installAudioUnlock } from "./platform/audio.js?v=734";
-import { watchRewardedAd } from "./platform/ads.js?v=734";
-import { adLeft, adUse } from "./platform/ad-caps.js?v=734";
-import { ensureSeason, currentMatchInfo, replayInfo, myTeamPower, leagueInfo, startNextSeason, FOUR_KINGS_REWARD } from "./journey/season.js?v=734";
-import { settleMatchResult, signContract } from "./journey/settle.js?v=734";
-import { grassState, settleOffline, offlineGrassPending } from "./systems/grass.js?v=734";
-import { showOfflineGrass } from "./ui/offline-grass.js?v=734";
-import { buildDailyMatch, settleDaily, dailyPreview } from "./journey/daily.js?v=734";
-import { openDaily } from "./ui/daily.js?v=734";
-import { openCoachProfile } from "./ui/coach.js?v=734";
-import { addRep, bumpRepMission, repInfo, repMissionRows } from "./systems/reputation.js?v=734";
-import { staminaInfo, staminaCostOf } from "./systems/stamina.js?v=734";
-import { staminaChipHtml, openStaminaPanel, payStaminaOrPrompt, refreshStaminaChips } from "./ui/stamina.js?v=734";
-import { submitDailyScore } from "./platform/leaderboard.js?v=734";
-import { openAchievements } from "./ui/achv-ui.js?v=734";
-import { startTutorial } from "./ui/tutorial.js?v=734";
-import { startOnboarding, mountGuide } from "./ui/onboarding.js?v=734";
-import { openBadgeDetail, playBadgeGrant } from "./ui/badges.js?v=734";
-import { openEarn, openDailyTasks, bumpDaily, signInfo, dailyClaimable } from "./ui/earn.js?v=734";
-import { ACHV } from "./systems/achv.js?v=734";
-import { eggList } from "./systems/egg.js?v=734";
-import { ensureLineupSlots, monPower, mainOVR, bondMultipliers, rarityOf, RARITY_COLOR, starterIds } from "./systems/build.js?v=734";
-import { playEvolve, playAcquire } from "./ui/anim.js?v=734";
-import { ICON } from "./ui/icons.js?v=734";
-import { LINE_ICON } from "./ui/menu-line-icons.js?v=734";
-import { pendingLegend } from "./journey/legend.js?v=734";
-import { syncAcquireLevel } from "./systems/acquire.js?v=734";
-import { openLegendPicker } from "./ui/legend.js?v=734";
-import { openChampionCeremony } from "./ui/champion.js?v=734";
-import { openMainQuest } from "./ui/main-quest.js?v=734";
-import { openLeaguePage } from "./ui/league.js?v=734";
-import { buildLeagueMatch, recordLeagueResult, hasLeagueUnlocked } from "./journey/league.js?v=734";
-import { openGymRoute } from "./ui/gym-route.js?v=734";
-import { ROUTE_STEPS, routeState, buildRouteWild, buildRouteMinor, recordRouteWild, recordRouteMinor, claimRouteRest } from "./journey/gym-route.js?v=734";
-import { regionOf, REGIONS, badgeCountOf } from "./journey/regions.js?v=734";
-import { randomNickname, sanitizeNickname } from "./systems/profile.js?v=734";
-import { openWild } from "./ui/wild.js?v=734";
+import "./systems/evo-rules.js?v=735"; // 先覆盖引擎原进化等级，再加载其余模块
+import { loadSave, createSave, writeSave, startJourney, addMon, hasDex, markSeen } from "./storage.js?v=735";
+import { renderDex } from "./ui/dex.js?v=735";
+import { renderCareer } from "./ui/career.js?v=735";
+import { renderShop, renderEgg } from "./ui/shop-egg.js?v=735";
+import { openSettings, openSettingsGuide } from "./ui/settings.js?v=735";
+import { renderBag } from "./ui/bag.js?v=735";
+import { renderTeam } from "./ui/team.js?v=735";
+import { renderTrain, focusTrainMon } from "./ui/train.js?v=735";
+import { openDetail } from "./ui/detail.js?v=735";
+import { buildGymMatch, mountMatch, buildQuickMatch, quickRoster, quickDraftPool, QUICK_LEVELS } from "./journey/match-screen.js?v=735";
+import { gameAudio, installAudioUnlock } from "./platform/audio.js?v=735";
+import { watchRewardedAd } from "./platform/ads.js?v=735";
+import { adLeft, adUse } from "./platform/ad-caps.js?v=735";
+import { ensureSeason, currentMatchInfo, replayInfo, myTeamPower, leagueInfo, startNextSeason, FOUR_KINGS_REWARD } from "./journey/season.js?v=735";
+import { settleMatchResult } from "./journey/settle.js?v=735";
+import { grassState, settleOffline, offlineGrassPending } from "./systems/grass.js?v=735";
+import { showOfflineGrass } from "./ui/offline-grass.js?v=735";
+import { buildDailyMatch, settleDaily, dailyPreview } from "./journey/daily.js?v=735";
+import { openDaily } from "./ui/daily.js?v=735";
+import { openCoachProfile } from "./ui/coach.js?v=735";
+import { addRep, bumpRepMission, repInfo, repMissionRows } from "./systems/reputation.js?v=735";
+import { staminaInfo, staminaCostOf } from "./systems/stamina.js?v=735";
+import { staminaChipHtml, openStaminaPanel, payStaminaOrPrompt, refreshStaminaChips } from "./ui/stamina.js?v=735";
+import { submitDailyScore } from "./platform/leaderboard.js?v=735";
+import { openAchievements } from "./ui/achv-ui.js?v=735";
+import { startTutorial } from "./ui/tutorial.js?v=735";
+import { startOnboarding, mountGuide } from "./ui/onboarding.js?v=735";
+import { openBadgeDetail, playBadgeGrant } from "./ui/badges.js?v=735";
+import { openEarn, openDailyTasks, bumpDaily, signInfo, dailyClaimable } from "./ui/earn.js?v=735";
+import { ACHV } from "./systems/achv.js?v=735";
+import { eggList } from "./systems/egg.js?v=735";
+import { ensureLineupSlots, monPower, mainOVR, bondMultipliers, rarityOf, RARITY_COLOR, starterIds } from "./systems/build.js?v=735";
+import { playEvolve, playAcquire } from "./ui/anim.js?v=735";
+import { ICON } from "./ui/icons.js?v=735";
+import { LINE_ICON } from "./ui/menu-line-icons.js?v=735";
+import { pendingLegend } from "./journey/legend.js?v=735";
+import { syncAcquireLevel } from "./systems/acquire.js?v=735";
+import { openLegendPicker } from "./ui/legend.js?v=735";
+import { openChampionCeremony } from "./ui/champion.js?v=735";
+import { openMainQuest } from "./ui/main-quest.js?v=735";
+import { openLeaguePage } from "./ui/league.js?v=735";
+import { buildLeagueMatch, recordLeagueResult, hasLeagueUnlocked } from "./journey/league.js?v=735";
+import { openGymRoute } from "./ui/gym-route.js?v=735";
+import { ROUTE_STEPS, routeState, buildRouteWild, buildRouteMinor, recordRouteWild, recordRouteMinor, claimRouteRest } from "./journey/gym-route.js?v=735";
+import { captureWild } from "./journey/wild.js?v=735";
+import { regionOf, REGIONS, badgeCountOf } from "./journey/regions.js?v=735";
+import { randomNickname, sanitizeNickname } from "./systems/profile.js?v=735";
 import {
   getPokemon,
   calcOVR,
@@ -66,7 +66,7 @@ import {
   COURT_STYLES,
   defaultCourtStyle,
   LEAGUE_GYMS,
-} from "../engine/readable/play-core.js?v=734";
+} from "../engine/readable/play-core.js?v=735";
 
 const app = document.getElementById("app");
 const el = (html) => {
@@ -79,7 +79,7 @@ const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", 
 const GYM_LEADER_CN = ["小刚", "小霞", "马志士", "莉佳", "阿桔", "娜姿", "夏伯", "坂木"];
 
 /** 更新公告：版本号变化后主轴按钮出现红点，并自动弹一次；文案直接改这里 */
-const NOTICE_VERSION = "s73-2026-11-26";
+const NOTICE_VERSION = "s123-2026-12-01";
 /** 公告日期跟随设备当天日期，避免下次更新忘记改 */
 const NOTICE_DATE = (() => {
   const d = new Date();
@@ -88,11 +88,15 @@ const NOTICE_DATE = (() => {
 })();
 const NOTICE_KEY = "pokedunk.noticeRead";
 const NOTICE_ITEMS = [
+  ["路线野生可选收服", "击败路线野生后，结算页可选择「精灵球收服」或「放走」。已拥有的同种不消耗精灵球；再战路线也允许收服，避免图鉴永久错过。"],
+  ["精灵球上架", "每日商店新增精灵球，40 币/个；新手与旧档一次性赠送 5 个，背包可查看数量。"],
+  ["赛后合同移除", "赛后不再出现精灵合同。精灵获取集中到商店少量直购、孵蛋、路线捕捉、每日挑战、签到与地区传说。"],
+  ["商店直购缩减", "每日商店精灵直购从 6 只缩减到 3 只，给精灵球、蛋和树果留出位置。"],
   ["主线改版：赛季已移除", "「开始比赛」现在直接推进主线：按顺序挑战 8 个道馆，每个道馆先清 5 关路线再打馆主；赢了拿徽章并解锁下一馆。8 徽章后挑战四天王，通关即地区冠军，再前往下一地区。原 9 队联赛、积分榜、轮空和季后赛已全部移除。战斗机制与数值不变。"],
-  ["野球场入口隐藏", "主页不再显示「野球场1v1」独立入口；野生 1v1 保留在道馆路线第 1、4 关，主线页「捕捉」也可进入。"],
+  ["野球场入口关闭", "主页不再显示「野球场1v1」独立入口，主线页也不再提供「捕捉」入口；野生 1v1 只保留在道馆路线第 1、4 关。"],
   ["联赛残留清理", "主线存档升级到 v4：旧档自动保留徽章、四天王、冠军与战绩，清掉赛程、积分榜、轮空、季后赛等联赛字段；徽章页不再按赛季分页。现在只剩一条主线：打馆 → 徽章 → 四天王 → 地区冠军 → 下一地区。"],
   ["草地与比赛互斥", "首发精灵拖上草地时会先弹窗确认，确认后自动退出首发；草地中的精灵也不能进入首发或参加比赛。老档里已在草地的首发会自动退出首发。"],
-  ["徽章球探已移除", "第 4、8 枚徽章的免费 3 选 1 已删除；徽章页只保留 8 枚解锁四天王。获取精灵仍由商店、孵蛋、赛后合同、每日挑战、签到与地区传说提供。"],
+  ["徽章球探已移除", "第 4、8 枚徽章的免费 3 选 1 已删除；徽章页只保留 8 枚解锁四天王。获取精灵仍由商店、孵蛋、路线捕捉、每日挑战、签到与地区传说提供。"],
   ["合同出现率下调", "战胜后的精灵合同改为每场 35%，连续 3 场胜利未出则下一场必出；仍是 3 选 1、原价签约、到手 Lv.5，看广告可免费多签 1 只。"],
   ["升级结算按精灵汇总", "赛后升级不再一级一级弹窗：每只精灵合并为一条，直接显示「雷丘 Lv.18 → Lv.20，升了 2 级」和累计成长；草地离线结算同样按精灵汇总。"],
   ["进化形态到手等级", "直接获得的二阶/三阶精灵会按形态门槛抬到 Lv15 / Lv28 / Lv48，并补发对应等级的随机成长和自由训练点，不再出现二阶精灵还是一级的情况。"],
@@ -550,7 +554,7 @@ function startGymRouteStage(save, step, options = {}) {
       const r = recordRouteWild(g, engine, cfg.routeStage, quit);
       result = r;
       won = !!r.won;
-      msg = quit ? "中途离场，路线进度保留" : `野生战${r.won ? "胜利" : "惜败"} ${score} · 经验 +${r.xp || 0}${r.recruit ? " · 已收服" : ""}`;
+      msg = quit ? "中途离场，路线进度保留" : `野生战${r.won ? "胜利" : "惜败"} ${score} · 经验 +${r.xp || 0}${r.capture ? " · 可收服" : r.recruit ? " · 已收服" : ""}`;
     } else {
       const r = recordRouteMinor(g, engine, cfg.routeStage, quit);
       result = r;
@@ -576,11 +580,24 @@ function showRouteStageResult(save, { won, score, msg, title, engine, result, ki
   app.replaceChildren(page);
   const replay = !!save.journey?.replayRoute;
   const xpEvents = (result?.events || []).map((e) => `<p class="res-line">${UP_SVG}<span>${escHtml(e)}</span></p>`).join("");
-  const recruitLine = kind === "wild" && result?.recruit
-    ? `<p class="res-line res-gold">${ICON.trophy}<span>收服 ${cnMonName(result.recruit.dex)} · Lv.${result.recruit.level}</span></p>`
-    : kind === "wild" && result?.dup
-      ? `<p class="res-line res-gold"><span class="coin-ico">${COIN_SVG}</span><span>同种已拥有 · 折算 ${result.coins} 币 + 普通树果</span></p>`
-      : "";
+  const capture = kind === "wild" && result?.capture ? result.capture : null;
+  const balls = Number(save.bag?.pokeBall) || 0;
+  const captureBlock = capture
+    ? `<div class="rs-capture" id="route-capture">
+        <div class="rc-main">
+          <img src="./sprites/${capture.dex}.png" alt="">
+          <span class="rc-copy"><b>${cnMonName(capture.dex)}</b><small>Lv.${capture.level} · 野生宝可梦 · 是否收服？</small></span>
+        </div>
+        <div class="rc-acts">
+          <button class="pk-btn-gold" id="route-catch"${balls > 0 ? "" : " disabled"}>${balls > 0 ? `精灵球收服 ×1（持有 ${balls}）` : "精灵球不足"}</button>
+          <button class="pk-btn-gold pm-ghost" id="route-release">放走</button>
+        </div>
+      </div>`
+    : kind === "wild" && result?.recruit
+      ? `<p class="res-line res-gold">${ICON.trophy}<span>收服 ${cnMonName(result.recruit.dex)} · Lv.${result.recruit.level}</span></p>`
+      : kind === "wild" && result?.dup
+        ? `<p class="res-line res-gold"><span class="coin-ico">${COIN_SVG}</span><span>同种已拥有 · 折算 ${result.coins} 币 + 普通树果</span></p>`
+        : "";
   page.innerHTML = `
     <div class="rs-card ${won ? "win" : "lose"}">
       <span class="rs-kicker">${title}</span>
@@ -589,7 +606,7 @@ function showRouteStageResult(save, { won, score, msg, title, engine, result, ki
       <div class="res-lines rs-lines">
         <p class="res-line"><span class="res-dot"></span><span>${escHtml(msg)}</span></p>
         <p class="res-line"><span class="res-dot"></span><span>${won ? (replay ? "再战进度已推进 · 不推进徽章" : "路线进度已推进") : "路线进度保留，可再次挑战"}</span></p>
-        ${recruitLine}
+        ${captureBlock}
         ${xpEvents}
         ${engine ? boxScoreHtml(engine) : ""}
       </div>
@@ -598,6 +615,28 @@ function showRouteStageResult(save, { won, score, msg, title, engine, result, ki
         <button class="pk-btn-gold pm-ghost" id="route-home">回 主 界 面</button>
       </div>
     </div>`;
+  if (capture) {
+    page.querySelector("#route-catch")?.addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      const g = loadSave() || save;
+      const r = captureWild(g, capture);
+      if (!r.ok) { btn.textContent = r.error; return; }
+      writeSave(g);
+      gameAudio.play("special");
+      const name = cnMonName(r.dex);
+      playAcquire({
+        dex: r.dex,
+        kicker: "路线收服",
+        title: `获得 ${name}`,
+        sub: `Lv.${r.level} · ${r.placed === "box" ? "已放入仓库" : "已加入队伍"} · 剩余精灵球 ${r.balls}`,
+      }, () => {});
+      page.querySelector("#route-capture").outerHTML = `<p class="res-line res-gold">${ICON.trophy}<span>收服 ${name} · Lv.${r.level} · ${r.placed === "box" ? "已放入仓库" : "已加入队伍"} · 剩余精灵球 ${r.balls}</span></p>`;
+    });
+    page.querySelector("#route-release")?.addEventListener("click", () => {
+      const panel = page.querySelector("#route-capture");
+      if (panel) panel.outerHTML = `<p class="res-line"><span class="res-dot"></span><span>放走了 ${cnMonName(capture.dex)} · 可再战再次捕捉</span></p>`;
+    });
+  }
   page.querySelector("#route-next").addEventListener("click", () => {
     const g = loadSave() || save;
     showHome(g);
@@ -633,7 +672,6 @@ function openMainQuestPage(save, notice = "") {
     onPrep: (kind) => {
       const g = loadSave() || f;
       if (kind === "train") showSub(renderTrain, g);
-      else if (kind === "wild") openWild(g, { onBack: () => showHome(loadSave() || g) });
       else if (kind === "team") showTeam(g);
       else if (kind === "shop") showSub(renderShop, g);
       else if (kind === "egg") showSub(renderEgg, g);
@@ -722,7 +760,6 @@ const BADGE_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="
 /** 结果页小图标（SVG，统一 14px 描边风格） */
 const LOCK_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
 const GIFT_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="flex-shrink:0"><rect x="4" y="10" width="16" height="10" rx="2" fill="#f5c542" stroke="#7a5200" stroke-width="1.5"/><path d="M3 7h18v4H3z" fill="#ffe08a" stroke="#7a5200" stroke-width="1.5"/><path d="M12 7v13M12 7c-3 0-5-1-5-3s3-2 5 3c2-5 5-5 5-3s-2 3-5 3" fill="none" stroke="#7a5200" stroke-width="1.5"/></svg>`;
-const SIGN_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="flex-shrink:0"><path d="M3 12h4l2-3 3 6 2-3h7" fill="none" stroke="#21d07a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="12" r="1.6" fill="#21d07a"/></svg>`;
 const UP_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="flex-shrink:0"><path d="M12 20V5M6 11l6-6 6 6" fill="none" stroke="#f5c542" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /* ================= 场景一：开始界面 ================= */
@@ -2743,23 +2780,6 @@ function showResult(save, engine, quit, gym, simulated = false, mode = "league",
         ${r.berryDrop ? `<p class="res-line res-gold">${ICON.berry}<span>树果：普通 ×${r.berryDrop.normal}${r.berryDrop.premium ? ` · 高级 ×${r.berryDrop.premium}` : ""}（背包查看）</span></p>` : ""}
         ${r.itemDrop ? `<p class="res-line res-gold">${GIFT_SVG}<span>战利品：${r.itemDrop.name} ×1（背包查看）</span></p>` : ""}
         ${r.itemGained ? `<p class="res-line res-gold">${GIFT_SVG}<span>获得道具：${r.itemName}</span></p>` : ""}
-        ${r.contract ? (() => {
-          const offers = r.contract.offers || [r.contract];
-          return `<div class="res-contract-list" id="res-contract-card">
-            <div class="rc-head"><b>${SIGN_SVG}精灵合同 · 3 选 1</b><small>原价签一只 · 看广告可免费多签一只</small></div>
-            ${offers.map((o, i) => `<div class="res-contract rc-opt">
-              <img src="./sprites/${o.dex}.png" alt="">
-              <span class="rc-info">
-                <b>${o.name}</b>
-                <small>OVR ${o.ovr} · ${o.rarity} · <em>${o.price}</em> 币</small>
-              </span>
-              <span class="rc-acts">
-                <button class="rc-sign" data-contract-i="${i}"${save.coins < o.price ? " disabled" : ""}>${save.coins < o.price ? `币不足 ${o.price}` : `签下 ${o.price} 币`}</button>
-                <button class="rc-sign rc-ad" data-contract-ad="${i}"${adLeft("contract_free", 1) <= 0 ? " disabled" : ""}>${adLeft("contract_free", 1) <= 0 ? "今日已用" : "广告免费多签"}</button>
-              </span>
-            </div>`).join("")}
-          </div>`;
-        })() : ""}
         ${engine ? boxScoreHtml(engine) : ""}
         ${r.xpEvents.length ? `<div class="res-xp">${r.xpEvents.map((e) => `<p class="res-line">${UP_SVG}<span>${e}</span></p>`).join("")}</div>` : ""}
       </div>
@@ -2825,73 +2845,6 @@ function showResult(save, engine, quit, gym, simulated = false, mode = "league",
         btn.disabled = true;
         btn.textContent = "✦ 地区传说已领取";
       },
-    });
-  });
-  page.querySelectorAll("[data-contract-ad]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      if (btn.disabled) return;
-      const idx = Number(btn.dataset.contractAd);
-      const offers = r.contract?.offers || (r.contract ? [r.contract] : []);
-      const offer = offers[idx];
-      if (!offer) return;
-      btn.disabled = true;
-      btn.textContent = "播放中…";
-      const ad = await watchRewardedAd("contract_free");
-      if (!ad.ok) {
-        btn.disabled = false;
-        btn.textContent = "广告免费多签";
-        return;
-      }
-      if (!adUse("contract_free", 1)) {
-        btn.textContent = "今日已用";
-        return;
-      }
-      // 广告权益：额外免费多签一只
-      const res = signContract(loadSave() || save, { ...offer, price: 0 });
-      if (!res.ok) {
-        btn.disabled = false;
-        btn.textContent = res.error;
-        return;
-      }
-      page.querySelectorAll("[data-contract-ad]").forEach((b) => { b.disabled = true; });
-      page.querySelectorAll(`[data-contract-i="${idx}"]`).forEach((b) => { b.disabled = true; });
-      btn.textContent = "已免费多签";
-      playAcquire({
-        dex: offer.dex,
-        kicker: "广告免费多签",
-        title: `获得 ${offer.name}`,
-        sub: `Lv.${res.level} · OVR ${offer.ovr} · ${offer.rarity} · 免费 · 已加入${res.movedTo === "team" ? "队伍" : "仓库"}`,
-        z: 1200,
-      }, () => {});
-    });
-  });
-
-  page.querySelectorAll("[data-contract-i]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.contractI);
-      const offers = r.contract?.offers || (r.contract ? [r.contract] : []);
-      const offer = offers[idx];
-      if (!offer) return;
-      btn.disabled = true;
-      const res = signContract(loadSave() || save, offer);
-      if (!res.ok) {
-        btn.disabled = false;
-        btn.textContent = res.error;
-        return;
-      }
-      btn.textContent = "签约中…";
-      page.querySelectorAll("[data-contract-i]").forEach((b) => { if (b !== btn) b.disabled = true; });
-      page.querySelectorAll(`[data-contract-ad="${idx}"]`).forEach((b) => { b.disabled = true; });
-      playAcquire({
-        dex: offer.dex,
-        kicker: "合同签约",
-        title: `获得 ${offer.name}`,
-        sub: `Lv.${res.level} · OVR ${offer.ovr} · ${offer.rarity} · 已加入${res.movedTo === "team" ? "队伍" : "仓库"}`,
-        z: 1200,
-      }, () => {
-        btn.classList.add("signed");
-        btn.textContent = `已签约 · 加入${res.movedTo === "team" ? "队伍" : "仓库"}`;
-      });
     });
   });
   page.querySelector("#res-fk")?.addEventListener("click", () => showMatch(loadSave() || save, "elite"));
@@ -3111,7 +3064,7 @@ window.addEventListener("pj-open-train", (e) => {
 
 /* ================= 启动路由 ================= */
 // settle.js 引用 play-core 内部符号（xpToNext/rollGrowth/LEAGUE_GYMS 等已由引擎直连导出）
-window.__PC = await import("../engine/readable/play-core.js?v=734");
+window.__PC = await import("../engine/readable/play-core.js?v=735");
 preloadSprites?.([]); // 触发引擎资源预载（容错）
 preloadAdventureArt();
 installAudioUnlock();

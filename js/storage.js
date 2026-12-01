@@ -33,13 +33,13 @@
  */
 import { getPokemon } from "../engine/data/pokemon.js";
 import { EVOLUTIONS } from "../engine/data/evolutions.js";
-import { rollGrowth } from "../engine/growth.js?v=734";
-import { ensureSeason } from "./journey/season.js?v=734";
-import { ensureMainline } from "./journey/regions.js?v=734";
-import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=734";
-import { ensureMonBuild, ensureLineupSlots } from "./systems/build.js?v=734";
-import { minAcquireLevel } from "./systems/acquire.js?v=734";
-import { ensureNickname } from "./systems/profile.js?v=734";
+import { rollGrowth } from "../engine/growth.js?v=735";
+import { ensureSeason } from "./journey/season.js?v=735";
+import { ensureMainline } from "./journey/regions.js?v=735";
+import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=735";
+import { ensureMonBuild, ensureLineupSlots } from "./systems/build.js?v=735";
+import { minAcquireLevel } from "./systems/acquire.js?v=735";
+import { ensureNickname } from "./systems/profile.js?v=735";
 
 export const SAVE_KEY = "pokedunk.save.v1";
 export const BACKUP_KEY = "pokedunk.save.bak";
@@ -78,6 +78,8 @@ export function loadSave() {
     // 旧档迁移：补主线结构 / 首发实际位置
     s.assign ||= {};
     s.bag.items ||= {};
+    // 精灵球：新增捕获道具；旧档一次性补 5 个新手球
+    if (!Number.isFinite(Number(s.bag.pokeBall))) s.bag.pokeBall = 5;
     for (const m of Object.values(s.mons || {})) { try { ensureMonBuild(m); } catch {} }
     try { ensureLineupSlots(s); } catch {}
     try { ensureSeason(s); } catch {}
@@ -215,7 +217,7 @@ export function uniqueDexError(save, dex) {
 /**
  * 统一入队函数（S5 三通道共用落库）：
  *   同种唯一校验 → 队空(<10)入队 : 入仓库 → 图鉴点亮 → 返回 { id, isNewDex, movedTo }
- * opts: { level=1, xp=0, bonus={}, from="shop"|"egg"|"sign"|"starter" }
+ * opts: { level=1, xp=0, bonus={}, from="shop"|"egg"|"capture"|"starter" }
  */
 export function addMon(save, dex, opts = {}) {
   const err = uniqueDexError(save, dex);
@@ -312,7 +314,7 @@ export function createSave() {
     box: [],
     mons: {},
     dex: {},
-    bag: { berryNormal: 0, berryPremium: 0, items: {} },
+    bag: { berryNormal: 0, berryPremium: 0, pokeBall: 5, items: {} },
     shop: { date: "", slots: [], soldFlags: {} },
     eggs: { unlockedSlots: 1, slots: [], stock: [] },
     journey: {

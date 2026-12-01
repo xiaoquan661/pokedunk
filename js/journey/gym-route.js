@@ -5,18 +5,18 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=734";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=734";
-import { pickGymRoster } from "./gyms.js?v=734";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=734";
-import { leagueInfo, replayInfo } from "./season.js?v=734";
-import { REGIONS, regionOf } from "./regions.js?v=734";
-import { starterIds } from "../systems/build.js?v=734";
-import { loadSet } from "../ui/settings.js?v=734";
-import { grantXp } from "../systems/xp.js?v=734";
-import { bumpDaily } from "../ui/earn.js?v=734";
-import { ACHV } from "../systems/achv.js?v=734";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=734";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=735";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=735";
+import { pickGymRoster } from "./gyms.js?v=735";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=735";
+import { leagueInfo, replayInfo } from "./season.js?v=735";
+import { REGIONS, regionOf } from "./regions.js?v=735";
+import { starterIds } from "../systems/build.js?v=735";
+import { loadSet } from "../ui/settings.js?v=735";
+import { grantXp } from "../systems/xp.js?v=735";
+import { bumpDaily } from "../ui/earn.js?v=735";
+import { ACHV } from "../systems/achv.js?v=735";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=735";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -204,8 +204,8 @@ export function recordRouteWild(save, engine, stage, quit = false) {
   const regionNo = st?.info?.regionNo || save.journey?.regionNo || 1;
   const plan = st ? routePlanFor(st.info.venue, regionNo) : null;
   const xp = plan ? (won ? plan.wildXp : Math.round(plan.wildXp * 0.25)) : undefined;
-  // 再战路线只发经验，不重复收服/折算金币与树果
-  const r = recordWildResult(save, { won, opp, monId, engine, xp, replay });
+  // 路线野生：打赢后由结算页选择是否用精灵球收服；再战也允许收服补齐图鉴
+  const r = recordWildResult(save, { won, opp, monId, engine, xp, replay, autoCapture: false, captureOnReplay: true });
   if (won) advance(save, stage?.step ?? 0);
   return { ...r, won, replay };
 }

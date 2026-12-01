@@ -3,15 +3,15 @@
  * 布局移植旧 journey-ui 的 shopView/eggView 设计（卡片网格+价格胶囊+状态按钮），
  * 数据层走新 systems/shop.js 与 systems/egg.js。
  */
-import { loadSave, writeSave } from "../storage.js?v=734";
-import { shopList, shopBuy, shopAdClaim, PRICES, EGG_TIERS, BERRY_XP, shopAdRefresh, shopAdRefreshLeft, shopFreeRefresh, shopFreeRefreshLeft, shopCoinRefresh, COIN_REFRESH_PRICE } from "../systems/shop.js?v=734";
-import { eggList, eggHatch, eggStart, eggSpeedUp, eggAdInstant, eggBuySlot, eggAdSlot, eggItemSpeedUp, HATCH_ITEM, EGG_SLOT_PRICE } from "../systems/egg.js?v=734";
-import { rarityOf, RARITY_COLOR, ensureLineupSlots } from "../systems/build.js?v=734";
-import { watchRewardedAd } from "../platform/ads.js?v=734";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=734";
-import { playHatch, playAcquire } from "./anim.js?v=734";
-import { minAcquireLevel, syncAcquireLevel } from "../systems/acquire.js?v=734";
-import { ICON, coinInline } from "./icons.js?v=734";
+import { loadSave, writeSave } from "../storage.js?v=735";
+import { shopList, shopBuy, shopAdClaim, PRICES, EGG_TIERS, BERRY_XP, shopAdRefresh, shopAdRefreshLeft, shopFreeRefresh, shopFreeRefreshLeft, shopCoinRefresh, COIN_REFRESH_PRICE } from "../systems/shop.js?v=735";
+import { eggList, eggHatch, eggStart, eggSpeedUp, eggAdInstant, eggBuySlot, eggAdSlot, eggItemSpeedUp, HATCH_ITEM, EGG_SLOT_PRICE } from "../systems/egg.js?v=735";
+import { rarityOf, RARITY_COLOR, ensureLineupSlots } from "../systems/build.js?v=735";
+import { watchRewardedAd } from "../platform/ads.js?v=735";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=735";
+import { playHatch, playAcquire } from "./anim.js?v=735";
+import { minAcquireLevel, syncAcquireLevel } from "../systems/acquire.js?v=735";
+import { ICON, coinInline } from "./icons.js?v=735";
 
 const AD_EGG_INSTANT_MAX = 2;
 const monName = (dex) => {
@@ -73,7 +73,7 @@ export function renderShop(root) {
       <h2>每日商店</h2>
       <span class="count">${coinInline}${save.coins}</span>
     </div>
-    <p class="page-sub">每日货架（跨天自动刷新）· 精灵 ${PRICES.mon}–${PRICES.monMax} 币（按 OVR）/ 普通蛋 ${EGG_TIERS.normal.price} / 普通树果 ${PRICES.berry} 币不限购 / 高级树果 ${PRICES.berryPremium} 币（每日 3 个） · 高级蛋看广告领取</p>
+    <p class="page-sub">每日货架（跨天自动刷新）· 精灵 ${PRICES.mon}–${PRICES.monMax} 币（按 OVR）/ 精灵球 ${PRICES.ball} 币 / 普通蛋 ${EGG_TIERS.normal.price} / 普通树果 ${PRICES.berry} 币不限购 / 高级树果 ${PRICES.berryPremium} 币（每日 3 个） · 高级蛋看广告领取</p>
     <div class="shop-tools" style="gap:6px;flex-wrap:wrap"><button class="shop-ad${shopFreeRefreshLeft(save) > 0 ? " free" : ""}" id="shop-refresh"${shopFreeRefreshLeft(save) <= 0 && shopAdRefreshLeft(save) <= 0 ? " disabled" : ""}>${shopFreeRefreshLeft(save) > 0 ? "免费刷新货架（今日 1 次）" : shopAdRefreshLeft(save) > 0 ? "看广告刷新货架（今日剩 1 次）" : "今日刷新已用完"}</button><button class="shop-ad" id="shop-refresh-coin"${save.coins < COIN_REFRESH_PRICE ? " disabled" : ""}>${COIN_REFRESH_PRICE} 币刷新货架</button></div>
     <div class="shop-grid">
       ${items.map((it) => {
@@ -84,6 +84,11 @@ export function renderShop(root) {
             <div class="info">${coinInline}${it.price} · OVR ${it.ovr} · <i data-rar="${it.rarity}" style="font-style:normal;color:${RARITY_COLOR[it.rarity]}">${it.rarity}</i></div>
             <button data-buy="${it.slot}"${it.owned ? " disabled" : ""}>${it.owned ? "已结缘" : "购买"}</button>
           </div>`;
+        if (it.type === "ball") {
+          return `<div class="shop-card"><span class="emoji">${ICON.ball}</span>
+            <div class="nm">精灵球</div><div class="info">${coinInline}${it.price} · 路线野生收服用 · 持有 ${save.bag?.pokeBall || 0}</div>
+            <button data-buy="${it.slot}">购买</button></div>`;
+        }
         if (it.type === "evo") {
           return `<div class="shop-card"><span class="emoji">${ICON.stone}</span>
             <div class="nm">${it.name}</div><div class="info">${coinInline}${it.price} · ${it.desc || "进化道具"}</div>
@@ -144,7 +149,8 @@ export function renderShop(root) {
         }, finishBuy);
         return;
       }
-      if (r.kind === "egg") toast(`神秘蛋已放入背包（待孵 ${r.stock} 颗，今日还可买 ${r.left} 颗）——去孵蛋页选择孵化`, 3000);
+      if (r.kind === "ball") toast(`精灵球已放入背包（共 ${r.count} 个）——路线野生胜利后使用`, 2600);
+      else if (r.kind === "egg") toast(`神秘蛋已放入背包（待孵 ${r.stock} 颗，今日还可买 ${r.left} 颗）——去孵蛋页选择孵化`, 3000);
       else if (r.kind === "evo") toast(`${r.name}已放入背包（共 ${r.count} 个）——在精灵详情页进化时消耗`, 3000);
       else toast(`${r.tier === "premium" ? "高级树果" : "普通树果"}已入背包（共 ${r.count} 个${r.left != null ? `，今日还可买 ${r.left} 个` : ""}）`);
       writeSave(save);

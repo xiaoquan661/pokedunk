@@ -1,19 +1,19 @@
 /**
  * journey/wild.js —— 野球场1v1（V1）
  *
- * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了它加入，参赛精灵获得 XP。
- * 不推进主线、不计生涯战绩、不发合同；每天 3 次，广告 +1 次。
+ * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了可由玩家决定是否用精灵球收服。
+ * 不推进主线、不计生涯战绩；野球场独立入口已关闭，路线野生为主入口。
  */
-import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=734";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=734";
-import { addMon, hasDex } from "../storage.js?v=734";
-import { grantXp } from "../systems/xp.js?v=734";
-import { bumpDaily } from "../ui/earn.js?v=734";
-import { ACHV } from "../systems/achv.js?v=734";
-import { facilityState } from "../systems/badge-unlocks.js?v=734";
-import { regionOf, levelCapOf } from "./regions.js?v=734";
-import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=734";
-import { minAcquireLevel } from "../systems/acquire.js?v=734";
+import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=735";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=735";
+import { addMon, hasDex } from "../storage.js?v=735";
+import { grantXp } from "../systems/xp.js?v=735";
+import { bumpDaily } from "../ui/earn.js?v=735";
+import { ACHV } from "../systems/achv.js?v=735";
+import { facilityState } from "../systems/badge-unlocks.js?v=735";
+import { regionOf, levelCapOf } from "./regions.js?v=735";
+import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=735";
+import { minAcquireLevel } from "../systems/acquire.js?v=735";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;
@@ -169,10 +169,12 @@ export function pickWildOpponent(save, route, rng = Math.random) {
 }
 
 /**
- * 赛后结算：参赛精灵拿 XP；赢下后野生精灵加入。
+ * 赛后结算：参赛精灵拿 XP。
+ * 默认打赢直接收服（野球场旧逻辑）；路线野生传 autoCapture:false，
+ * 改为返回 capture 提议，由结算页让玩家选择是否消耗精灵球收服。
  * 同种已拥有时折算篮球币 + 普通树果。
  */
-export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride, replay = false }) {
+export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride, replay = false, autoCapture = true, captureOnReplay = false }) {
   const w = wildEnsure(save);
   const p = engine?.players?.find((x) => x.team === 0);
   const st = p?.stats || {};
@@ -192,11 +194,13 @@ export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride
   let recruit = null;
   let dup = false;
   let coins = 0;
+  let capture = null;
 
   if (won) {
     w.wins++;
-    // 再战路线只结算经验，不重复收服或折算同种奖励
-    if (!replay) {
+    const owned = hasDex(save, opp.dex);
+    if (autoCapture && !replay) {
+      // 野球场旧逻辑：打赢直接收服
       const r = addMon(save, opp.dex, { level: opp.level });
       if (r.ok) {
         recruit = { dex: opp.dex, level: save.mons[r.id]?.level || opp.level, placed: r.movedTo };
@@ -207,6 +211,24 @@ export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride
         save.bag ||= {};
         save.bag.berryNormal = (save.bag.berryNormal || 0) + 1;
       }
+    } else if (owned) {
+      // 路线野生：已拥有不消耗精灵球；首通仍按旧规则折算，再战不重复发奖励
+      if (!replay) {
+        dup = true;
+        coins = 25;
+        save.coins = (save.coins || 0) + coins;
+        save.bag ||= {};
+        save.bag.berryNormal = (save.bag.berryNormal || 0) + 1;
+      }
+    } else if (!replay || captureOnReplay) {
+      // 未拥有：交给结算页选择是否用精灵球收服
+      capture = {
+        dex: opp.dex,
+        level: opp.level,
+        name: getPokemon(opp.dex)?.name || "",
+        balls: Number(save.bag?.pokeBall) || 0,
+        replay: !!replay,
+      };
     }
   }
   // 野球场也属于“打完一场”：接入每日任务计数与比赛类成就
@@ -214,9 +236,35 @@ export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride
   const oppScore = Number(engine?.score?.[1]) || 0;
   bumpDaily("match");
   ACHV.evaluateMatch(save, { won, margin: Math.abs(myScore - oppScore), myScore });
-  w.last = { at: Date.now(), dex: opp.dex, won, xp, recruit: !!recruit, dup, coins };
+  w.last = { at: Date.now(), dex: opp.dex, won, xp, recruit: !!recruit, dup, coins, capture: !!capture };
   return {
-    won, xp, events, anims, recruit, dup, coins,
+    won, xp, events, anims, recruit, dup, coins, capture,
     before, after: mon?.level || 0,
+  };
+}
+
+/** 消耗 1 个精灵球收服路线野生；失败返回原因且不扣球 */
+export function captureWild(save, offer) {
+  if (!offer?.dex) return { ok: false, error: "没有可收服的宝可梦" };
+  if (hasDex(save, offer.dex)) return { ok: false, error: "已经拥有同种精灵" };
+  save.bag ||= {};
+  const balls = Number(save.bag.pokeBall) || 0;
+  if (balls <= 0) return { ok: false, error: "精灵球不足" };
+  save.bag.pokeBall = balls - 1;
+  const r = addMon(save, offer.dex, { level: offer.level });
+  if (!r.ok) {
+    save.bag.pokeBall = balls;
+    return { ok: false, error: r.error || "收服失败" };
+  }
+  save.flags = save.flags || {};
+  save.flags.capture1 = true;
+  bumpDaily("capture");
+  try { ACHV.refresh(save); } catch {}
+  return {
+    ok: true,
+    dex: offer.dex,
+    level: save.mons[r.id]?.level || offer.level,
+    placed: r.movedTo,
+    balls: save.bag.pokeBall,
   };
 }
