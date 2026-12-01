@@ -4,7 +4,7 @@
  * 存档判定：进入即 loadSave()——有档直接进主界面（单档自动，GDD S8），无档走开局。
  */
 import "./systems/evo-rules.js?v=725"; // 先覆盖引擎原进化等级，再加载其余模块
-import { loadSave, createSave, writeSave, startJourney, addMon, hasDex } from "./storage.js?v=725";
+import { loadSave, createSave, writeSave, startJourney, addMon, hasDex, markSeen } from "./storage.js?v=725";
 import { renderDex } from "./ui/dex.js?v=725";
 import { renderCareer } from "./ui/career.js?v=725";
 import { renderShop, renderEgg } from "./ui/shop-egg.js?v=725";
@@ -596,6 +596,15 @@ function showRouteStageResult(save, { won, score, msg, title, engine, result, ki
   playResultAnims(result);
 }
 
+/** 赛前侦查：对手精灵先记为「已遇见」，再打开只读详情，避免显示未解锁剪影 */
+function openOpponentDetail(dexNo, onClose = null) {
+  const g = loadSave();
+  if (g) {
+    try { if (markSeen(g, [dexNo])) writeSave(g); } catch {}
+  }
+  openDetail(dexNo, null, onClose);
+}
+
 /** 主线页统一入口：主页主线条、冠军后拦截、开始比赛都走这里 */
 function openMainQuestPage(save, notice = "") {
   const f = loadSave() || save;
@@ -612,7 +621,7 @@ function openMainQuestPage(save, notice = "") {
       else if (kind === "egg") showSub(renderEgg, g);
       else if (kind === "dex") showDex(g);
     },
-    onDex: (dex) => openDetail(dex, null, () => openMainQuestPage(loadSave() || f)),
+    onDex: (dex) => openOpponentDetail(dex, () => openMainQuestPage(loadSave() || f)),
     onLeague: () => openTournamentTab(),
     onElite: () => { const g = loadSave() || f; if (!hasFullLineup(g)) { openLineupGate(g); return; } startElite(g); },
     onBadges: () => openBadgeDetail(loadSave() || f, {
@@ -1731,7 +1740,7 @@ function openAdventureRouteModal(save, notice = "") {
       if (!hasFullLineup(g)) { openLineupGate(g); return; }
       startGymRouteStage(g, step, options);
     },
-    onDex: (dex) => openDetail(dex, null, () => openAdventureRouteModal(loadSave() || f)),
+    onDex: (dex) => openOpponentDetail(dex, () => openAdventureRouteModal(loadSave() || f)),
     onRest: () => {
       const g = loadSave() || f;
       const r = claimRouteRest(g);
@@ -2082,7 +2091,7 @@ function showPreMatch(save, mode = "league", opts = {}) {
   }));
   // 对手首发：点击查看只读详情（含八维/必杀/推荐位置）
   page.querySelectorAll("[data-pms-dex]").forEach((b) =>
-    b.addEventListener("click", () => openDetail(Number(b.dataset.pmsDex), null))
+    b.addEventListener("click", () => openOpponentDetail(Number(b.dataset.pmsDex)))
   );
 
   page.querySelector("#pms-go").addEventListener("click", () => {
