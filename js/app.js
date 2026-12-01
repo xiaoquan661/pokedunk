@@ -1231,6 +1231,13 @@ const ADV_ART = {
     leaders: Array.from({ length: 8 }, (_, i) => `./assets/adventure/leader-johto-${i + 1}.png`),
     badges: "./assets/adventure/badge-johto-1.svg",
   },
+  hoenn: { banner: "./assets/adventure/banner-hoenn.webp" },
+  sinnoh: { banner: "./assets/adventure/banner-sinnoh.webp" },
+  unova: { banner: "./assets/adventure/banner-unova.webp" },
+  kalos: { banner: "./assets/adventure/banner-kalos.webp" },
+  alola: { banner: "./assets/adventure/banner-alola.webp" },
+  galar: { banner: "./assets/adventure/banner-galar.webp" },
+  paldea: { banner: "./assets/adventure/banner-paldea.webp" },
 };
 
 /** 预取地区横幅/道馆/馆主图，避免首次滑到城都时解码图片造成白屏卡顿 */
