@@ -1,10 +1,10 @@
 /**
  * ui/stamina.js —— 体力条 / 体力面板 / 开赛扣体力（S121）
  */
-import { loadSave, writeSave } from "../storage.js?v=739";
-import { staminaInfo, staminaCostOf, spendStamina, grantAdStamina, STAMINA_AD_BONUS } from "../systems/stamina.js?v=739";
-import { watchRewardedAd } from "../platform/ads.js?v=739";
-import { ICON } from "./icons.js?v=739";
+import { loadSave, writeSave } from "../storage.js?v=740";
+import { staminaInfo, staminaCostOf, spendStamina, grantAdStamina, STAMINA_AD_BONUS } from "../systems/stamina.js?v=740";
+import { watchRewardedAd } from "../platform/ads.js?v=740";
+import { ICON } from "./icons.js?v=740";
 
 const STYLE = `
 .stamina-mini{width:min(322px,calc(100% - 26px))!important;height:auto!important;max-height:calc(100% - 26px)}
@@ -22,8 +22,14 @@ const STYLE = `
 .stamina-bar{height:8px;border-radius:999px;overflow:hidden;background:var(--r-paper-2,#161616);border:1px solid rgba(255,255,255,.12)}
 .stamina-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--r-green-2,#8fbf2a),var(--r-green,#b8e63c));box-shadow:0 0 12px color-mix(in srgb,var(--r-green,#b8e63c) 35%,transparent);transition:width .25s ease}
 .stamina-hint{min-height:14px;margin:7px 0 0;font-size:9.5px;line-height:1.5;color:var(--text-dim,#b9b0a0)}
-.stamina-cost{margin:5px 0 11px;font:700 10px var(--sport,sans-serif);color:var(--text,#fff)}
+.stamina-cost{margin:4px 0 7px;font:700 10px var(--sport,sans-serif);color:var(--text,#fff)}
 .stamina-cost em{font-style:normal;color:var(--gold,#f5c542)}
+.stamina-rules{margin:0 0 10px;border:1px solid rgba(255,255,255,.12);border-radius:6px;overflow:hidden;background:rgba(255,255,255,.03)}
+.stamina-rules-h{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(245,197,66,.07);font:700 9px var(--sport,sans-serif);letter-spacing:.08em;color:var(--gold,#f5c542)}
+.stamina-rule{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;font-size:9.5px;line-height:1.35;color:var(--text-dim,#b9b0a0)}
+.stamina-rule+.stamina-rule{border-top:1px solid rgba(255,255,255,.06)}
+.stamina-rule b{flex:none;font:700 10px var(--sport,sans-serif);color:var(--text,#fff);font-variant-numeric:tabular-nums}
+.stamina-rule b.free{color:var(--r-green,#b8e63c)}
 .stamina-ad,.stamina-later{display:block;width:100%;border-radius:3px;font:700 12px var(--sport,sans-serif);padding:10px 8px;cursor:pointer}
 .stamina-ad{border:2px solid var(--r-ink,#f2f2f2);background:var(--gold,#f5c542);color:#1a0d00;box-shadow:3px 3px 0 rgba(255,255,255,.35)}
 .stamina-ad:disabled{opacity:.55;box-shadow:none;cursor:default}
@@ -132,6 +138,14 @@ export function openStaminaPanel(save, { cost = 0, onRefill = null } = {}) {
     <div class="stamina-bar"><i data-st-bar style="width:0%"></i></div>
     <p class="stamina-hint" data-st-hint></p>
     <p class="stamina-cost" data-st-cost></p>
+    <div class="stamina-rules">
+      <div class="stamina-rules-h">体力消耗</div>
+      <div class="stamina-rule"><span>5v5 比赛 / 每日挑战</span><b>10</b></div>
+      <div class="stamina-rule"><span>四天王</span><b>15</b></div>
+      <div class="stamina-rule"><span>路线野生 1v1</span><b>5</b></div>
+      <div class="stamina-rule"><span>路线训练家 / 馆主</span><b>10</b></div>
+      <div class="stamina-rule"><span>快速比赛</span><b class="free">免费</b></div>
+    </div>
     <button class="stamina-ad" type="button" data-st-ad>看广告 · 体力回满</button>
     <button class="stamina-later" type="button" data-st-close>稍后再说</button>
   `;
