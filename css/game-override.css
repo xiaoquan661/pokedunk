@@ -548,3 +548,14 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 .detail-box .btn-ico .item-icon-img{width:16px;height:16px}
 .route-rest-item .item-icon-img{width:20px;height:20px}
 .signin-today .sp-ico .item-icon-img{width:30px;height:30px}
+
+/* 主界面背景：复用 pokecatch 的精灵球暗纹 */
+:root{
+  --ball-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='4'%3E%3Ccircle cx='30' cy='30' r='18'/%3E%3Cpath d='M12 30h12M36 30h12'/%3E%3Ccircle cx='30' cy='30' r='5'/%3E%3Ccircle cx='90' cy='90' r='18'/%3E%3Cpath d='M72 90h12M96 90h12'/%3E%3Ccircle cx='90' cy='90' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+.screen-menu.tab-shell{
+  background:
+    var(--ball-pattern) 0 0 / 120px 120px,
+    radial-gradient(120% 60% at 50% 0%,rgba(42,47,85,.55),transparent 62%),
+    var(--r-paper,#060606);
+}
