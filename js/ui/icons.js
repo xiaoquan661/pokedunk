@@ -60,9 +60,14 @@ export const ICON = {
       `<path d="M5.6 13.4h12.8" stroke="#c9b98f" stroke-width="1.3"/>` +
       `<circle cx="9.4" cy="16.6" r="1.1" fill="#e4572e"/><circle cx="14.6" cy="16.6" r="1.1" fill="#e4572e"/>`
   ),
-  /* 孵蛋：普通蛋 / 高级蛋 */
-  egg: itemImg("egg"),
-  eggPremium: itemImg("lucky-egg"),
+  /* 孵蛋：普通蛋 = 完整的白色蛋；高级蛋 = 金色星纹蛋 */
+  egg: itemImg("lucky-egg"),
+  eggPremium: svg(
+    grad("ic-egg-premium", "#fff2a8", "#d99a1f") +
+      `<path d="M12 2.8c4.4 0 7.2 5.2 7.2 9.8 0 4.5-3 7.8-7.2 7.8s-7.2-3.3-7.2-7.8c0-4.6 2.8-9.8 7.2-9.8z" fill="url(#ic-egg-premium)" stroke="#6b4a00" stroke-width="1.6"/>` +
+      `<ellipse cx="9.2" cy="8.4" rx="1.8" ry="2.6" fill="#fff" opacity=".8" transform="rotate(-18 9.2 8.4)"/>` +
+      `<path d="M12 12.2l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z" fill="#fff8d6" stroke="#8a5510" stroke-width=".6" stroke-linejoin="round"/>`
+  ),
   /* 背包 */
   bag: svg(
     grad("ic-bag", "#c98a4b", "#8a5524") +
