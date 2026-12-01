@@ -1480,8 +1480,7 @@ function renderHomeTab(sub = "home") {
   renderTabFrame(tabSubnav(TAB_HOME_SUBS, sub), (wrap) => {
     const page = createTabPage(wrap);
     if (sub === "tasks") {
-      openDailyTasks(f, () => refreshTabHeader(), { host: page });
-      bindEmbedBack(page);
+      openDailyTasks(f, () => refreshTabHeader());
       return;
     }
     if (sub === "achv") {
@@ -1544,7 +1543,7 @@ function renderHomeTab(sub = "home") {
       } else if (go === "daily") {
         openDaily(f, { onStart: () => { const g = loadSave() || f; if (!hasFullLineup(g)) { openLineupGate(g); return; } startDaily(g); } });
       } else if (go === "tasks") {
-        openHomeSub("tasks");
+        openDailyTasks(f, () => refreshTabHeader());
       } else if (go === "achv") {
         openHomeSub("achv");
       } else if (go === "quick") {
@@ -1737,7 +1736,7 @@ function bindAdventureEvents(page, f) {
     const go = b.dataset.adv;
     if (go === "daily") {
       openDaily(f, { onStart: () => { const g = loadSave() || f; if (!hasFullLineup(g)) { openLineupGate(g); return; } startDaily(g); } });
-    } else if (go === "tasks") openAdventureSub("tasks");
+    } else if (go === "tasks") openDailyTasks(f, () => refreshTabHeader());
     else if (go === "route") openAdventureSub("route");
     else if (go === "mainquest") openMainQuestPage(f);
     else if (go === "newbie") openNewbieQuest(f);
@@ -1771,11 +1770,7 @@ function renderAdventureTab(sub = "map") {
   const f = loadSave() || tabState.save;
   if (!tabState.viewRegionNo) tabState.viewRegionNo = Math.max(1, Math.min(ADV_REGION_LIMIT, Number(f.journey?.regionNo) || 1));
   if (sub === "tasks") {
-    renderTabFrame("", (wrap) => {
-      const page = createTabPage(wrap);
-      openDailyTasks(f, () => refreshTabHeader(), { host: page });
-      bindEmbedBack(page);
-    });
+    openDailyTasks(f, () => refreshTabHeader());
     return;
   }
   if (sub === "route") { openAdventureRouteModal(f, tabState.seasonNotice); return; }
