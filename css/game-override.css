@@ -378,9 +378,12 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 /* 顶栏图标在 Tab 壳中沿用旧主页样式（旧样式写在 showLegacyHome 内联块里） */
 .tab-shell .top-row .icon-chip{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line,rgba(255,255,255,.22));border-radius:50%;background:rgba(0,0,0,.35);color:var(--text,#f2f2f2);flex:0 0 auto}
 .tab-shell .top-row .icon-chip svg{width:15px;height:15px;display:block}
-.tab-shell .top-row .coach-chip{max-width:150px;min-width:0;overflow:hidden;flex:0 1 auto;padding:5px 8px}
+.tab-shell .top-row .coach-chip{max-width:112px;min-width:0;overflow:hidden;flex:0 1 auto;padding:5px 8px}
 .tab-shell .top-row .coach-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tab-shell .top-row .coach-chip em{font-style:normal;flex-shrink:0;color:var(--r-green,#b8e63c);font-size:9px}
+.tab-shell .top-row .stamina-chip{display:inline-flex;align-items:center;gap:3px;flex:none;max-width:none;padding:4px 6px}
+.tab-shell .top-row .stamina-chip svg{width:13px;height:13px;display:block}
+.tab-shell .top-row .stamina-chip b{font:700 10px var(--sport,sans-serif);color:var(--gold,#f5c542);white-space:nowrap}
 .tab-shell .home-five .hf-head{gap:8px}
 .tab-shell .home-five .hf-head small{margin-left:auto;padding-left:8px}
 

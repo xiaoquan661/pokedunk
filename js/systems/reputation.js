@@ -7,6 +7,8 @@
  *   - 看广告每日可领一次 +100 声望
  * 声望升级只发教练称号（外观/档案展示），不发金币、树果或道具，避免重复奖励通胀。
  */
+import { syncStaminaMax, STAMINA_PER_LEVEL } from "./stamina.js?v=733";
+
 const MAX_LEVEL = 30;
 const REP_KEY = "rep";
 
@@ -93,7 +95,7 @@ function grantLevelReward(save, level) {
 export function addRep(save, amount, source = "") {
   const r = ensureRep(save);
   const gain = Math.max(0, Math.round(Number(amount) || 0));
-  if (!gain) return { gain: 0, level: r.level, exp: r.exp, need: repNeed(r.level), levelUps: [], maxLevel: r.level >= MAX_LEVEL, source };
+  if (!gain) return { gain: 0, level: r.level, exp: r.exp, need: repNeed(r.level), levelUps: [], maxLevel: r.level >= MAX_LEVEL, source, staminaMaxGain: 0 };
   r.exp += gain;
   r.total += gain;
   const levelUps = [];
@@ -104,7 +106,9 @@ export function addRep(save, amount, source = "") {
     levelUps.push({ level: r.level, reward });
   }
   if (r.level >= MAX_LEVEL) r.exp = Math.min(r.exp, repNeed(r.level) - 1);
-  return { gain, level: r.level, exp: r.exp, need: repNeed(r.level), levelUps, maxLevel: r.level >= MAX_LEVEL, source };
+  const staminaMaxGain = levelUps.length * STAMINA_PER_LEVEL;
+  if (staminaMaxGain) syncStaminaMax(save);
+  return { gain, level: r.level, exp: r.exp, need: repNeed(r.level), levelUps, maxLevel: r.level >= MAX_LEVEL, source, staminaMaxGain };
 }
 
 /** 今日任务：三种模式各一次，领取时加声望 */

@@ -111,6 +111,12 @@ export const ICON = {
       `<path d="M12 10.2l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="#fff8d6" stroke="#8a5510" stroke-width=".7" stroke-linejoin="round"/>` +
       `<ellipse cx="9.2" cy="12" rx="2" ry="1.3" fill="#fff" opacity=".5" transform="rotate(-22 9.2 12)"/>`
   ),
+  /* 体力：闪电 */
+  bolt: svg(
+    grad("ic-bolt", "#fff2a8", "#f5b300") +
+      `<path d="M13.4 2.4 5.2 13.2h5.4l-1.2 8.4 8.4-11.2h-5.6z" fill="url(#ic-bolt)" stroke="#6b4a00" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<path d="M12.2 4.4 8 9.8h3.4" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>`
+  ),
   /* 宝箱：路线中途奖励 */
   chest: svg(
     grad("ic-chest", "#ffe08a", "#c98b23") +

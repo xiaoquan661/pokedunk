@@ -7,18 +7,19 @@
  *   - 1v1 篮球（2 节 × 60 秒，无换人）
  *   - 赢了野生精灵加入；输了只给 XP
  */
-import { loadSave, writeSave } from "../storage.js?v=730";
-import { getPokemon } from "../../engine/readable/play-core.js?v=730";
-import { mainOVR } from "../systems/build.js?v=730";
+import { loadSave, writeSave } from "../storage.js?v=733";
+import { getPokemon } from "../../engine/readable/play-core.js?v=733";
+import { mainOVR } from "../systems/build.js?v=733";
 import {
   wildRoutesFor, wildEnsure, wildLeft, wildMax, wildUseAttempt, wildGrantAdAttempt,
   wildRouteUnlocked, wildEligibleMons, pickWildOpponent, recordWildResult, badgeCount,
-} from "../journey/wild.js?v=730";
-import { buildWildMatch, mountMatch } from "../journey/match-screen.js?v=730";
-import { gameAudio } from "../platform/audio.js?v=730";
-import { watchRewardedAd } from "../platform/ads.js?v=730";
-import { playAcquire } from "./anim.js?v=730";
-import { addRep, bumpRepMission } from "../systems/reputation.js?v=730";
+} from "../journey/wild.js?v=733";
+import { buildWildMatch, mountMatch } from "../journey/match-screen.js?v=733";
+import { gameAudio } from "../platform/audio.js?v=733";
+import { watchRewardedAd } from "../platform/ads.js?v=733";
+import { playAcquire } from "./anim.js?v=733";
+import { addRep, bumpRepMission } from "../systems/reputation.js?v=733";
+import { payStaminaOrPrompt } from "./stamina.js?v=733";
 
 const el = (html) => {
   const t = document.createElement("template");
@@ -260,6 +261,7 @@ function renderPreMatch(save, route, opts = {}) {
 function startWildMatch(save, route, opp, monId, opts = {}) {
   const cfg = buildWildMatch(save, route, monId, opp);
   if (!cfg) return toast("无法开始比赛");
+  if (!payStaminaOrPrompt(save, "wild", (fresh) => startWildMatch(fresh, route, opp, monId, opts))) return;
   gameAudio.unlock();
   gameAudio.setMuted(localStorage.getItem("pokedunk.muted") === "1");
   gameAudio.setTrack(null);
@@ -275,6 +277,7 @@ function startWildMatch(save, route, opp, monId, opts = {}) {
     if (won) bumpRepMission(fresh, "wild");
     result.repGain = repGain;
     result.repLevelUp = repUp.levelUps?.length ? repUp.level : null;
+    result.repStaminaGain = repUp.staminaMaxGain || 0;
     writeSave(fresh);
     renderResult(fresh, route, opp, monId, result, engine, opts);
   }, { startingFive: false });
@@ -300,7 +303,7 @@ function renderResult(save, route, opp, monId, result, engine, opts = {}) {
       <h2>${result.won ? "胜 利" : "惜 败"}</h2>
       <div class="wd-score">${score[0]} : ${score[1]} · ${monName(save.mons[monId]?.dex || opp.dex)} ${lv}</div>
       <p>参赛精灵 +${result.xp} XP${result.events?.length ? `<br>${result.events.join("<br>")}` : ""}</p>
-      ${result.repGain ? `<p>教练声望 +${result.repGain}${result.repLevelUp ? ` · 教练等级提升到 Lv.${result.repLevelUp}` : ""}</p>` : ""}
+      ${result.repGain ? `<p>教练声望 +${result.repGain}${result.repLevelUp ? ` · 教练等级提升到 Lv.${result.repLevelUp}` : ""}${result.repStaminaGain ? ` · 体力上限 +${result.repStaminaGain}` : ""}</p>` : ""}
       ${result.recruit ? `<div class="wd-recruit">
         <img src="./sprites/${result.recruit.dex}.png" alt="">
         <div><b>${monName(result.recruit.dex)} 加入</b><small>Lv.${result.recruit.level} · ${result.recruit.placed === "team" ? "已入队" : "已放入仓库"}</small></div>
