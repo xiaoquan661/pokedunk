@@ -3,15 +3,15 @@
  * 布局移植旧 journey-ui 的 shopView/eggView 设计（卡片网格+价格胶囊+状态按钮），
  * 数据层走新 systems/shop.js 与 systems/egg.js。
  */
-import { loadSave, writeSave } from "../storage.js?v=735";
-import { shopList, shopBuy, shopAdClaim, PRICES, EGG_TIERS, BERRY_XP, shopAdRefresh, shopAdRefreshLeft, shopFreeRefresh, shopFreeRefreshLeft, shopCoinRefresh, COIN_REFRESH_PRICE } from "../systems/shop.js?v=735";
-import { eggList, eggHatch, eggStart, eggSpeedUp, eggAdInstant, eggBuySlot, eggAdSlot, eggItemSpeedUp, HATCH_ITEM, EGG_SLOT_PRICE } from "../systems/egg.js?v=735";
-import { rarityOf, RARITY_COLOR, ensureLineupSlots } from "../systems/build.js?v=735";
-import { watchRewardedAd } from "../platform/ads.js?v=735";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=735";
-import { playHatch, playAcquire } from "./anim.js?v=735";
-import { minAcquireLevel, syncAcquireLevel } from "../systems/acquire.js?v=735";
-import { ICON, coinInline } from "./icons.js?v=735";
+import { loadSave, writeSave } from "../storage.js?v=736";
+import { shopList, shopBuy, shopAdClaim, PRICES, EGG_TIERS, BERRY_XP, shopAdRefresh, shopAdRefreshLeft, shopFreeRefresh, shopFreeRefreshLeft, shopCoinRefresh, COIN_REFRESH_PRICE } from "../systems/shop.js?v=736";
+import { eggList, eggHatch, eggStart, eggSpeedUp, eggAdInstant, eggBuySlot, eggAdSlot, eggItemSpeedUp, HATCH_ITEM, EGG_SLOT_PRICE } from "../systems/egg.js?v=736";
+import { rarityOf, RARITY_COLOR, ensureLineupSlots } from "../systems/build.js?v=736";
+import { watchRewardedAd } from "../platform/ads.js?v=736";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=736";
+import { playHatch, playAcquire } from "./anim.js?v=736";
+import { minAcquireLevel, syncAcquireLevel } from "../systems/acquire.js?v=736";
+import { ICON, coinInline } from "./icons.js?v=736";
 
 const AD_EGG_INSTANT_MAX = 2;
 const monName = (dex) => {
@@ -85,7 +85,7 @@ export function renderShop(root) {
             <button data-buy="${it.slot}"${it.owned ? " disabled" : ""}>${it.owned ? "已结缘" : "购买"}</button>
           </div>`;
         if (it.type === "ball") {
-          return `<div class="shop-card"><span class="emoji">${ICON.ball}</span>
+          return `<div class="shop-card"><span class="emoji">${ICON.pokeball}</span>
             <div class="nm">精灵球</div><div class="info">${coinInline}${it.price} · 路线野生收服用 · 持有 ${save.bag?.pokeBall || 0}</div>
             <button data-buy="${it.slot}">购买</button></div>`;
         }

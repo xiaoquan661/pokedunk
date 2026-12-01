@@ -538,3 +538,7 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 .result-screen .rs-capture .rc-acts{display:flex;gap:6px}
 .result-screen .rs-capture .pk-btn-gold{flex:1;width:auto;padding:8px 6px;font-size:10px;white-space:nowrap}
 .result-screen .rs-capture .pk-btn-gold[disabled]{opacity:.5}
+
+/* 本地道具位图图标：跟随容器字号缩放 */
+.item-icon-img{width:1em;height:1em;object-fit:contain;image-rendering:pixelated;display:block}
+.shop-card .emoji .item-icon-img{width:50px;height:50px}

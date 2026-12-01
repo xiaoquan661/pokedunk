@@ -6,19 +6,19 @@
  *   - 四天王胜利：额外 +400 币；地区冠军额外 +400 币
  * XP：胜 12+分差，按关卡 5.0/7.0/8.0 缩放；负 25（模拟失败 0）；模拟 ×0.8。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=735";
-import { rollGrowth } from "../../engine/growth.js?v=735";
-import { writeSave, markSeen } from "../storage.js?v=735";
-import { ACHV } from "../systems/achv.js?v=735";
-import { bumpDaily } from "../ui/earn.js?v=735";
-import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=735";
-import { activeBonds, starterIds, ITEM_TYPES, growthZh } from "../systems/build.js?v=735";
-import { offerLegendReward } from "./legend.js?v=735";
-import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=735";
-import { ensureCareerStats } from "../systems/career.js?v=735";
-import { levelCapOf } from "./regions.js?v=735";
-import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=735";
-import { routePlanFor } from "./route-plan.js?v=735";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=736";
+import { rollGrowth } from "../../engine/growth.js?v=736";
+import { writeSave, markSeen } from "../storage.js?v=736";
+import { ACHV } from "../systems/achv.js?v=736";
+import { bumpDaily } from "../ui/earn.js?v=736";
+import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=736";
+import { activeBonds, starterIds, ITEM_TYPES, growthZh } from "../systems/build.js?v=736";
+import { offerLegendReward } from "./legend.js?v=736";
+import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=736";
+import { ensureCareerStats } from "../systems/career.js?v=736";
+import { levelCapOf } from "./regions.js?v=736";
+import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=736";
+import { routePlanFor } from "./route-plan.js?v=736";
 
 // S13：道馆战收益上调，避免“打一场不如看一条广告”；四天王同步提高
 const KIND_COIN = { league: 0.7, replay: 0.1, playoff: 1.5, final: 2.0, elite: 3.0 };

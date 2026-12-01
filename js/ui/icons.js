@@ -25,6 +25,8 @@ export const ICON = {
       `<path d="M5.5 12h13M12 5.5v13M8.2 8.1c2.4 1.8 5.2 1.8 7.6 0M8.2 15.9c2.4-1.8 5.2-1.8 7.6 0" fill="none" stroke="#7a3c00" stroke-width="1.35" stroke-linecap="round"/>` +
       `<ellipse cx="8.7" cy="7.6" rx="2.4" ry="1.3" fill="#fff" opacity=".62" transform="rotate(-25 8.7 7.6)"/>`
   ),
+  /* 道具：精灵球（本地化 PokeAPI item sprite） */
+  pokeball: `<img class="item-icon-img" src="./assets/items/poke-ball.png" alt="" aria-hidden="true">`,
   /* 比赛：篮球 */
   ball: svg(
     grad("ic-ball", "#ffb266", "#e26a12") +
