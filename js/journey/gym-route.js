@@ -1,22 +1,22 @@
 /**
  * journey/gym-route.js —— 道馆路线（S69/S70/S72）
  * 参照口袋冒险：挑战馆主前先清一条 5 关路线——
- *   野生 1v1 → 路线训练家 5v5 → 补给点 → 野生 1v1 → 馆主 5v5。
+ *   野生 1v1 → 路线训练家 5v5 → 宝箱 → 野生 1v1 → 馆主 5v5。
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=728";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=728";
-import { pickGymRoster } from "./gyms.js?v=728";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=728";
-import { leagueInfo, replayInfo } from "./season.js?v=728";
-import { REGIONS, regionOf } from "./regions.js?v=728";
-import { starterIds } from "../systems/build.js?v=728";
-import { loadSet } from "../ui/settings.js?v=728";
-import { grantXp } from "../systems/xp.js?v=728";
-import { bumpDaily } from "../ui/earn.js?v=728";
-import { ACHV } from "../systems/achv.js?v=728";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=728";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=730";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=730";
+import { pickGymRoster } from "./gyms.js?v=730";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=730";
+import { leagueInfo, replayInfo } from "./season.js?v=730";
+import { REGIONS, regionOf } from "./regions.js?v=730";
+import { starterIds } from "../systems/build.js?v=730";
+import { loadSet } from "../ui/settings.js?v=730";
+import { grantXp } from "../systems/xp.js?v=730";
+import { bumpDaily } from "../ui/earn.js?v=730";
+import { ACHV } from "../systems/achv.js?v=730";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=730";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -26,7 +26,7 @@ export const ROUTE_STEPS = [
   { id: "leader", kind: "leader", name: "馆主", desc: "5v5 · 胜利获得徽章" },
 ];
 
-/** 每馆路线风味：路线名 / 训练家 / 补给点 */
+/** 每馆路线风味：路线名 / 训练家 / 宝箱地点 */
 const ROUTE_META_BY_REGION = {
   kanto: [
     { route: "常磐森林", trainer: "短裤小子 阿明", rest: "尼比市补给", color: "#67a94a" },

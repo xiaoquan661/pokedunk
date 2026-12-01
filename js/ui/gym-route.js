@@ -3,17 +3,17 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=728";
-import { routePlanFor } from "../journey/route-plan.js?v=728";
-import { regionOf } from "../journey/regions.js?v=728";
-import { wildRoutePool } from "../journey/wild.js?v=728";
-import { buildMyRoster } from "../journey/match-screen.js?v=728";
-import { pickGymRoster } from "../journey/gyms.js?v=728";
-import { teamPower, starterIds } from "../systems/build.js?v=728";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=728";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=728";
-import { ICON } from "./icons.js?v=728";
-import { loadSave } from "../storage.js?v=728";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=730";
+import { routePlanFor } from "../journey/route-plan.js?v=730";
+import { regionOf } from "../journey/regions.js?v=730";
+import { wildRoutePool } from "../journey/wild.js?v=730";
+import { buildMyRoster } from "../journey/match-screen.js?v=730";
+import { pickGymRoster } from "../journey/gyms.js?v=730";
+import { teamPower, starterIds } from "../systems/build.js?v=730";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=730";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=730";
+import { ICON } from "./icons.js?v=730";
+import { loadSave } from "../storage.js?v=730";
 
 const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰", Fighting: "格斗", Poison: "毒", Ground: "地面", Flying: "飞行", Psychic: "超能力", Bug: "虫", Rock: "岩石", Ghost: "幽灵", Dragon: "龙", Dark: "恶", Steel: "钢", Fairy: "妖精" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "C" };
@@ -406,16 +406,14 @@ export function openGymRoute(save, opts = {}) {
         </div>
       </section>
       ${matchupHtml(f, st, leadId)}`;
-    foot.innerHTML = cur.kind === "wild"
+    foot.innerHTML = (cur.kind === "wild" || cur.kind === "minor")
       ? `<button class="pk-btn-gold" data-stage>手动挑战</button>
-         <button class="pk-btn-gold pm-ghost" data-spectate>观战</button>`
-      : `${cur.kind === "leader"
-        ? `<button class="pk-btn-gold" data-leader>挑战馆主</button>`
-        : cur.kind === "rest"
-          ? `<button class="pk-btn-gold" data-rest-ad>看广告 · 双倍</button>
-             <button class="pk-btn-gold pm-ghost" data-rest>直接开启</button>`
-          : `<button class="pk-btn-gold" data-stage>挑战 路线训练家</button>`}
-      <button class="pk-btn-gold pm-ghost" data-back>返 回</button>`;
+         <button class="pk-btn-gold pm-ghost" data-spectate>自动观战</button>`
+      : cur.kind === "leader"
+        ? `<button class="pk-btn-gold" data-leader>手动挑战</button>
+           <button class="pk-btn-gold pm-ghost" data-leader-spectate>自动观战</button>`
+        : `<button class="pk-btn-gold" data-rest-ad>看广告 · 双倍</button>
+           <button class="pk-btn-gold pm-ghost" data-rest>直接开启</button>`;
   };
 
   wrap.addEventListener("click", (e) => {
@@ -466,9 +464,14 @@ export function openGymRoute(save, opts = {}) {
       opts.onRest?.({ double: false });
       return;
     }
+    if (e.target.closest("[data-leader-spectate]")) {
+      if (!embed) wrap.remove();
+      opts.onLeader?.({ spectate: true });
+      return;
+    }
     if (e.target.closest("[data-leader]")) {
       if (!embed) wrap.remove();
-      opts.onLeader?.();
+      opts.onLeader?.({ spectate: false });
     }
   });
 

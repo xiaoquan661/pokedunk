@@ -3,16 +3,16 @@
  * 视觉结构：当前目标大卡 → 8 馆节点轴 → 接下来 → 底部固定操作栏。
  * 目标：玩家不滚动也能回答「我在哪 / 下一步做什么 / 奖励是什么」。
  */
-import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=728";
-import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=728";
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=728";
-import { wildRoutePool } from "../journey/wild.js?v=728";
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=728";
-import { loadSave, writeSave } from "../storage.js?v=728";
-import { teamPower } from "../systems/build.js?v=728";
-import { leagueSummary } from "../journey/league.js?v=728";
-import { badgesForRegion, badgeMedal } from "./badges.js?v=728";
-import { ICON } from "./icons.js?v=728";
+import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=730";
+import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=730";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=730";
+import { wildRoutePool } from "../journey/wild.js?v=730";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=730";
+import { loadSave, writeSave } from "../storage.js?v=730";
+import { teamPower } from "../systems/build.js?v=730";
+import { leagueSummary } from "../journey/league.js?v=730";
+import { badgesForRegion, badgeMedal } from "./badges.js?v=730";
+import { ICON } from "./icons.js?v=730";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -36,7 +36,7 @@ function gymChapter(index, reg = null, save = null) {
   return { route, count: pool.length, picks };
 }
 
-const STEP_SHORT = ["野生", "训练家", "补给", "野生", "馆主"];
+const STEP_SHORT = ["野生", "训练家", "宝箱", "野生", "馆主"];
 
 function routeTrackHtml(route, compact = false) {
   if (!route) return "";
@@ -89,7 +89,7 @@ function gymSheetHtml(save, idx, route) {
         <div class="mq-sheet-label"><b>可获得</b></div>
         <ul class="mq-loot">
           <li>徽章：${esc(gb.badgeCn)}</li>
-          <li>路线补给：普通树果 ×1 · 篮球币 +20</li>
+          <li>路线宝箱：普通树果 ×1 · 篮球币 +20（看广告可双倍）</li>
           <li>${unlock ? `胜利解锁：${esc(unlock)}` : "8 徽章后解锁四天王"}</li>
           <li>战斗掉落：树果 / 训练药剂 / 孵蛋加速券</li>
         </ul>

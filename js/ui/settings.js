@@ -6,11 +6,11 @@
  * - 声音：音乐/音效/解说开关（v2 当前静音适配器，存偏好待接音频）
  * - 存档：重置本机偏好（不影响生涯存档）
  */
-import { gameAudio } from "../platform/audio.js?v=728";
-import { resetSave } from "../storage.js?v=728";
-import { BONDS } from "../systems/build.js?v=728";
-import { EGG_TIERS } from "../systems/shop.js?v=728";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=728";
+import { gameAudio } from "../platform/audio.js?v=730";
+import { resetSave } from "../storage.js?v=730";
+import { BONDS } from "../systems/build.js?v=730";
+import { EGG_TIERS } from "../systems/shop.js?v=730";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=730";
 
 const SET_KEY = "pokedunk.settings";
 
@@ -135,7 +135,7 @@ function tabGuide() {
   </div>`).join("");
   return `<div class="pj-block"><div class="pj-flbl">主线与比赛</div>
       <div class="pj-guide-row"><b>主线</b><span>按顺序挑战 8 个道馆，赢了拿徽章并解锁下一个馆</span><small>开始比赛就是推进主线；每个道馆先清 5 关路线，再打馆主。</small></div>
-      <div class="pj-guide-row"><b>道馆路线</b><span>野生 1v1 → 路线训练家 5v5 → 补给点 → 野生 1v1 → 馆主 5v5</span><small>路线关卡不推进主线；打赢野生有概率收服；补给点领树果与篮球币。</small></div>
+      <div class="pj-guide-row"><b>道馆路线</b><span>野生 1v1 → 路线训练家 5v5 → 宝箱 → 野生 1v1 → 馆主 5v5</span><small>路线关卡不推进主线；打赢野生有概率收服；宝箱可直接开启或看广告双倍领取。</small></div>
       <div class="pj-guide-row"><b>徽章 / 四天王</b><span>每赢一个馆主得 1 枚徽章，8 枚解锁四天王</span><small>四天王是地区最终战，可重试；击败四天王即为地区冠军，前往下一地区。</small></div>
       <div class="pj-guide-row"><b>赛前对阵</b><span>看双方战力、预计胜率、首发和系别克制</span><small>该页只读，阵容在队伍页调整；点「继续」开球。</small></div>
       <div class="pj-guide-row"><b>赛后结算</b><span>奖励、升级进化、合同与下一场目标</span><small>馆主战失败可整条路线重试；中途退出判负，0 币 0 XP。</small></div>
