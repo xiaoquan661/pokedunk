@@ -9,10 +9,10 @@
  *   contracts, contractWins, contractDry, playerStats, ovrBase, awards, mvp }
  * 旧档的 schedule / rounds / table / playoffs / byeRound / round 在读取时清理。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=736";
-import { pickGymRoster } from "./gyms.js?v=736";
-import { teamPower as buildTeamPower } from "../systems/build.js?v=736";
-import { REGIONS, ensureMainline, regionOf } from "./regions.js?v=736";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=738";
+import { pickGymRoster } from "./gyms.js?v=738";
+import { teamPower as buildTeamPower } from "../systems/build.js?v=738";
+import { REGIONS, ensureMainline, regionOf } from "./regions.js?v=738";
 
 const MAINLINE_V = 4;
 const LEGACY_KEYS = ["schedule", "scheduleSeason", "rounds", "table", "playoffs", "byeRound", "round"];

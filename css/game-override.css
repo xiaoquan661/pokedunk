@@ -542,3 +542,9 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 /* 本地道具位图图标：跟随容器字号缩放 */
 .item-icon-img{width:1em;height:1em;object-fit:contain;image-rendering:pixelated;display:block}
 .shop-card .emoji .item-icon-img{width:50px;height:50px}
+
+/* 位图道具图标在各处的显示尺寸 */
+.res-line .item-icon-img{width:15px;height:15px;flex:0 0 15px;margin-top:1px}
+.detail-box .btn-ico .item-icon-img{width:16px;height:16px}
+.route-rest-item .item-icon-img{width:20px;height:20px}
+.signin-today .sp-ico .item-icon-img{width:30px;height:30px}

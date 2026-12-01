@@ -4,17 +4,10 @@
  * 贴近参考图（口袋幸存者）的彩色图标观感。24×24 viewBox，尺寸由外层 CSS 控制。
  */
 const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
+/** 本地化 PokeAPI item sprite：尺寸跟随容器字号 */
+const itemImg = (name) => `<img class="item-icon-img" src="./assets/items/${name}.png" alt="" aria-hidden="true">`;
 const grad = (id, top, bottom) =>
   `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>`;
-
-/** 药剂瓶通用外形；glyph 为瓶身内部印记，用于区分属性 */
-const potionBody = (id, top, bottom, glyph) =>
-  grad(id, top, bottom) +
-  `<path d="M9.6 3.4h4.8v2.1l2.5 4.3a4.6 4.6 0 0 1-4 6.9h-1.8a4.6 4.6 0 0 1-4-6.9l2.5-4.3V3.4Z" fill="url(#${id})" stroke="#4a2a0a" stroke-width="1.4"/>` +
-  `<path d="M8.9 5.5h6.2" stroke="#4a2a0a" stroke-width="1.6" stroke-linecap="round"/>` +
-  `<path d="M7.9 13.2h8.2" stroke="#ffffff" stroke-width="1" opacity=".32" stroke-linecap="round"/>` +
-  glyph +
-  `<circle cx="10" cy="15.4" r="1" fill="#fff" opacity=".55"/>`;
 
 export const ICON = {
   /* 篮球币：金色币框 + 橙色篮球芯 */
@@ -67,13 +60,9 @@ export const ICON = {
       `<path d="M5.6 13.4h12.8" stroke="#c9b98f" stroke-width="1.3"/>` +
       `<circle cx="9.4" cy="16.6" r="1.1" fill="#e4572e"/><circle cx="14.6" cy="16.6" r="1.1" fill="#e4572e"/>`
   ),
-  /* 孵蛋：蛋 */
-  egg: svg(
-    grad("ic-egg", "#fffdf4", "#e5d9b8") +
-      `<path d="M12 2.8c4.4 0 7.2 5.2 7.2 9.8 0 4.5-3 7.8-7.2 7.8s-7.2-3.3-7.2-7.8c0-4.6 2.8-9.8 7.2-9.8z" fill="url(#ic-egg)" stroke="#8a7550" stroke-width="1.6"/>` +
-      `<ellipse cx="9.2" cy="8.4" rx="1.8" ry="2.6" fill="#fff" opacity=".85" transform="rotate(-18 9.2 8.4)"/>` +
-      `<circle cx="13.6" cy="14.6" r=".9" fill="#d9c79a"/><circle cx="10.4" cy="16.2" r=".7" fill="#d9c79a"/>`
-  ),
+  /* 孵蛋：普通蛋 / 高级蛋 */
+  egg: itemImg("egg"),
+  eggPremium: itemImg("lucky-egg"),
   /* 背包 */
   bag: svg(
     grad("ic-bag", "#c98a4b", "#8a5524") +
@@ -97,22 +86,9 @@ export const ICON = {
       `<rect x="8.6" y="17.6" width="6.8" height="2.6" rx="1" fill="#c98a2b" stroke="#6b4a00" stroke-width="1.3"/>` +
       `<ellipse cx="9.6" cy="5.6" rx="1.3" ry=".9" fill="#fff" opacity=".65"/>`
   ),
-  /* 树果 */
-  berry: svg(
-    grad("ic-berry", "#7fb0ff", "#2f55b0") +
-      `<ellipse cx="12" cy="14.6" rx="7" ry="6.4" fill="url(#ic-berry)" stroke="#16295e" stroke-width="1.6"/>` +
-      `<path d="M12 8.4c.8-2.2 2.7-3.5 4.9-3.2-.3 2.2-1.7 3.7-3.9 4.4" fill="#4caf50" stroke="#215c25" stroke-width="1.2"/>` +
-      `<ellipse cx="9.4" cy="11.8" rx="2.1" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-22 9.4 11.8)"/>` +
-      `<circle cx="11" cy="15" r="1.6" fill="#22408f" opacity=".35"/>`
-  ),
-  /* 高级树果：金紫色 + 星标，与普通蓝树果区分 */
-  berryPremium: svg(
-    grad("ic-berry-premium", "#ffe27a", "#b86a1f") +
-      `<ellipse cx="12" cy="14.8" rx="7.2" ry="6.4" fill="url(#ic-berry-premium)" stroke="#5e3208" stroke-width="1.6"/>` +
-      `<path d="M12 8.6c.8-2.2 2.7-3.5 4.9-3.2-.3 2.2-1.7 3.7-3.9 4.4" fill="#7bd45c" stroke="#2c6b1f" stroke-width="1.2"/>` +
-      `<path d="M12 10.2l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="#fff8d6" stroke="#8a5510" stroke-width=".7" stroke-linejoin="round"/>` +
-      `<ellipse cx="9.2" cy="12" rx="2" ry="1.3" fill="#fff" opacity=".5" transform="rotate(-22 9.2 12)"/>`
-  ),
+  /* 树果：普通 / 高级 */
+  berry: itemImg("oran-berry"),
+  berryPremium: itemImg("sitrus-berry"),
   /* 体力：闪电 */
   bolt: svg(
     grad("ic-bolt", "#fff2a8", "#f5b300") +
@@ -129,36 +105,27 @@ export const ICON = {
       `<circle cx="12" cy="14.2" r=".7" fill="#5a3510"/>` +
       `<path d="M5.4 8.6h5" stroke="#fff" stroke-width="1" opacity=".55" stroke-linecap="round"/>`
   ),
-  /* 训练药剂（5 种属性，瓶身颜色 + 内部印记区分） */
-  potion: svg(potionBody("ic-potion", "#ffd479", "#d97b1a", "")),
-  potionPower: svg(potionBody("ic-potion-power", "#ff9a8a", "#c9301f",
-    `<path d="M8.4 16.4h2v-2.2h3.2v2.2h2" fill="none" stroke="#7a1408" stroke-width="1.3" stroke-linecap="round"/>` +
-    `<circle cx="9.4" cy="13.6" r=".9" fill="#7a1408"/><circle cx="14.6" cy="13.6" r=".9" fill="#7a1408"/>`)),
-  potionSpeed: svg(potionBody("ic-potion-speed", "#9ff0ff", "#1f9fc9",
-    `<path d="M13.6 10.4l-2.4 3.6h2l-1.4 3.2 3.2-4h-2z" fill="#064c66" stroke="#064c66" stroke-width=".6" stroke-linejoin="round"/>`)),
-  potionSkill: svg(potionBody("ic-potion-skill", "#d8b8ff", "#7b3fc9",
-    `<circle cx="12" cy="13.7" r="2.5" fill="#f2c98a" stroke="#4a2578" stroke-width="1"/>` +
-    `<path d="M9.5 13.7h5M12 11.2v5" stroke="#4a2578" stroke-width=".9"/>`)),
-  potionGuard: svg(potionBody("ic-potion-guard", "#9fdcff", "#2f6fc9",
-    `<path d="M12 10.8l3 1.2v2.1c0 1.9-1.4 3.1-3 3.6-1.6-.5-3-1.7-3-3.6V12z" fill="#e8f6ff" stroke="#0f3a6b" stroke-width="1.1"/>`)),
-  potionBoard: svg(potionBody("ic-potion-board", "#b9f0a8", "#2f9f4a",
-    `<rect x="9.2" y="11.6" width="5.6" height="3.4" rx=".6" fill="#eafff0" stroke="#12561f" stroke-width="1"/>` +
-    `<path d="M11.2 15v2.2M12.8 15v2.2" stroke="#12561f" stroke-width="1"/>`)),
-  /* 进化石/进化道具：钻石徽章 */
-  stone: svg(
-    grad("ic-stone", "#cfe8ff", "#5b7fd8") +
-      `<path d="M12 2.8l7.2 5.1 2.4 7.4-6.1 5.5h-7l-6.1-5.5 2.4-7.4z" fill="url(#ic-stone)" stroke="#27356b" stroke-width="1.6" stroke-linejoin="round"/>` +
-      `<path d="M12 3.1v17.5M4.8 8.1l14.4 0M6.1 15.2l11.8 0M7.9 6.2l4.1 3.1 4.1-3.1M7.9 18l4.1-3.1 4.1 3.1" fill="none" stroke="#eaf3ff" stroke-width="1" opacity=".65"/>` +
-      `<path d="M8.8 6.1l1.6-2.2 1.6 2.2" fill="#fff" opacity=".7"/>`
-  ),
-  /* 孵蛋加速券 */
-  ticket: svg(
-    grad("ic-ticket", "#9fe0ff", "#2f7fc9") +
-      `<path d="M3.2 8.2h17.6v3.1a1.6 1.6 0 0 0 0 3.2v3.1H3.2v-3.1a1.6 1.6 0 0 0 0-3.2V8.2Z" fill="url(#ic-ticket)" stroke="#123f68" stroke-width="1.4"/>` +
-      `<path d="M9.4 8.6v8.2" stroke="#123f68" stroke-width="1.2" stroke-dasharray="1.8 1.6" opacity=".65"/>` +
-      `<circle cx="14.6" cy="12.6" r="2.6" fill="#fff" opacity=".85"/>` +
-      `<path d="M14.6 11.2v1.6l1.1.7" stroke="#2f7fc9" stroke-width="1.2" fill="none" stroke-linecap="round"/>`
-  ),
+  /* 训练药剂（对应宝可梦能力增强剂图标） */
+  potion: itemImg("protein"),
+  potionPower: itemImg("protein"),
+  potionSpeed: itemImg("carbos"),
+  potionSkill: itemImg("calcium"),
+  potionGuard: itemImg("iron"),
+  potionBoard: itemImg("zinc"),
+  /* 进化石 / 进化道具 */
+  stone: itemImg("oval-stone"),
+  stoneThunder: itemImg("thunder-stone"),
+  stoneWater: itemImg("water-stone"),
+  stoneFire: itemImg("fire-stone"),
+  stoneLeaf: itemImg("leaf-stone"),
+  stoneMoon: itemImg("moon-stone"),
+  stoneSun: itemImg("sun-stone"),
+  metalCoat: itemImg("metal-coat"),
+  kingsRock: itemImg("kings-rock"),
+  dragonScale: itemImg("dragon-scale"),
+  upgrade: itemImg("up-grade"),
+  /* 孵蛋加速券：蛋相关护符 */
+  ticket: itemImg("oval-charm"),
 };
 
 /** 行内小图标（价格/计数用） */

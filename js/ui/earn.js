@@ -5,16 +5,16 @@
  *  2. 每日活跃任务：按日重置的任务列表（打比赛/投喂/签约…），完成领币。
  * 存档：pokedunk.daily.v1（{date, tasks:{id:true}, adAt}）。
  */
-import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=736";
+import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=738";
 import { getPokemon } from "../../engine/data/pokemon.js";
-import { LEGENDARY_DEX } from "../systems/build.js?v=736";
-import { minAcquireLevel } from "../systems/acquire.js?v=736";
-import { levelCapOf } from "../journey/regions.js?v=736";
-import { watchRewardedAd } from "../platform/ads.js?v=736";
-import { gameAudio } from "../platform/audio.js?v=736";
-import { rollEggDex } from "../systems/shop.js?v=736";
-import { ICON } from "./icons.js?v=736";
-import { playAcquire } from "./anim.js?v=736";
+import { LEGENDARY_DEX } from "../systems/build.js?v=738";
+import { minAcquireLevel } from "../systems/acquire.js?v=738";
+import { levelCapOf } from "../journey/regions.js?v=738";
+import { watchRewardedAd } from "../platform/ads.js?v=738";
+import { gameAudio } from "../platform/audio.js?v=738";
+import { rollEggDex } from "../systems/shop.js?v=738";
+import { ICON } from "./icons.js?v=738";
+import { playAcquire } from "./anim.js?v=738";
 
 const DAILY_KEY = "pokedunk.daily.v1";
 const AD_COINS = 200;     // 每次看广告奖励（S46：300→200，并加每日上限）
@@ -250,7 +250,7 @@ export function openDailyTasks(save, onCoins, opts = {}) {
             const isBerry = r.type === "berry";
             const icon = r.type === "rare" || r.type === "legend"
               ? `<span class="qm">?</span>`
-              : isEgg ? ICON.egg : isBerry ? ICON.berryPremium : `<span class="qm">?</span>`;
+              : isEgg ? (r.tier === "premium" ? ICON.eggPremium : ICON.egg) : isBerry ? ICON.berryPremium : `<span class="qm">?</span>`;
             const cls = r.type === "legend" ? "legend" : r.type === "rare" ? "rare" : isEgg ? "egg" : isBerry ? "berry" : "egg";
             const tag = r.type === "legend" ? "传说" : r.type === "rare" ? "稀有" : isEgg ? (r.tier === "premium" ? "高级蛋" : "普通蛋") : isBerry ? "树果" : "道具";
             return `<span class="sp-ico ${cls}${r.tier === "premium" ? " premium" : ""}">
