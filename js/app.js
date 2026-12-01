@@ -1756,7 +1756,16 @@ function startGymReplay(save, venue, regionNo = null) {
   const info = replayInfo(f, venue, regionNo);
   if (!info) { tabToast("该道馆还没通关，无法再战"); return; }
   if (!hasFullLineup(f)) { openLineupGate(f); return; }
-  showPreMatch(f, info, { onBack: () => renderAdventureTab("map") });
+  showPreMatch(f, info, {
+    onBack: () => {
+      const g = loadSave() || f;
+      // 赛前页会替换整个 app 根节点，返回时必须先重建 Tab 壳
+      showHome(g);
+      const current = Number(g.journey?.regionNo) || 1;
+      tabState.viewRegionNo = Math.max(1, Math.min(ADV_REGION_LIMIT, Number(regionNo) || current));
+      renderAdventureTab("map");
+    },
+  });
 }
 
 function tournamentMenuHtml(badges) {
