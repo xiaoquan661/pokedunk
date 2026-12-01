@@ -1591,7 +1591,7 @@ function adventureMapHtml(f) {
     <nav class="adv-dots" aria-label="九地区地图进度">${dots}</nav>
     <div class="adv-deck${dirClass}" data-adv-deck>
       <div class="adv-region-hero${art ? "" : " no-art"}${lockedView ? " locked" : ""}" style="${heroStyle}">
-        ${lockedView ? `<span class="adv-region-veil" aria-hidden="true"></span><span class="adv-region-lockmark" aria-label="未解锁">${ADV_LOCK}</span>` : ""}
+        ${lockedView ? `<span class="adv-region-veil" aria-hidden="true"></span>` : ""}
         <div class="adv-region-hero-body">
           <button type="button" data-region="prev" ${viewNo <= 1 ? "disabled" : ""} aria-label="上一地区">‹</button>
           <div class="adv-region-hero-copy"><small>第 ${viewNo} / ${ADV_REGION_LIMIT} 地区</small><b>${reg.name}</b><span>${heroStatus}</span></div>
