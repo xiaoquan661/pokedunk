@@ -1,10 +1,10 @@
 /**
  * ui/stamina.js —— 体力条 / 体力面板 / 开赛扣体力（S121）
  */
-import { loadSave, writeSave } from "../storage.js?v=743";
-import { staminaInfo, staminaCostOf, spendStamina, grantAdStamina, STAMINA_AD_BONUS } from "../systems/stamina.js?v=743";
-import { watchRewardedAd } from "../platform/ads.js?v=743";
-import { ICON } from "./icons.js?v=743";
+import { loadSave, writeSave } from "../storage.js?v=744";
+import { staminaInfo, staminaCostOf, spendStamina, grantAdStamina, STAMINA_AD_BONUS } from "../systems/stamina.js?v=744";
+import { watchRewardedAd } from "../platform/ads.js?v=744";
+import { ICON } from "./icons.js?v=744";
 
 const STYLE = `
 .stamina-mini{width:min(322px,calc(100% - 26px))!important;height:auto!important;max-height:calc(100% - 26px)}
@@ -141,6 +141,7 @@ export function openStaminaPanel(save, { cost = 0, onRefill = null } = {}) {
     <div class="stamina-rules">
       <div class="stamina-rules-h">体力消耗</div>
       <div class="stamina-rule"><span>5v5 比赛 / 每日挑战</span><b>10</b></div>
+      <div class="stamina-rule"><span>联盟邀请赛</span><b>10</b></div>
       <div class="stamina-rule"><span>四天王</span><b>15</b></div>
       <div class="stamina-rule"><span>路线野生 1v1</span><b>5</b></div>
       <div class="stamina-rule"><span>路线训练家 / 馆主</span><b>10</b></div>

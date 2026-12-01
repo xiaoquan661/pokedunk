@@ -5,10 +5,10 @@
 import {
   ensureLeague, startLeague, startNextLeague, leagueInfo, rankTable, teamRow,
   roundView, simulateLeagueRound, LEAGUE_ROUNDS,
-} from "../journey/league.js?v=743";
-import { regionOf } from "../journey/regions.js?v=743";
-import { loadSave, writeSave } from "../storage.js?v=743";
-import { ICON } from "./icons.js?v=743";
+} from "../journey/league.js?v=744";
+import { regionOf } from "../journey/regions.js?v=744";
+import { loadSave, writeSave } from "../storage.js?v=744";
+import { ICON } from "./icons.js?v=744";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -183,7 +183,7 @@ export function openLeaguePage(save, opts = {}) {
     }
     if (e.target.closest("[data-bye]")) {
       const f = loadSave() || save;
-      const { advanceBye } = await import("../journey/league.js?v=743");
+      const { advanceBye } = await import("../journey/league.js?v=744");
       advanceBye(f);
       writeSave(f);
       render();
@@ -201,19 +201,33 @@ export function openLeaguePage(save, opts = {}) {
     }
     if (e.target.closest("[data-sim]")) {
       if (busy) return;
-      busy = true;
       const top = body.scrollTop;
+      const runSim = async () => {
+        const f = loadSave() || save;
+        const r = await simulateLeagueRound(f);
+        writeSave(f);
+        busy = false;
+        notice = r?.myScore != null
+          ? `${r.won ? "胜" : "负"} ${r.myScore}:${r.oppScore} · 经验 +${r.matchReward?.xp || 0} · 币 +${r.matchReward?.coins || 0} · 本轮其他比赛已同步模拟`
+          : r?.bye ? "本轮轮空，其他比赛已模拟" : r?.ended ? "联赛结束" : "本轮已模拟";
+        render();
+        body.scrollTop = top;
+      };
+      busy = true;
       render();
       body.scrollTop = top;
-      const f = loadSave() || save;
-      const r = await simulateLeagueRound(f);
-      writeSave(f);
-      busy = false;
-      notice = r?.myScore != null
-        ? `${r.won ? "胜" : "负"} ${r.myScore}:${r.oppScore} · 经验 +${r.matchReward?.xp || 0} · 币 +${r.matchReward?.coins || 0} · 本轮其他比赛已同步模拟`
-        : r?.bye ? "本轮轮空，其他比赛已模拟" : r?.ended ? "联赛结束" : "本轮已模拟";
-      render();
-      body.scrollTop = top;
+      // 联盟比赛统一体力口径：由外层提供 onSim 时先扣体力，广告补满后自动重试
+      if (opts.onSim) {
+        let started = false;
+        try { started = !!opts.onSim(runSim); } catch { started = false; }
+        if (!started) {
+          busy = false;
+          render();
+          body.scrollTop = top;
+        }
+        return;
+      }
+      await runSim();
     }
   });
 
