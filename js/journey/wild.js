@@ -4,16 +4,16 @@
  * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了它加入，参赛精灵获得 XP。
  * 不推进主线、不计生涯战绩、不发合同；每天 3 次，广告 +1 次。
  */
-import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=724";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=724";
-import { addMon, hasDex } from "../storage.js?v=724";
-import { grantXp } from "../systems/xp.js?v=724";
-import { bumpDaily } from "../ui/earn.js?v=724";
-import { ACHV } from "../systems/achv.js?v=724";
-import { facilityState } from "../systems/badge-unlocks.js?v=724";
-import { regionOf, levelCapOf } from "./regions.js?v=724";
-import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=724";
-import { minAcquireLevel } from "../systems/acquire.js?v=724";
+import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=725";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=725";
+import { addMon, hasDex } from "../storage.js?v=725";
+import { grantXp } from "../systems/xp.js?v=725";
+import { bumpDaily } from "../ui/earn.js?v=725";
+import { ACHV } from "../systems/achv.js?v=725";
+import { facilityState } from "../systems/badge-unlocks.js?v=725";
+import { regionOf, levelCapOf } from "./regions.js?v=725";
+import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=725";
+import { minAcquireLevel } from "../systems/acquire.js?v=725";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;
@@ -187,7 +187,8 @@ export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride
     : Math.min(won ? 160 : 80, Math.max(0, Math.round(base)));
   const mon = save.mons?.[monId];
   const before = mon?.level || 0;
-  const events = mon ? grantXp(save, monId, mon, xp) : [];
+  const anims = [];
+  const events = mon ? grantXp(save, monId, mon, xp, anims) : [];
   let recruit = null;
   let dup = false;
   let coins = 0;
@@ -212,7 +213,7 @@ export function recordWildResult(save, { won, opp, monId, engine, xp: xpOverride
   ACHV.evaluateMatch(save, { won, margin: Math.abs(myScore - oppScore), myScore });
   w.last = { at: Date.now(), dex: opp.dex, won, xp, recruit: !!recruit, dup, coins };
   return {
-    won, xp, events, recruit, dup, coins,
+    won, xp, events, anims, recruit, dup, coins,
     before, after: mon?.level || 0,
   };
 }

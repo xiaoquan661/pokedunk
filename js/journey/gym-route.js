@@ -5,18 +5,18 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=724";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=724";
-import { pickGymRoster } from "./gyms.js?v=724";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=724";
-import { leagueInfo } from "./season.js?v=724";
-import { regionOf } from "./regions.js?v=724";
-import { starterIds } from "../systems/build.js?v=724";
-import { loadSet } from "../ui/settings.js?v=724";
-import { grantXp } from "../systems/xp.js?v=724";
-import { bumpDaily } from "../ui/earn.js?v=724";
-import { ACHV } from "../systems/achv.js?v=724";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=724";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=725";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=725";
+import { pickGymRoster } from "./gyms.js?v=725";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=725";
+import { leagueInfo } from "./season.js?v=725";
+import { regionOf } from "./regions.js?v=725";
+import { starterIds } from "../systems/build.js?v=725";
+import { loadSet } from "../ui/settings.js?v=725";
+import { grantXp } from "../systems/xp.js?v=725";
+import { bumpDaily } from "../ui/earn.js?v=725";
+import { ACHV } from "../systems/achv.js?v=725";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=725";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -186,14 +186,15 @@ export function recordRouteMinor(save, engine, stage, quit = false) {
   const plan = st ? routePlanFor(st.info.venue, save.journey?.regionNo || 1) : null;
   const xp = plan ? (won ? plan.trainerXp : Math.round(plan.trainerXp * 0.25)) : (won ? 18 + margin * 3 : 6);
   const events = [];
+  const anims = [];
   for (const id of starterIds(save)) {
     const mon = save.mons?.[id];
-    if (mon) events.push(...grantXp(save, id, mon, xp));
+    if (mon) events.push(...grantXp(save, id, mon, xp, anims));
   }
   bumpDaily("match");
   try { ACHV.evaluateMatch(save, { won, margin, myScore }); } catch {}
   if (won) advance(save, stage?.step ?? 1);
-  return { won, coins, xp, events };
+  return { won, coins, xp, events, anims };
 }
 
 /** 补给点：领 1 个普通树果 + 20 币，直接推进路线 */

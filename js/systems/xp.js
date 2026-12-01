@@ -4,10 +4,10 @@
  * 进化不再自动触发，由玩家在详情页手动进化。
  * 供训练草地等非比赛来源复用，避免第三份实现走样。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=724";
-import { rollGrowth } from "../../engine/growth.js?v=724";
-import { growthZh } from "./build.js?v=724";
-import { levelCapOf } from "../journey/regions.js?v=724";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=725";
+import { rollGrowth } from "../../engine/growth.js?v=725";
+import { growthZh } from "./build.js?v=725";
+import { levelCapOf } from "../journey/regions.js?v=725";
 
 /** 把多级成长合并成“速度 +2、投篮 +1” */
 function growthLine(list) {
@@ -20,8 +20,8 @@ function growthLine(list) {
   return Object.entries(cnt).map(([k, v]) => `${k}+${v}`).join("、");
 }
 
-/** 给一只精灵加经验：按“一只精灵”汇总，多级只出一条播报 */
-export function grantXp(save, monId, mon, amount) {
+/** 给一只精灵加经验：按“一只精灵”汇总，多级只出一条播报；anims 可选，供赛后升级弹窗队列 */
+export function grantXp(save, monId, mon, amount, anims = null) {
   const events = [];
   if (!mon || amount <= 0) return events;
   const fromLevel = mon.level;
@@ -43,8 +43,10 @@ export function grantXp(save, monId, mon, amount) {
   }
   if (mon.level > fromLevel) {
     const levels = mon.level - fromLevel;
-    const gtxt = growthLine(growthAll);
+    const growth = growthAll.map(growthZh);
+    const gtxt = growthLine(growth);
     events.push(`${getPokemon(mon.dex).name} 升了 ${levels} 级（Lv.${fromLevel} → Lv.${mon.level}）${gtxt ? ` · ${gtxt}` : ""}`);
+    anims?.push({ type: "levelup", monId, dex: mon.dex, fromLevel, toLevel: mon.level, levels, growth });
   }
   return events;
 }
