@@ -7,6 +7,7 @@
 export const STAMINA_BASE_MAX = 60;
 export const STAMINA_PER_LEVEL = 5;
 export const STAMINA_REGEN_MS = 5 * 60 * 1000; // 每 5 分钟恢复 1 点
+export const STAMINA_AD_BONUS = 20;            // 满体力时看广告可存的溢出量
 
 const COST = {
   league: 10,
@@ -33,12 +34,14 @@ function snapshot(save, now) {
   const st = save.stamina || {};
   const level = Math.max(1, Number(save.rep?.level) || 1);
   const max = maxStaminaForLevel(level);
-  const cur = Math.max(0, Math.min(max, Number(st.cur) || 0));
+  const hardMax = max + STAMINA_AD_BONUS;
+  const cur = Math.max(0, Math.min(hardMax, Number(st.cur) || 0));
   const at = Number(st.at) || now;
   const nextIn = cur >= max ? 0 : Math.max(0, STAMINA_REGEN_MS - ((now - at) % STAMINA_REGEN_MS));
   return {
     cur,
     max,
+    hardMax,
     level,
     nextIn,
     pct: max > 0 ? Math.min(100, Math.round((cur / max) * 100)) : 0,
@@ -50,15 +53,16 @@ export function ensureStamina(save, now = Date.now()) {
   const st = save.stamina;
   const level = Math.max(1, Number(save.rep?.level) || 1);
   const max = maxStaminaForLevel(level);
+  const hardMax = max + STAMINA_AD_BONUS;
   if (!Number.isFinite(Number(st.cur))) {
     st.cur = max;
     st.max = max;
     st.at = now;
   }
-  let cur = Math.max(0, Math.min(max, Number(st.cur) || 0));
+  let cur = Math.max(0, Math.min(hardMax, Number(st.cur) || 0));
   const oldMax = Math.max(0, Number(st.max) || 0);
   // 升级提高上限时，把新增上限同时补进当前体力
-  if (max > oldMax) cur = Math.min(max, cur + (max - oldMax));
+  if (max > oldMax) cur = Math.min(hardMax, cur + (max - oldMax));
   let at = Number(st.at) || now;
   if (cur < max) {
     const ticks = Math.floor(Math.max(0, now - at) / STAMINA_REGEN_MS);
@@ -98,6 +102,21 @@ export function refillStamina(save, now = Date.now()) {
   save.stamina.cur = info.max;
   save.stamina.at = now;
   return snapshot(save, now);
+}
+
+/**
+ * 广告增加体力：未满时回满；已满时额外存储 STAMINA_AD_BONUS 点溢出体力。
+ * 溢出上限 hardMax = max + STAMINA_AD_BONUS，避免无限叠加。
+ */
+export function grantAdStamina(save, now = Date.now()) {
+  const info = ensureStamina(save, now);
+  const before = info.cur;
+  const next = info.cur < info.max
+    ? info.max
+    : Math.min(info.hardMax, info.cur + STAMINA_AD_BONUS);
+  save.stamina.cur = next;
+  save.stamina.at = now;
+  return { ...snapshot(save, now), gained: Math.max(0, next - before) };
 }
 
 /** 教练升级后同步上限（ensureStamina 会补上新增容量） */

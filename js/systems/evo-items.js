@@ -7,7 +7,7 @@
  * 道具本身是进化门槛；目标形态仍受当前地区等级上限约束。
  */
 import { EVOLUTIONS } from "../../engine/data/evolutions.js";
-import { itemCount } from "./build.js?v=733";
+import { itemCount } from "./build.js?v=734";
 
 export const EVO_ITEM_MIN_BADGES = 4;
 

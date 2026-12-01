@@ -522,3 +522,8 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 /* Tab 根页面不显示返回键：根页面用底部 Tab 导航，只有二级页保留返回 */
 .tab-shell .tab-page-root .page-head [data-back]{display:none!important}
 .tab-shell .tab-page-root .lg-foot [data-back]{display:none!important}
+
+/* 固定小弹窗：获取金币 / 体力面板等内容较少的二级面板 */
+.pj-scrim .pj-page-card.pj-mini-card{width:min(326px,calc(100% - 26px));height:auto;max-height:calc(100% - 26px);border-radius:8px}
+.pj-scrim .pj-page-card.pj-mini-card .pj-page-body{padding:12px 14px 14px;overflow:visible}
+.pj-scrim .pj-page-card.pj-mini-card .page-head{margin-bottom:9px;padding-bottom:6px}

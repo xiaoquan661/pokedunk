@@ -1,31 +1,33 @@
 /**
  * ui/stamina.js —— 体力条 / 体力面板 / 开赛扣体力（S121）
  */
-import { loadSave, writeSave } from "../storage.js?v=733";
-import { staminaInfo, staminaCostOf, spendStamina, refillStamina } from "../systems/stamina.js?v=733";
-import { watchRewardedAd } from "../platform/ads.js?v=733";
-import { ICON } from "./icons.js?v=733";
+import { loadSave, writeSave } from "../storage.js?v=734";
+import { staminaInfo, staminaCostOf, spendStamina, grantAdStamina, STAMINA_AD_BONUS } from "../systems/stamina.js?v=734";
+import { watchRewardedAd } from "../platform/ads.js?v=734";
+import { ICON } from "./icons.js?v=734";
 
 const STYLE = `
-.stamina-ov{position:fixed;inset:0;z-index:930;display:grid;place-items:center;padding:18px;background:rgba(4,6,10,.72)}
-.stamina-card{width:min(332px,100%);box-sizing:border-box;padding:15px 16px 13px;border:1px solid rgba(245,197,66,.42);border-radius:12px;background:linear-gradient(180deg,#1a1c16,#0b0d09);color:var(--text,#f2f2f2);box-shadow:0 18px 50px rgba(0,0,0,.65)}
-.stamina-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.stamina-head b{font:700 15px var(--sport,sans-serif);letter-spacing:.06em;color:var(--gold,#f5c542)}
-.stamina-head button{border:0;background:none;color:var(--text-dim,#b9b0a0);font:700 10px var(--sport,sans-serif);padding:3px 0}
-.stamina-top{display:flex;align-items:center;gap:7px;margin-bottom:8px}
-.stamina-ico{width:27px;height:27px;flex:none;display:grid;place-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
-.stamina-ico svg{width:24px;height:24px}
-.stamina-top b{font:800 27px var(--sport,sans-serif);color:var(--gold,#f5c542);line-height:1}
-.stamina-top span{font:700 13px var(--sport,sans-serif);color:var(--text-dim,#b9b0a0)}
-.stamina-bar{height:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.08)}
-.stamina-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#d9a000,#ffe27a);box-shadow:0 0 12px rgba(245,197,66,.35);transition:width .25s ease}
-.stamina-hint{margin:8px 0 0;font-size:9.5px;line-height:1.55;color:var(--text-dim,#b9b0a0)}
-.stamina-cost{margin:6px 0 11px;font:700 10px var(--sport,sans-serif);color:var(--text,#fff)}
+.stamina-mini{width:min(322px,calc(100% - 26px))!important;height:auto!important;max-height:calc(100% - 26px)}
+.stamina-mini .pj-page-body{padding:12px 14px 14px;overflow:visible}
+.stamina-mini .page-head{margin-bottom:9px;padding-bottom:6px}
+.stamina-mini .page-head h2{font-size:19px}
+.stamina-body{display:flex;flex-direction:column}
+.stamina-top{display:flex;align-items:flex-end;gap:6px;margin:1px 0 8px}
+.stamina-ico{width:29px;height:29px;align-self:center;flex:none;display:grid;place-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.stamina-ico svg{width:26px;height:26px}
+.stamina-top b{font:800 30px var(--sport,sans-serif);color:var(--gold,#f5c542);line-height:1;font-variant-numeric:tabular-nums}
+.stamina-top span{font:700 13px var(--sport,sans-serif);color:var(--text-dim,#b9b0a0);padding-bottom:3px}
+.stamina-tag{margin-left:auto;align-self:center;font:700 9px var(--sport,sans-serif);font-style:normal;color:var(--r-green,#b8e63c);border:1px solid color-mix(in srgb,var(--r-green,#b8e63c) 55%,transparent);border-radius:999px;padding:2px 6px}
+.stamina-tag[hidden]{display:none}
+.stamina-bar{height:8px;border-radius:999px;overflow:hidden;background:var(--r-paper-2,#161616);border:1px solid rgba(255,255,255,.12)}
+.stamina-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--r-green-2,#8fbf2a),var(--r-green,#b8e63c));box-shadow:0 0 12px color-mix(in srgb,var(--r-green,#b8e63c) 35%,transparent);transition:width .25s ease}
+.stamina-hint{min-height:14px;margin:7px 0 0;font-size:9.5px;line-height:1.5;color:var(--text-dim,#b9b0a0)}
+.stamina-cost{margin:5px 0 11px;font:700 10px var(--sport,sans-serif);color:var(--text,#fff)}
 .stamina-cost em{font-style:normal;color:var(--gold,#f5c542)}
-.stamina-ad,.stamina-later{display:block;width:100%;border-radius:7px;font:700 12px var(--sport,sans-serif);padding:10px 8px;cursor:pointer}
-.stamina-ad{border:1px solid #d8a900;background:linear-gradient(180deg,#ffe27a,#f0b400);color:#1b1500;box-shadow:0 3px 0 #8a6200}
+.stamina-ad,.stamina-later{display:block;width:100%;border-radius:3px;font:700 12px var(--sport,sans-serif);padding:10px 8px;cursor:pointer}
+.stamina-ad{border:2px solid var(--r-ink,#f2f2f2);background:var(--gold,#f5c542);color:#1a0d00;box-shadow:3px 3px 0 rgba(255,255,255,.35)}
 .stamina-ad:disabled{opacity:.55;box-shadow:none;cursor:default}
-.stamina-later{margin-top:7px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:var(--text-dim,#b9b0a0)}
+.stamina-later{margin-top:7px;border:2px solid var(--r-line,#3a3a3a);background:var(--r-paper-3,#121212);color:var(--text-dim,#b9b0a0)}
 `;
 
 function fmtNext(ms) {
@@ -55,9 +57,13 @@ export function openStaminaPanel(save, { cost = 0, onRefill = null } = {}) {
     else n.remove();
   });
   const ov = document.createElement("div");
-  ov.className = "stamina-ov";
+  ov.className = "stamina-ov pj-scrim page-modal";
+  ov.style.cssText = "position:fixed;inset:0;z-index:930;background:rgba(5,8,16,.72);display:grid;place-items:center;padding:18px";
   const card = document.createElement("div");
-  card.className = "stamina-card";
+  card.className = "pj-page-card pj-mini-card stamina-mini";
+  const body = document.createElement("div");
+  body.className = "sub-page pj-page-body stamina-body";
+  card.appendChild(body);
   ov.appendChild(card);
   let timer = null;
   let closed = false;
@@ -72,44 +78,64 @@ export function openStaminaPanel(save, { cost = 0, onRefill = null } = {}) {
     if (closed) return;
     const s = loadSave() || save;
     const info = staminaInfo(s);
-    const bar = card.querySelector("[data-st-bar]");
+    const count = body.querySelector("[data-st-count]");
+    if (count) count.textContent = `${info.cur}/${info.max}`;
+    const bar = body.querySelector("[data-st-bar]");
     if (bar) bar.style.width = `${info.pct}%`;
-    const cur = card.querySelector("[data-st-cur]");
+    const cur = body.querySelector("[data-st-cur]");
     if (cur) cur.textContent = String(info.cur);
-    const max = card.querySelector("[data-st-max]");
+    const max = body.querySelector("[data-st-max]");
     if (max) max.textContent = `/${info.max}`;
-    const hint = card.querySelector("[data-st-hint]");
+    const tag = body.querySelector("[data-st-tag]");
+    if (tag) {
+      const over = Math.max(0, info.cur - info.max);
+      tag.hidden = over <= 0;
+      tag.textContent = over > 0 ? `广告 +${over}` : "";
+    }
+    const hint = body.querySelector("[data-st-hint]");
     if (hint) {
-      hint.textContent = info.cur >= info.max
-        ? "体力已满 · 教练升级还会提高上限"
-        : `每 5 分钟恢复 1 点 · 下一点 ${fmtNext(info.nextIn)}`;
+      hint.textContent = info.cur >= info.hardMax
+        ? "体力已满，广告存储也已达上限"
+        : info.cur > info.max
+          ? `广告体力 +${info.cur - info.max} · 降到上限以下后开始恢复`
+          : info.cur >= info.max
+            ? "体力已满 · 教练升级还会提高上限"
+            : `每 5 分钟恢复 1 点 · 下一点 ${fmtNext(info.nextIn)}`;
     }
-    const adBtn = card.querySelector("[data-st-ad]");
-    if (adBtn) {
-      const full = info.cur >= info.max;
-      if (full) {
-        adBtn.disabled = true;
-        adBtn.textContent = "体力已满";
-      } else if (!adBtn.dataset.busy) {
-        adBtn.disabled = false;
-        adBtn.textContent = "看广告 · 体力回满";
-      }
+    const costEl = body.querySelector("[data-st-cost]");
+    if (costEl) {
+      costEl.innerHTML = cost > 0
+        ? `本场需要 <em>${cost}</em> 体力`
+        : "打比赛会消耗体力；升级可提高上限";
     }
-    if (info.cur >= info.max && timer) {
-      clearInterval(timer);
-      timer = null;
+    const adBtn = body.querySelector("[data-st-ad]");
+    if (adBtn && !adBtn.dataset.busy) {
+      const full = info.cur >= info.hardMax;
+      adBtn.disabled = full;
+      adBtn.textContent = full
+        ? "体力已达上限"
+        : info.cur >= info.max
+          ? `看广告 · 体力 +${STAMINA_AD_BONUS}`
+          : "看广告 · 体力回满";
     }
   };
-  card.innerHTML = `
-    <div class="stamina-head"><b>体 力</b><button type="button" data-st-close>关闭</button></div>
-    <div class="stamina-top"><span class="stamina-ico">${ICON.bolt}</span><b data-st-cur>0</b><span data-st-max>/0</span></div>
+  body.innerHTML = `
+    <div class="page-head">
+      <button class="back" type="button" data-st-close>‹</button>
+      <h2>体力</h2>
+      <span class="count" data-st-count>--/--</span>
+    </div>
+    <div class="stamina-top">
+      <span class="stamina-ico">${ICON.bolt}</span><b data-st-cur>0</b><span data-st-max>/0</span>
+      <em class="stamina-tag" data-st-tag hidden></em>
+    </div>
     <div class="stamina-bar"><i data-st-bar style="width:0%"></i></div>
     <p class="stamina-hint" data-st-hint></p>
-    <p class="stamina-cost">${cost > 0 ? `本场需要 <em>${cost}</em> 体力` : "打比赛会消耗体力；升级可提高上限"}</p>
+    <p class="stamina-cost" data-st-cost></p>
     <button class="stamina-ad" type="button" data-st-ad>看广告 · 体力回满</button>
     <button class="stamina-later" type="button" data-st-close>稍后再说</button>
   `;
-  const adBtn = card.querySelector("[data-st-ad]");
+  const adBtn = body.querySelector("[data-st-ad]");
   adBtn.addEventListener("click", async () => {
     if (adBtn.disabled) return;
     adBtn.dataset.busy = "1";
@@ -123,7 +149,7 @@ export function openStaminaPanel(save, { cost = 0, onRefill = null } = {}) {
       return;
     }
     const fresh = loadSave() || save;
-    refillStamina(fresh);
+    grantAdStamina(fresh);
     writeSave(fresh);
     refreshStaminaChips(fresh);
     if (onRefill) {
@@ -147,7 +173,7 @@ export function openStaminaPanel(save, { cost = 0, onRefill = null } = {}) {
 
 /**
  * 开赛统一扣体力。返回 true 表示已扣除、可继续开赛；
- * 返回 false 表示已弹出体力面板，广告回满后会自动重试 onReady。
+ * 返回 false 表示已弹出体力面板，广告补满后会自动重试 onReady。
  */
 export function payStaminaOrPrompt(save, kind, onReady) {
   const f = loadSave() || save;

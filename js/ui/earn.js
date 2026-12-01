@@ -5,16 +5,16 @@
  *  2. 每日活跃任务：按日重置的任务列表（打比赛/投喂/签约…），完成领币。
  * 存档：pokedunk.daily.v1（{date, tasks:{id:true}, adAt}）。
  */
-import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=733";
+import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=734";
 import { getPokemon } from "../../engine/data/pokemon.js";
-import { LEGENDARY_DEX } from "../systems/build.js?v=733";
-import { minAcquireLevel } from "../systems/acquire.js?v=733";
-import { levelCapOf } from "../journey/regions.js?v=733";
-import { watchRewardedAd } from "../platform/ads.js?v=733";
-import { gameAudio } from "../platform/audio.js?v=733";
-import { rollEggDex } from "../systems/shop.js?v=733";
-import { ICON } from "./icons.js?v=733";
-import { playAcquire } from "./anim.js?v=733";
+import { LEGENDARY_DEX } from "../systems/build.js?v=734";
+import { minAcquireLevel } from "../systems/acquire.js?v=734";
+import { levelCapOf } from "../journey/regions.js?v=734";
+import { watchRewardedAd } from "../platform/ads.js?v=734";
+import { gameAudio } from "../platform/audio.js?v=734";
+import { rollEggDex } from "../systems/shop.js?v=734";
+import { ICON } from "./icons.js?v=734";
+import { playAcquire } from "./anim.js?v=734";
 
 const DAILY_KEY = "pokedunk.daily.v1";
 const AD_COINS = 200;     // 每次看广告奖励（S46：300→200，并加每日上限）
@@ -412,9 +412,9 @@ export function openEarn(save, onCoins) {
 
   const wrap = document.createElement("div");
   wrap.className = "pj-scrim page-modal";
-  wrap.style.cssText = "position:fixed;inset:0;z-index:900;background:rgba(5,8,16,.72);display:grid;place-items:center;padding:10px";
+  wrap.style.cssText = "position:fixed;inset:0;z-index:900;background:rgba(5,8,16,.72);display:grid;place-items:center;padding:18px";
   wrap.innerHTML = `
-    <div class="pj-page-card"><div class="sub-page pj-page-body earn-body">
+    <div class="pj-page-card pj-mini-card"><div class="sub-page pj-page-body earn-body">
       <div class="page-head"><button class="back" data-back>‹</button><h2>获取金币</h2><span class="count" id="earn-coins">${save.coins} 币</span></div>
       <div id="pj-earn-body"></div>
     </div></div>`;
