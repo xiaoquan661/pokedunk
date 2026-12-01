@@ -5,7 +5,7 @@
  */
 import "./systems/evo-rules.js?v=724"; // 先覆盖引擎原进化等级，再加载其余模块
 import { loadSave, createSave, writeSave, startJourney, addMon, hasDex } from "./storage.js?v=724";
-import { renderDex } from "./ui/dex.js?v=724";
+import { renderDex } from "./ui/dex.js?v=725";
 import { renderCareer } from "./ui/career.js?v=724";
 import { renderShop, renderEgg } from "./ui/shop-egg.js?v=724";
 import { openSettings, openSettingsGuide } from "./ui/settings.js?v=724";

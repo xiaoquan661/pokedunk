@@ -33,12 +33,15 @@ const RARITY_ORDER = ["传说", "稀有", "普通"];
 
 /* 地区下拉（S92）：图鉴按全国编号分组，点一行展开该地区条目 */
 const DEX_REGIONS = [
-  { id: "kanto", name: "关都", from: 1, to: 151, color: "#c94f42" },
-  { id: "johto", name: "城都", from: 152, to: 251, color: "#a9822d" },
-  { id: "hoenn", name: "丰缘", from: 252, to: 386, color: "#3f945c" },
-  { id: "sinnoh", name: "神奥", from: 387, to: 493, color: "#4a63b5" },
-  { id: "unova", name: "合众", from: 494, to: 649, color: "#3b587a" },
-  { id: "other", name: "其他地区", from: 650, to: 1025, color: "#75664f" },
+  { id: "kanto", name: "关都", from: 1, to: 151, color: "#c94f42", banner: "./assets/adventure/banner-kanto.webp" },
+  { id: "johto", name: "城都", from: 152, to: 251, color: "#a9822d", banner: "./assets/adventure/banner-johto.webp" },
+  { id: "hoenn", name: "丰缘", from: 252, to: 386, color: "#3f945c", banner: "./assets/adventure/banner-hoenn.webp" },
+  { id: "sinnoh", name: "神奥", from: 387, to: 493, color: "#4a63b5", banner: "./assets/adventure/banner-sinnoh.webp" },
+  { id: "unova", name: "合众", from: 494, to: 649, color: "#3b587a", banner: "./assets/adventure/banner-unova.webp" },
+  { id: "kalos", name: "卡洛斯", from: 650, to: 721, color: "#b85a52", banner: "./assets/adventure/banner-kalos.webp" },
+  { id: "alola", name: "阿罗拉", from: 722, to: 809, color: "#b9823e", banner: "./assets/adventure/banner-alola.webp" },
+  { id: "galar", name: "伽勒尔", from: 810, to: 905, color: "#9a4a63", banner: "./assets/adventure/banner-galar.webp" },
+  { id: "paldea", name: "帕底亚", from: 906, to: 1025, color: "#9a8436", banner: "./assets/adventure/banner-paldea.webp" },
 ];
 const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="10" width="15" height="10" rx="2" fill="currentColor"/></svg>';
 
@@ -111,32 +114,42 @@ function renderGrid(root, owned, seen) {
     : '<div class="dex-empty">这里还没有收集记录。<br>比赛签约、孵蛋和商店获得的精灵会点亮图鉴。</div>';
 }
 
-/** 各地区收集进度；未解锁地区不出条目 */
+/** 各地区收集进度；前两地区可展开，后续地区统一显示敬请期待 */
 function dexRegionRows(save, owned) {
   const regionNo = Number(save?.journey?.regionNo) || 1;
   return DEX_REGIONS.map((r, i) => {
     const list = ROWS.filter((row) => Number(row[0]) >= r.from && Number(row[0]) <= r.to);
     const total = list.length;
     const got = list.filter((row) => owned[row[0]]).length;
+    const hasContent = i < 2;
     return {
       ...r, no: i + 1, total, got,
       pct: total ? Math.round((got / total) * 100) : 0,
-      unlocked: i + 1 <= regionNo || got > 0,
+      hasContent,
+      soon: !hasContent,
+      unlocked: hasContent && (i + 1 <= regionNo || got > 0),
     };
-  }).filter((r) => r.total > 0);
+  });
 }
 
 function regionListHtml(rows, owned) {
   return `<div class="dx-regions">${rows.map((r) => {
-    const open = !!curChapter && curChapter === r.id && r.unlocked;
+    const open = !!curChapter && curChapter === r.id && r.unlocked && r.hasContent;
     const list = open ? ROWS.filter((row) => Number(row[0]) >= r.from && Number(row[0]) <= r.to) : null;
-    return `<button type="button" class="dx-region${open ? " on" : ""}${r.unlocked ? "" : " locked"}" data-chapter="${r.id}" style="--rc:${r.color}">
+    const cls = `dx-region${open ? " on" : ""}${r.unlocked ? "" : " locked"}${r.soon ? " soon" : ""}`;
+    const status = r.soon
+      ? `${LOCK_SVG}<em>敬请期待</em>`
+      : r.unlocked ? `${r.got} / ${r.total}` : `${LOCK_SVG}<em>地区未解锁</em>`;
+    const note = r.soon
+      ? "后续地区精灵制作中"
+      : r.unlocked ? `已收集 ${r.pct}%` : `图鉴 ${r.total} 只`;
+    return `<button type="button" class="${cls}" data-chapter="${r.id}" style="--rc:${r.color};--rb:url('${r.banner}')">
       <span class="dx-region-head">
         <b>${r.name}</b>
-        <span>${r.unlocked ? `${r.got} / ${r.total}` : `${LOCK_SVG}<em>地区未解锁</em>`}</span>
+        <span>${status}</span>
       </span>
       <span class="dx-region-bar"><i style="width:${r.pct}%"></i></span>
-      <small>${r.unlocked ? `已收集 ${r.pct}%` : `图鉴 ${r.total} 只`}</small>
+      <small>${note}</small>
       <span class="dx-region-arrow" aria-hidden="true">›</span>
     </button>${open ? `<div class="dx-region-panel" style="--rc:${r.color}">
       <div class="dex-chips">
@@ -288,6 +301,8 @@ export function renderDex(root) {
         border:1px solid color-mix(in srgb,var(--rc) 70%,transparent);color:#fff;text-align:left;overflow:hidden;
         background:linear-gradient(105deg,color-mix(in srgb,var(--rc) 92%,#0a1020),color-mix(in srgb,var(--rc) 55%,#0a1020));
         box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.28)}
+      .dx-region::before{content:"";position:absolute;inset:0;background-image:linear-gradient(180deg,rgba(5,10,20,.16),rgba(5,10,20,.66)),var(--rb);background-size:cover;background-position:center 42%;opacity:.5;pointer-events:none}
+      .dx-region>*{position:relative;z-index:1}
       .dx-region.on{border-radius:11px 11px 0 0}
       .dx-region-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:18px}
       .dx-region-head b{font:700 19px var(--sport);letter-spacing:.5px}
@@ -300,7 +315,10 @@ export function renderDex(root) {
       .dx-region-arrow{position:absolute;right:12px;bottom:9px;font:700 18px/1 var(--sport);color:rgba(255,255,255,.6);transform:rotate(90deg);transition:transform .2s}
       .dx-region.on .dx-region-arrow{transform:rotate(-90deg)}
       .dx-region.locked{filter:saturate(.35);opacity:.72}
+      .dx-region.soon{filter:saturate(.3);opacity:.82}
+      .dx-region.locked::before,.dx-region.soon::before{opacity:.2;filter:grayscale(.55) brightness(.7)}
       .dx-region.locked .dx-region-bar i{width:0!important}
+      .dx-region.soon .dx-region-bar i{width:0!important}
       .dx-region-panel{padding:10px 10px 12px;margin:-2px 0 4px;border:1px solid color-mix(in srgb,var(--rc) 40%,transparent);
         border-top:none;border-radius:0 0 11px 11px;background:rgba(0,0,0,.22)}
       .dx-region-panel .dex-chips{margin-bottom:8px}
@@ -327,6 +345,7 @@ export function renderDex(root) {
     const chCard = e.target.closest("[data-chapter]");
     if (chCard) {
       const id = chCard.dataset.chapter;
+      if (chCard.classList.contains("soon")) { toast("敬请期待"); return; }
       if (chCard.classList.contains("locked")) { toast("该地区尚未解锁"); return; }
       curChapter = curChapter === id ? null : id;
       curFilter = "all";
