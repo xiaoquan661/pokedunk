@@ -1571,7 +1571,7 @@ function adventureMapHtml(f) {
   tabState.regionDir = 0;
   const dirClass = dir > 0 ? " slide-r" : dir < 0 ? " slide-l" : "";
   const heroStyle = art
-    ? `background-image:url('${art.banner}')`
+    ? `background-image:${lockedView ? "linear-gradient(rgba(2,6,12,.56),rgba(2,6,12,.56))," : ""}url('${art.banner}')`
     : `--rg-accent:${accent}`;
   const heroStatus = isPast
     ? "8/8 徽章 · 地区冠军"
@@ -1591,7 +1591,6 @@ function adventureMapHtml(f) {
     <nav class="adv-dots" aria-label="九地区地图进度">${dots}</nav>
     <div class="adv-deck${dirClass}" data-adv-deck>
       <div class="adv-region-hero${art ? "" : " no-art"}${lockedView ? " locked" : ""}" style="${heroStyle}">
-        ${lockedView ? `<span class="adv-region-veil" aria-hidden="true"></span>` : ""}
         <div class="adv-region-hero-body">
           <button type="button" data-region="prev" ${viewNo <= 1 ? "disabled" : ""} aria-label="上一地区">‹</button>
           <div class="adv-region-hero-copy"><small>第 ${viewNo} / ${ADV_REGION_LIMIT} 地区</small><b>${reg.name}</b><span>${heroStatus}</span></div>
