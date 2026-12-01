@@ -500,6 +500,21 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 .tab-shell .adv-node-scene{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55;pointer-events:none}
 .tab-shell .adv-node-main,.tab-shell .adv-substeps,.tab-shell .adv-node-cta{position:relative;z-index:1}
 
+/* 九地区点进度 + 地图左右滑动 */
+.tab-shell .adv-dots{display:flex;align-items:center;justify-content:center;gap:2px;padding:0 0 6px}
+.tab-shell .adv-dot{position:relative;width:20px;height:20px;flex:0 0 20px;padding:0;border:0;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.tab-shell .adv-dot::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.22);transform:translate(-50%,-50%);transition:width .2s ease,background .2s ease,box-shadow .2s ease}
+.tab-shell .adv-dot.avail::before{background:rgba(255,255,255,.4)}
+.tab-shell .adv-dot.locked::before{background:rgba(255,255,255,.11)}
+.tab-shell .adv-dot.done::before{background:color-mix(in srgb,var(--r-green,#b8e63c) 55%,transparent)}
+.tab-shell .adv-dot.on::before{width:18px;background:var(--r-green,#b8e63c);box-shadow:0 0 9px color-mix(in srgb,var(--r-green,#b8e63c) 55%,transparent)}
+.tab-shell .adv-deck{position:relative;touch-action:pan-y}
+.tab-shell .adv-deck.slide-r{animation:advDeckR .22s ease both}
+.tab-shell .adv-deck.slide-l{animation:advDeckL .22s ease both}
+@keyframes advDeckR{from{opacity:.35;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes advDeckL{from{opacity:.35;transform:translateX(-20px)}to{opacity:1;transform:none}}
+.tab-shell .adv-region-hero.no-art{background-image:radial-gradient(circle at 76% 20%,color-mix(in srgb,var(--rg-accent,#3fae7a) 46%,transparent),transparent 47%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 1px,transparent 1px 14px),linear-gradient(135deg,color-mix(in srgb,var(--rg-accent,#3fae7a) 20%,#0a0e0c),#07090b 74%)}
+
 /* Tab 根页面不显示返回键：根页面用底部 Tab 导航，只有二级页保留返回 */
 .tab-shell .tab-page-root .page-head [data-back]{display:none!important}
 .tab-shell .tab-page-root .lg-foot [data-back]{display:none!important}
