@@ -5,21 +5,21 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=758";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=761";
 import {
   STAT_KEYS, growthStats, monPower, versatility, rarityOf, RARITY_COLOR, posMult,
   recommendedPositions, reassignAfterEvolution,
-} from "../systems/build.js?v=758";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=758";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=758";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=758";
-import { BERRY_XP } from "../systems/shop.js?v=758";
-import { bumpDaily } from "./earn.js?v=758";
-import { playEvolve } from "./anim.js?v=758";
-import { ICON } from "./icons.js?v=758";
-import { levelCapOf } from "../journey/regions.js?v=758";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=758";
-import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=758";
+} from "../systems/build.js?v=761";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=761";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=761";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=761";
+import { BERRY_XP } from "../systems/shop.js?v=761";
+import { bumpDaily } from "./earn.js?v=761";
+import { playEvolve } from "./anim.js?v=761";
+import { ICON } from "./icons.js?v=761";
+import { levelCapOf } from "../journey/regions.js?v=761";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=761";
+import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=761";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
@@ -189,8 +189,8 @@ export function openDetail(dexNo, monId = null, onClose = null) {
 
   const moveHtml = mon
     ? (where === "roster"
-        ? `<button class="dbtn b" data-move="box"${save.team.length <= 5 ? " disabled" : ""}>${save.team.length <= 5 ? "至少保留 5 人" : "放入仓库"}</button>`
-        : `<button class="dbtn b" data-move="roster"${save.team.length >= 10 ? " disabled" : ""}>${save.team.length >= 10 ? "队伍已满（10 人）" : "调入队伍"}</button>`)
+        ? `<button class="dbtn b" data-move="box">放入仓库</button>`
+        : `<button class="dbtn b" data-move="roster"${save.team.length >= 5 ? " disabled" : ""}>${save.team.length >= 5 ? "首发已满（5 人）" : "调入首发"}</button>`)
     : "";
 
   const ov = document.createElement("div");
@@ -319,7 +319,7 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       const mr = moveMon(save, monId, b.dataset.move);
       if (mr.ok) {
         writeSave(save);
-        toast(`${monName(dexNo)}${b.dataset.move === "box" ? " 已移入仓库" : " 已调入队伍"}`);
+        toast(`${monName(dexNo)}${b.dataset.move === "box" ? " 已移入仓库" : " 已调入首发"}`);
       } else toast("调动失败：" + mr.error);
       ov.remove();
       openDetail(dexNo, monId, onClose);

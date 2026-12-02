@@ -5,9 +5,9 @@
  * 位置：推荐位置 pos + 适配度 fit + 越位倍率 0.90~1.00；save.assign 存实际位置
  * 羁绊：首发 5 人，最多 3 条（通用/属性/防守/进攻/经济 各取 1）
  */
-import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=758";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=758";
-import { facilityState } from "./badge-unlocks.js?v=758";
+import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=761";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=761";
+import { facilityState } from "./badge-unlocks.js?v=761";
 export { POSITION_ORDER };
 
 export const STAT_KEYS = ["spd", "sht", "ins", "pas", "def", "blk", "reb", "hnd"];
@@ -355,19 +355,102 @@ export function bondMultipliers(save) {
   return perMon;
 }
 
+/* ---------------- 三套阵容（固定 5 人首发） ---------------- */
+export const SQUAD_COUNT = 3;
+
+function squadList(save) {
+  save.squads ||= [];
+  while (save.squads.length < SQUAD_COUNT) save.squads.push({ ids: [], assign: {} });
+  save.squads.length = SQUAD_COUNT;
+  return save.squads;
+}
+
+function cleanSquad(save, sq) {
+  const ids = [];
+  for (const raw of sq?.ids || []) {
+    const id = Number(raw);
+    if (!save.mons?.[id] || ids.includes(id) || ids.length >= 5) continue;
+    ids.push(id);
+  }
+  sq.ids = ids;
+  sq.assign ||= {};
+  for (const key of Object.keys(sq.assign)) if (!ids.includes(Number(key))) delete sq.assign[key];
+}
+
+/** 读档迁移：旧队伍前 5 人进入阵容一，第 6–10 人回到仓库；没有阵容表时自动补 3 套 */
+export function ensureSquads(save) {
+  const had = Array.isArray(save.squads) && save.squads.length > 0;
+  const list = squadList(save);
+  save.box ||= [];
+  if (!had) {
+    const ids = (save.team || []).filter((id) => save.mons?.[id]).slice(0, 5);
+    list[0] = { ids, assign: { ...(save.assign || {}) } };
+    for (const id of save.team || []) {
+      if (ids.includes(id) || !save.mons?.[id] || save.box.includes(id)) continue;
+      save.box.push(id);
+    }
+    save.squadIndex = 0;
+  }
+  save.squadIndex = Math.max(0, Math.min(SQUAD_COUNT - 1, Number(save.squadIndex) || 0));
+  for (const sq of list) cleanSquad(save, sq);
+  const active = list[save.squadIndex];
+  save.team = active.ids.slice();
+  save.assign = { ...active.assign };
+  save.box = save.box.filter((id) => !save.team.includes(id));
+  if (save.benched) save.benched = {};
+  return list;
+}
+
+/** 把当前 save.team/assign 写回当前阵容 */
+export function syncActiveSquad(save) {
+  const list = squadList(save);
+  const idx = Math.max(0, Math.min(SQUAD_COUNT - 1, Number(save.squadIndex) || 0));
+  const ids = (save.team || []).filter((id) => save.mons?.[id]).slice(0, 5);
+  const assign = {};
+  for (const id of ids) if (save.assign?.[id]) assign[id] = save.assign[id];
+  list[idx] = { ids, assign };
+}
+
+/** 切换阵容：当前首发中不在目标阵容的回到仓库，目标阵容成员从仓库取出 */
+export function switchSquad(save, index) {
+  const list = ensureSquads(save);
+  const idx = Math.max(0, Math.min(SQUAD_COUNT - 1, Number(index) || 0));
+  syncActiveSquad(save);
+  const target = list[idx];
+  const grass = grassIdSet(save);
+  const ids = (target.ids || []).filter((id) => save.mons?.[id] && !grass.has(Number(id))).slice(0, 5);
+  save.box ||= [];
+  for (const id of save.team || []) {
+    if (ids.includes(id) || !save.mons?.[id] || save.box.includes(id)) continue;
+    save.box.push(id);
+  }
+  save.box = save.box.filter((id) => !ids.includes(id));
+  save.squadIndex = idx;
+  save.team = ids;
+  save.assign = {};
+  for (const id of ids) if (target.assign?.[id]) save.assign[id] = target.assign[id];
+  ensureLineupSlots(save);
+  return { ok: true, index: idx, missing: Math.max(0, 5 - ids.length) };
+}
+
 /* ---------------- 默认首发位置 ---------------- */
-/** 为首发 5 人补齐实际位置（缺省按位置槽顺序；已有 assign 不覆盖；主动下放的替补不补位） */
+/** 为首发 5 人补齐实际位置（缺省按位置槽顺序；已有 assign 不覆盖） */
 export function ensureAssignments(save) {
   save.assign ||= {};
-  save.benched ||= {};
-  // 自愈：已经占据首发槽位的精灵不应再标记为替补
-  for (const id of Object.keys(save.benched)) if (save.assign[id]) delete save.benched[id];
-  // 草地挂机与比赛互斥：老档里已在草地的首发自动退出首发，空位由后面的队员补上
+  save.box ||= [];
+  // 草地挂机与比赛互斥：草地中的精灵不能留在首发，空位由后面的队员补上
   const grass = grassIdSet(save);
-  for (const id of Object.keys(save.assign)) if (grass.has(Number(id))) delete save.assign[id];
-  const first = save.team.filter((id) => save.mons[id] && !save.benched[id] && !grass.has(Number(id))).slice(0, 5);
-  const used = new Set(first.map((id) => save.assign[id]).filter(Boolean));
-  first.forEach((id, i) => {
+  save.team = (save.team || []).filter((id) => {
+    if (!save.mons?.[id]) return false;
+    if (grass.has(Number(id))) {
+      if (!save.box.includes(id)) save.box.push(id);
+      delete save.assign[id];
+      return false;
+    }
+    return true;
+  }).slice(0, 5);
+  const used = new Set(save.team.map((id) => save.assign[id]).filter(Boolean));
+  save.team.forEach((id, i) => {
     if (save.assign[id]) return;
     let pos = POSITION_ORDER[i];
     if (used.has(pos)) pos = POSITION_ORDER.find((p) => !used.has(p)) || save.mons[id]?.pos || pos;
@@ -376,7 +459,7 @@ export function ensureAssignments(save) {
   });
 }
 
-/** 首发 id（按槽位顺序；以 assign 为准，主动下放的替补不算首发） */
+/** 首发 id（按槽位顺序） */
 export function starterIds(save) {
   ensureLineupSlots(save);
   const grass = grassIdSet(save);
@@ -384,20 +467,12 @@ export function starterIds(save) {
     .filter((id) => id && !grass.has(Number(id)));
 }
 
-/** 替补 id（队伍中未占据首发槽位的精灵） */
-export function benchIds(save) {
-  const st = new Set(starterIds(save));
-  return save.team.filter((id) => save.mons[id] && !st.has(id));
-}
-
 /* ---------------- 首发槽位（位置只是槽，任何精灵都能放） ---------------- */
 /** 让首发 5 人各占一个唯一位置槽；缺失/重复的按空槽补齐 */
 export function ensureLineupSlots(save) {
   save.assign ||= {};
-  save.benched ||= {};
   ensureAssignments(save);
-  const grass = grassIdSet(save);
-  const first = save.team.filter((id) => save.mons[id] && !save.benched[id] && !grass.has(Number(id))).slice(0, 5);
+  const first = save.team.filter((id) => save.mons[id]).slice(0, 5);
   const used = new Set();
   for (const id of first) {
     const p = save.assign[id];
@@ -411,12 +486,14 @@ export function ensureLineupSlots(save) {
   return first;
 }
 
-/** 首发数组按槽位顺序（PG/SG/SF/PF/C）排列，主动下放的替补排到队尾 */
+/** 首发数组按槽位顺序（PG/SG/SF/PF/C）排列，并同步到当前阵容 */
 export function syncStarterOrder(save) {
   const assigned = POSITION_ORDER
     .map((pos) => save.team.find((id) => save.assign?.[id] === pos))
     .filter(Boolean);
   if (assigned.length) save.team = [...assigned, ...save.team.filter((id) => !assigned.includes(id))];
+  save.team = save.team.slice(0, 5);
+  syncActiveSquad(save);
 }
 
 /** 当前占据某槽位的首发 id */
@@ -447,50 +524,6 @@ export function swapStarterSlots(save, a, b) {
   save.assign[a] = pb; save.assign[b] = pa;
   syncStarterOrder(save);
   return { ok: true };
-}
-
-/** 替补换入首发槽：原首发回替补席；空槽则替补直接升入 */
-export function substituteBenchToSlot(save, benchId, pos) {
-  if (!POSITION_ORDER.includes(pos)) return { ok: false, error: "未知位置" };
-  ensureLineupSlots(save);
-  save.benched ||= {};
-  if (isOnGrass(save, benchId)) return { ok: false, error: "该精灵在草地挂机，请先收回" };
-  if (save.assign?.[benchId]) return { ok: false, error: "该精灵已在首发" };
-  const occupant = slotOwner(save, pos);
-  if (occupant === benchId) return { ok: true };
-  if (!occupant) {
-    save.assign[benchId] = pos;
-    delete save.benched[benchId];
-    syncStarterOrder(save);
-    return { ok: true, out: null };
-  }
-  save.assign[benchId] = pos;
-  delete save.benched[benchId];
-  delete save.assign[occupant];
-  save.benched[occupant] = true;
-  syncStarterOrder(save);
-  return { ok: true, out: occupant };
-}
-
-/** 首发换下到替补席（与指定替补互换；benchId 为空则仅下放，留出空槽） */
-export function substituteStarterToBench(save, starterId, benchId = null) {
-  ensureLineupSlots(save);
-  save.benched ||= {};
-  if (!save.assign?.[starterId]) return { ok: false, error: "该精灵不在首发" };
-  // 拖到替补席区域时，目标可能是旧界面的首发卡或错位 id；
-  // 这里自动退回第一个真正未上场的替补，找不到则只下放、留出空槽。
-  if (benchId != null && save.assign?.[benchId]) {
-    benchId = save.team.find((id) => id !== starterId && save.mons[id] && !save.assign?.[id]) ?? null;
-  }
-  const pos = save.assign[starterId];
-  delete save.assign[starterId];
-  save.benched[starterId] = true;
-  if (benchId != null) {
-    save.assign[benchId] = pos;
-    delete save.benched[benchId];
-  }
-  syncStarterOrder(save);
-  return { ok: true, in: benchId, out: starterId, pos };
 }
 
 /**
@@ -524,15 +557,9 @@ export function monPower(mon, assignedPos, bonuses) {
   return calcOVR(assignedPos || mon.pos, eff);
 }
 
-/** 队伍战力：前 5 高 monPower 平均（含羁绊加成；用于球队页/收藏展示） */
+/** 队伍战力：与首发战力一致（保留旧调用名） */
 export function teamPower(save) {
-  const per = bondMultipliers(save);
-  const list = save.team
-    .map((id) => ({ id, mon: save.mons[id] }))
-    .filter((x) => x.mon)
-    .map((x) => monPower(x.mon, save.assign?.[x.id] || x.mon.pos, per.get(x.mon)))
-    .sort((a, b) => b - a);
-  return list.length ? Math.round(list.slice(0, 5).reduce((a, v) => a + v, 0) / Math.min(5, list.length)) : 0;
+  return starterPower(save);
 }
 
 /** 实际首发电量：只算 starterIds 的 5 人，排除替补与草地精灵；用于 PvE 难度与赛前胜率 */
@@ -549,7 +576,7 @@ export function starterPower(save) {
 
 const POSITIONS = POSITION_ORDER;
 
-/** 自动排阵：队伍 10 人穷举 5 人 × 5 位置，优先总 monPower，其次全能度 */
+/** 自动排阵：当前阵容 5 人穷举 5 人 × 5 位置，优先总 monPower，其次全能度 */
 export function autoLineup(save) {
   const ids = save.team.filter((id) => save.mons[id] && !isOnGrass(save, id));
   const per = bondMultipliers(save);

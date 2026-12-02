@@ -6,12 +6,12 @@
  *   - 上线时自动结算离线收益并弹窗汇报；页面上可随时手动领取
  * 存档：save.grass = { slots: [null | { monId, dex, lastTs, bankXp }], seenAt }
  */
-import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=758";
-import { grantXp } from "./xp.js?v=758";
-import { xpToNext } from "../../engine/growth.js?v=758";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=758";
-import { starterIds, ensureLineupSlots } from "./build.js?v=758";
-import { levelCapOf } from "../journey/regions.js?v=758";
+import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=761";
+import { grantXp } from "./xp.js?v=761";
+import { xpToNext } from "../../engine/growth.js?v=761";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=761";
+import { starterIds, ensureLineupSlots, syncActiveSquad } from "./build.js?v=761";
+import { levelCapOf } from "../journey/regions.js?v=761";
 
 export { GRASS_SLOTS };
 
@@ -84,10 +84,17 @@ export function placeOnGrass(save, slot, monId, opts = {}) {
   let benched = false;
   if (isStarter(save, monId)) {
     if (!opts.autoBench) return { ok: false, needsBench: true, error: "首发精灵需要先退出首发" };
+    // 固定 5 人首发：上草地即离开首发，回到仓库，空位由玩家从仓库补
+    save.team = save.team.filter((id) => Number(id) !== Number(monId));
     delete save.assign[monId];
-    save.benched ||= {};
-    save.benched[monId] = true;
+    save.box ||= [];
+    if (!save.box.includes(monId)) save.box.push(monId);
+    for (const sq of save.squads || []) {
+      sq.ids = (sq.ids || []).filter((x) => Number(x) !== Number(monId));
+      if (sq.assign) delete sq.assign[monId];
+    }
     ensureLineupSlots(save);
+    syncActiveSquad(save);
     benched = true;
   }
   g.slots[slot] = { monId, dex: mon.dex, lastTs: Date.now(), bankXp: 0 };

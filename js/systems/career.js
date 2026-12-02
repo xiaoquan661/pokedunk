@@ -4,8 +4,8 @@
  * 球员：当前赛季每位首发/替补的出场与场均数据
  * 宝可梦：图鉴、稀有度、队伍等级、属性分布
  */
-import { getPokemon } from "../../engine/readable/play-core.js?v=758";
-import { mainOVR, teamPower, rarityOf, LEGENDARY_DEX } from "./build.js?v=758";
+import { getPokemon } from "../../engine/readable/play-core.js?v=761";
+import { mainOVR, starterPower, rarityOf, LEGENDARY_DEX } from "./build.js?v=761";
 
 const n = (v) => Number(v) || 0;
 const pct = (made, att) => (att > 0 ? (made / att) * 100 : null);
@@ -123,7 +123,7 @@ export function careerSummary(save) {
     players, awards,
     collection: {
       dexOwned, dexTotal: 291, legendOwned, rareOwned,
-      teamSize: teamMons.length, avgLv, teamPower: save?.team?.length ? teamPower(save) : 0,
+      teamSize: teamMons.length, avgLv, teamPower: save?.team?.length ? starterPower(save) : 0,
       topTypes,
     },
   };

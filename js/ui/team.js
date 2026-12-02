@@ -1,20 +1,18 @@
 /**
  * ui/team.js —— 队伍页（pokedunk-v2，S6）：卡片布阵式 + 原版球星卡样式
  * 球星卡=引擎 .pcard 同款视觉语言：属性色边框+光晕、深色渐变卡底、能力条、位置徽章。
- * 首发阵容 5 槽（POSITION_ORDER）→ 替补席横排 → 一键布阵/仓库管理。
- * 调动规则走 storage.moveMon：队伍≥5 锁底、≤10 上限。
+ * 固定 5 人首发 + 3 套阵容切换 → 一键布阵/仓库管理。
+ * 调动规则走 storage.moveMon：每套阵容最多 5 人。
  */
-import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=758";
-import { moveMon, writeSave, loadSave } from "../storage.js?v=758";
-import { openDetail } from "./detail.js?v=758";
-import { ICON } from "./icons.js?v=758";
+import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=761";
+import { moveMon, writeSave, loadSave } from "../storage.js?v=761";
+import { openDetail } from "./detail.js?v=761";
+import { ICON } from "./icons.js?v=761";
 import {
-  autoLineup as buildAutoLineup, mainOVR, monPower, teamPower, bondMultipliers,
-  activeBonds, ensureLineupSlots, recommendedPositions, rarityOf, RARITY_COLOR,
-  assignStarterSlot, substituteBenchToSlot, substituteStarterToBench, isOnGrass,
-  starterIds, benchIds as benchMonIds,
-  POSITION_ORDER as BUILD_POSITIONS,
-} from "../systems/build.js?v=758";
+  autoLineup as buildAutoLineup, mainOVR, monPower, bondMultipliers,
+  activeBonds, ensureLineupSlots, ensureSquads, recommendedPositions, rarityOf, RARITY_COLOR,
+  assignStarterSlot, starterIds, syncActiveSquad, switchSquad, SQUAD_COUNT,
+} from "../systems/build.js?v=761";
 
 const POS_CN = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
 /** 中文名（引擎 getPokemon().name 可能仍是英文，页面其它地方依赖 zh 观察器） */
@@ -35,7 +33,6 @@ const BOND_EFFECT = {
 
 /** 队伍页小图标（SVG，替代 emoji） */
 const PLUS_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
-const USER_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.4 3.1-5.6 7-5.6s7 2.2 7 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const REFRESH_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const BOX_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 8l8 4 8-4M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 
@@ -96,15 +93,15 @@ export function renderTeam(page, save) {
   EVOS_TARGET.clear();
   for (const m of Object.values(save.mons)) EVOS_TARGET.add(m.dex);
 
-  // 首发 = 占据首发槽位的精灵；其余（含主动下放）都在替补席
+  // 固定 5 人首发；其余全部在仓库。三套阵容可切换。
+  ensureSquads(save);
   ensureLineupSlots(save);
   const lineupIds = starterIds(save);
   const byPos = {};
   for (const id of lineupIds) byPos[save.assign[id]] = id;
   const lineup = lineupIds.map((id) => ({ id, pos: save.assign[id] }));
-  const benchIds = benchMonIds(save);
+  const squads = save.squads || [];
   const per = bondMultipliers(save);
-  const teamOvr = teamPower(save);
   const startersOvr = lineup.length
     ? Math.round(lineup.reduce((a, e) => a + monPower(save.mons[e.id], e.pos, per.get(save.mons[e.id])), 0) / lineup.length)
     : 0;
@@ -156,14 +153,25 @@ export function renderTeam(page, save) {
         .bi-eff{font-size:10.5px;color:var(--r-green,#b8e63c);flex-shrink:0}
         .bond-item small{display:block;margin-top:2px;font-size:9.5px;color:var(--r-muted,#9a9a9a);line-height:1.5}
         .bond-empty{margin:0;padding:10px;border:1px dashed var(--r-line,rgba(255,255,255,.15));border-radius:4px;font-size:10.5px;line-height:1.55;color:var(--r-muted,#9a9a9a)}
+        .squad-tabs{display:flex;gap:6px;margin:4px 0 2px}
+        .squad-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.22);color:var(--text-dim);font:700 11px var(--sport,sans-serif)}
+        .squad-tab small{font:400 9.5px var(--sport,sans-serif);color:var(--text-dim)}
+        .squad-tab.on{border-color:var(--gold,#f5c542);background:rgba(245,197,66,.14);color:var(--gold,#f5c542)}
+        .squad-tab.on small{color:var(--gold,#f5c542)}
       </style>
-      <div class="page-head"><button class="back" data-back>‹</button><h2>我的球队</h2><span class="count">${save.team.length}/10</span></div>
+      <div class="page-head"><button class="back" data-back>‹</button><h2>我的球队</h2><span class="count">${save.team.length}/5</span></div>
       <p style="color:var(--text-dim);font-size:12px">独立存档 · 单机自动保存</p>
       ${nbBuyId != null ? `<div class="nb-team-hint">新手之路：把刚买的新伙伴拖进任意首发槽</div>` : ""}
+      <div class="squad-tabs">
+        ${Array.from({ length: SQUAD_COUNT }, (_, i) => {
+          const sq = squads[i] || { ids: [] };
+          return `<button type="button" class="squad-tab${i === save.squadIndex ? " on" : ""}" data-squad="${i}"><b>阵容 ${i + 1}</b><small>${sq.ids.length}/5</small></button>`;
+        }).join("")}
+      </div>
       <div style="display:flex;gap:10px;margin:10px 0">
-        <div class="pk-panel" style="flex:1;padding:10px;text-align:center"><b style="font-size:22px;color:var(--gold)">${teamOvr}</b><small style="display:block;color:var(--text-dim);font-size:11px">队伍评分</small></div>
-        <div class="pk-panel" style="flex:1;padding:10px;text-align:center"><b style="font-size:22px;color:var(--gold)">${startersOvr}</b><small style="display:block;color:var(--text-dim);font-size:11px">首发评分</small></div>
+        <div class="pk-panel" style="flex:1;padding:10px;text-align:center"><b style="font-size:22px;color:var(--gold)">${startersOvr}</b><small style="display:block;color:var(--text-dim);font-size:11px">阵容评分</small></div>
         <div class="pk-panel" style="flex:1;padding:10px;text-align:center"><b style="font-size:22px">${save.stats.w}胜${save.stats.l}负</b><small style="display:block;color:var(--text-dim);font-size:11px">战绩</small></div>
+        <div class="pk-panel" style="flex:1;padding:10px;text-align:center"><b style="font-size:22px">${save.box.length}</b><small style="display:block;color:var(--text-dim);font-size:11px">仓库</small></div>
       </div>
 
       <div class="team-h" style="margin:8px 0;color:var(--gold);font-weight:700;border-left:3px solid var(--gold);padding-left:8px">首发阵容 <small style="color:var(--text-dim);font-weight:400;font-size:11px">STARTING FIVE · ${lineup.length} / 5 人</small></div>
@@ -174,13 +182,7 @@ export function renderTeam(page, save) {
           ? active.map((b) => `<div class="bond-item"><div class="bi-top"><span class="bi-name">${b.name}</span><span class="bi-eff">${BOND_EFFECT[b.id] || ""}</span></div><small>${b.desc} · ${b.progress}</small></div>`).join("")
           : `<p class="bond-empty">当前没有羁绊生效。首发 5 人满足条件后会自动获得加成，条件可在「设置 → 说明 → 队伍羁绊」查看。</p>`}
       </div>
-      <p class="team-drag-hint">直接拖动卡片换位 · 拖到首发槽即可换人 · 推荐位置仅作提示</p>
-
-      <div class="team-h" style="margin:14px 0 8px;color:var(--gold);font-weight:700;border-left:3px solid var(--gold);padding-left:8px">替补席 <small style="color:var(--text-dim);font-weight:400;font-size:11px">SUBSTITUTE · ${benchIds.length} 位待命</small></div>
-      <div class="bench-grid" data-bench-drop style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-        ${benchIds.map((id) => benchCard(id)).join("")}
-        ${save.team.length < 10 ? benchCard(null) : ""}
-      </div>
+      <p class="team-drag-hint">拖动首发卡可换位 · 点阵容标签切换三套配置 · 仓库换人请点下方按钮</p>
 
       <div style="display:flex;gap:10px;margin-top:14px">
         <button class="pk-btn-gold" data-auto style="flex:1;padding:12px">${REFRESH_SVG} 一键布阵</button>
@@ -203,6 +205,16 @@ export function renderTeam(page, save) {
     if (Date.now() - (page.__dragAt || 0) < 380) return;
     const current = () => page.__teamSave || save;
     if (e.target.closest("[data-back]")) { page.dispatchEvent(new CustomEvent("team-back")); return; }
+    const squadBtn = e.target.closest("[data-squad]");
+    if (squadBtn) {
+      const s = loadSave() || current();
+      const r = switchSquad(s, Number(squadBtn.dataset.squad));
+      writeSave(s);
+      renderTeam(page, s);
+      if (r.missing > 0) say(`已切换到阵容 ${r.index + 1}，还缺 ${r.missing} 人`, "var(--text-dim)");
+      else say(`已切换到阵容 ${r.index + 1}`, "var(--good)");
+      return;
+    }
     const op = e.target.closest("[data-open]");
     if (op) {
       const id = Number(op.dataset.open);
@@ -220,11 +232,10 @@ export function renderTeam(page, save) {
       const lineup = buildAutoLineup(s);
       const ids = lineup.map((x) => x.id);
       s.assign ||= {};
-      s.benched ||= {};
-      lineup.forEach((x) => { s.assign[x.id] = x.pos; delete s.benched[x.id]; });
-      const rest = s.team.filter((id) => !ids.includes(id) && s.mons[id]);
-      s.team = [...ids, ...rest].slice(0, 10);
+      lineup.forEach((x) => { s.assign[x.id] = x.pos; });
+      s.team = [...ids, ...s.team.filter((id) => !ids.includes(id) && s.mons[id])].slice(0, 5);
       ensureLineupSlots(s);
+      syncActiveSquad(s);
       writeSave(s);
       renderTeam(page, s);
       say("已按战力与位置自动布阵（含越位倍率）", "var(--good)");
@@ -236,7 +247,7 @@ export function renderTeam(page, save) {
   });
 }
 
-/** 指针拖拽：首发互拖 / 替补换入 / 首发换下 */
+/** 指针拖拽：首发卡互拖换位 */
 function bindTeamDrag(page) {
   if (page.__dragBound) return;
   page.__dragBound = true;
@@ -246,7 +257,7 @@ function bindTeamDrag(page) {
   const cleanup = () => { ghost?.remove(); ghost = null; clearHot(); };
   const targetAt = (x, y) => {
     const el = document.elementFromPoint(x, y);
-    return el ? el.closest("[data-slot],[data-bench],[data-bench-drop]") : null;
+    return el ? el.closest("[data-slot]") : null;
   };
   const flash = (msg, bad) => {
     const m = page.querySelector(".team-msg");
@@ -312,33 +323,11 @@ function bindTeamDrag(page) {
       const s = page.__teamSave;
       let msg = "", bad = false;
       if (s && target) {
-        if (target.hasAttribute("data-slot")) {
-          const pos = target.dataset.slot;
-          if (drag.from === "start") {
-            if (s.assign?.[drag.id] !== pos) {
-              const r = assignStarterSlot(s, drag.id, pos);
-              if (r.ok) { markNewbieTeam(s); writeSave(s); renderTeam(page, s); msg = r.swapped ? "已交换位置" : "位置已调整"; }
-              else { msg = r.error || "换位失败"; bad = true; }
-            }
-          } else {
-            const r = substituteBenchToSlot(s, drag.id, pos);
-            if (r.ok) {
-              markNewbieTeam(s); writeSave(s); renderTeam(page, s);
-              msg = `换人完成：${monZh(s.mons[drag.id].dex)} → ${pos}`;
-            } else { msg = r.error || "换人失败"; bad = true; }
-          }
-        } else if (drag.from === "start") {
-          // 指定替补卡，或直接丢在替补席区域（与第一位替补互换）
-          const benchId = target.hasAttribute("data-bench")
-            ? Number(target.dataset.bench)
-            : (benchMonIds(s)[0] ?? null);
-          const r = substituteStarterToBench(s, drag.id, benchId);
-          if (r.ok) {
-            markNewbieTeam(s); writeSave(s); renderTeam(page, s);
-            msg = r.in != null
-              ? `${monZh(s.mons[r.in].dex)} 进入首发 · ${monZh(s.mons[r.out].dex)} 回到替补席`
-              : `${monZh(s.mons[r.out].dex)} 回到替补席，首发放出空位`;
-          } else { msg = r.error || "换人失败"; bad = true; }
+        const pos = target.dataset.slot;
+        if (s.assign?.[drag.id] !== pos) {
+          const r = assignStarterSlot(s, drag.id, pos);
+          if (r.ok) { markNewbieTeam(s); writeSave(s); renderTeam(page, s); msg = r.swapped ? "已交换位置" : "位置已调整"; }
+          else { msg = r.error || "换位失败"; bad = true; }
         }
       }
       if (msg) flash(msg, bad);
@@ -372,33 +361,12 @@ function bindTeamDrag(page) {
   window.addEventListener("pointercancel", onUp);
 }
 
-/** 替补小卡（球星卡同款） */
-function benchCard(id) {
-  if (!id) return `<div class="bench-card dim"><span class="bc-ico">${USER_SVG}</span><small style="font-size:10px">空位</small></div>`;
-  const m = _save.mons[id];
-  const b = getPokemon(m.dex);
-  const color = TYPE_COLORS[typeOf(m)] || "#a8a77a";
-  const rarity = rarityOf(m.dex);
-  const onGrass = isOnGrass(_save, id);
-  const isNewbieBuy = _save.newbie && !_save.newbie.done && !_save.newbie.teamDone && Number(_save.newbie.lastBuyId) === Number(id);
-  return `<button class="bench-card${isNewbieBuy ? " nb-new" : ""}" data-open="${id}" data-bench="${id}" data-drag="${id}" data-drag-from="bench" style="--tc:${color}" title="${onGrass ? "草地挂机中，收回后才能上场" : ""}">
-    ${isNewbieBuy ? `<span class="bc-new">新</span>` : ""}
-    ${(m.train?.free || 0) + (m.train?.bank || 0) > 0 ? `<span class="bench-train">+${(m.train.free || 0) + (m.train.bank || 0)}</span>` : ""}
-    <img src="./sprites/${m.dex}.png" alt="" draggable="false">
-    <b class="sc-ovr">${mainOVR(m)}</b>
-    <span class="bc-name">${b.name}</span>
-    <span class="bench-rar" style="--rc:${RARITY_COLOR[rarity]}">${rarity}</span>
-    <span class="bench-rec no-zh">${onGrass ? "草地中 · 不可上场" : recommendedPositions(m).join("/")}</span>
-  </button>`;
-}
-
-
 /** 仓库管理视图：卡片可看详情；有空位直接调入，满员则选择一名队员换出 */
 function renderBoxMgr(page, save) {
   _save = save;
   page.__boxSave = save;
   page.__view = "box";
-  const full = save.team.length >= 10;
+  const full = save.team.length >= 5;
   const row = (id) => {
     const m = save.mons[id];
     const b = getPokemon(m.dex);
@@ -418,11 +386,11 @@ function renderBoxMgr(page, save) {
   page.innerHTML = `
     <div class="sub-inner">
       <div class="page-head"><button class="back" data-boxback>‹</button><h2>仓库</h2><span class="count">${save.box.length} 只</span></div>
-      <p class="page-sub">点击卡片查看详情${full ? "；队伍已满，换入时需选择一名队员放入仓库" : "；队伍有空位时可直接调入"}</p>
+      <p class="page-sub">点击卡片查看详情${full ? "；首发已满 5 人，换入时需选择一名首发放入仓库" : "；首发有空位时可直接调入"}</p>
       ${save.box.length ? `<div class="box-list">${save.box.map(row).join("")}</div>` : `<div class="empty-art">
         ${EMPTY_BOX_SVG}
         <b class="empty-title">仓库空着</b>
-        <p class="empty-sub">队伍满 10 人时，新结缘的精灵会自动进入仓库</p>
+        <p class="empty-sub">首发满 5 人时，新结缘的精灵会自动进入仓库</p>
         <button class="pk-btn-gold empty-cta" data-boxback>返回球队</button>
       </div>`}
       <div class="team-msg box-msg"></div>
@@ -468,7 +436,7 @@ function renderBoxMgr(page, save) {
     if (inn) {
       const s = current();
       const id = Number(inn.dataset.in);
-      if (s.team.length >= 10) {
+      if (s.team.length >= 5) {
         page.__swapBoxId = id;
         renderBoxSwap(page, s, id);
         return;
@@ -504,8 +472,8 @@ function renderBoxSwap(page, save, boxId) {
   const team = save.team.filter((id) => save.mons[id]);
   page.innerHTML = `
     <div class="sub-inner">
-      <div class="page-head"><button class="back" data-swapback>‹</button><h2>换入队伍</h2><span class="count">队伍 ${team.length}/10</span></div>
-      <p class="page-sub">队伍已满。选择一名队员放入仓库，<b style="color:var(--gold)">${b.name}</b> 将加入队伍。</p>
+      <div class="page-head"><button class="back" data-swapback>‹</button><h2>换入首发</h2><span class="count">首发 ${team.length}/5</span></div>
+      <p class="page-sub">首发已满 5 人。选择一名首发放入仓库，<b style="color:var(--gold)">${b.name}</b> 将加入首发。</p>
       <div class="box-swap-list">
         ${team.map((id) => {
           const m = save.mons[id];
@@ -515,7 +483,7 @@ function renderBoxSwap(page, save, boxId) {
           return `<div class="box-row">
             <span class="box-meta">
               <b>${p.name}</b>
-              <small>Lv.${m.level} · OVR ${mainOVR(m)} · <i class="box-rar" style="--rc:${RARITY_COLOR[rarity]}">${rarity}</i> · ${starter ? "首发" : "替补"}</small>
+              <small>Lv.${m.level} · OVR ${mainOVR(m)} · <i class="box-rar" style="--rc:${RARITY_COLOR[rarity]}">${rarity}</i> · ${starter ? "首发" : "未上场"}</small>
             </span>
             <button class="box-in box-out" data-out="${id}">换出</button>
           </div>`;

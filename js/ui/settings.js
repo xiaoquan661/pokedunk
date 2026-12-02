@@ -6,16 +6,15 @@
  * - 声音：音乐/音效/解说开关（v2 当前静音适配器，存偏好待接音频）
  * - 存档：重置本机偏好（不影响生涯存档）
  */
-import { gameAudio } from "../platform/audio.js?v=758";
-import { resetSave } from "../storage.js?v=758";
-import { BONDS } from "../systems/build.js?v=758";
-import { EGG_TIERS } from "../systems/shop.js?v=758";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=758";
+import { gameAudio } from "../platform/audio.js?v=761";
+import { resetSave } from "../storage.js?v=761";
+import { BONDS } from "../systems/build.js?v=761";
+import { EGG_TIERS } from "../systems/shop.js?v=761";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=761";
 
 const SET_KEY = "pokedunk.settings";
 
 const ONOFF = [["1", "开"], ["0", "关"]];
-const ASW = [["auto", "自动"], ["manual", "手动"]];
 const INTRO = [["full", "完整"], ["off", "关闭"]]; // 引擎只支持「有/无入场演出」两档
 const AUDIO_ROWS = [["音乐", "pokedunk.music", "球场 BGM"], ["音效", "pokedunk.muted", "进球、蜂鸣与碰撞声"], ["解说", "pokedunk.announcer", "比赛语音播报"]];
 
@@ -62,8 +61,7 @@ function seg(name, opts, cur) {
   return `<div class="pj-seg" data-field="${name}">${btns}</div>`;
 }
 function tabMatch(c) {
-  return field("自动换人", "体力不足时自动轮换替补", seg("autoSubs", ASW, c.autoSubs === false ? "manual" : "auto")) +
-    field("自动换防", "自动切到对位持球人的防守者；已在防他时保持不动", seg("autoSwitch", ONOFF, c.autoSwitch !== false ? "1" : "0")) +
+  return field("自动换防", "自动切到对位持球人的防守者；已在防他时保持不动", seg("autoSwitch", ONOFF, c.autoSwitch !== false ? "1" : "0")) +
     field("赛前演出", "开局入场与首发阵容展示", seg("introMode", INTRO, c.introMode || "full")) +
     field("必杀动画", "必杀时播放镜头推近与斜切特写；关闭后不打断比赛画面", seg("specialFx", ONOFF, c.specialFx === false ? "0" : "1")) +
     '<p class="pj-mut">难度由赛程决定：越往后的道馆对手越强</p>' +

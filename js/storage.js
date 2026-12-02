@@ -7,7 +7,7 @@
  *   createdAt    建档时间戳
  *   coach        训练师信息 { name }
  *   coins        篮球币（S1，整数，无负数无上限）
- *   team         队伍：首发+替补，≤10 个个体 id（S6）
+ *   team         当前启用阵容：固定 5 人首发（S145）
  *   box          仓库：个体 id 数组，无上限（S6）
  *   mons         全部个体字典：id → { dex, level, xp, bonus, pos }（S6；个体=同种唯一载体）
  *   dex          图鉴：dexNo → 首次结缘时间戳（S7，两态：无记录=剪影）
@@ -31,16 +31,16 @@
  *   moveMon(save, id, to)       → 调动（team⇄box，校验边界）
  *   resetSave()                 → 重开（覆盖确认由 UI 负责，这里只管清键）
  */
-import { getPokemon } from "../engine/data/pokemon.js?v=758";
-import { EVOLUTIONS } from "../engine/data/evolutions.js?v=758";
-import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=758";
-import { calcOVR } from "../engine/readable/play-core.js?v=758";
-import { ensureSeason } from "./journey/season.js?v=758";
-import { ensureMainline } from "./journey/regions.js?v=758";
-import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=758";
-import { ensureMonBuild, ensureLineupSlots, LEGENDARY_DEX } from "./systems/build.js?v=758";
-import { minAcquireLevel } from "./systems/acquire.js?v=758";
-import { ensureNickname } from "./systems/profile.js?v=758";
+import { getPokemon } from "../engine/data/pokemon.js?v=761";
+import { EVOLUTIONS } from "../engine/data/evolutions.js?v=761";
+import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=761";
+import { calcOVR } from "../engine/readable/play-core.js?v=761";
+import { ensureSeason } from "./journey/season.js?v=761";
+import { ensureMainline } from "./journey/regions.js?v=761";
+import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=761";
+import { ensureMonBuild, ensureLineupSlots, ensureSquads, syncActiveSquad, LEGENDARY_DEX } from "./systems/build.js?v=761";
+import { minAcquireLevel } from "./systems/acquire.js?v=761";
+import { ensureNickname } from "./systems/profile.js?v=761";
 
 export const SAVE_KEY = "pokedunk.save.v1";
 export const BACKUP_KEY = "pokedunk.save.bak";
@@ -82,6 +82,7 @@ export function loadSave() {
     // 精灵球：新增捕获道具；旧档一次性补 5 个新手球
     if (!Number.isFinite(Number(s.bag.pokeBall))) s.bag.pokeBall = 5;
     for (const m of Object.values(s.mons || {})) { try { ensureMonBuild(m); } catch {} }
+    try { ensureSquads(s); } catch {}
     try { ensureLineupSlots(s); } catch {}
     try { ensureSeason(s); } catch {}
     // 主线地区 / 等级上限 / 徽章永久设施
@@ -110,7 +111,7 @@ export function loadSave() {
  */
 function ensureNewbieBackfill(s) {
   if (s.newbie) return;
-  const starters = () => s.team.slice(0, 5).filter((id) => s.mons[id] && !s.benched?.[id]);
+  const starters = () => s.team.filter((id) => s.mons[id]);
   if (starters().length >= 5) {
     s.newbie = { v: 1, tutorialDone: true, giftDone: true, shopBuys: 2, shopPrompted: true, done: true };
     return;
@@ -265,7 +266,8 @@ export function addMon(save, dex, opts = {}) {
     mon.train.freeEarned += FREE_POINTS_PER_LEVEL;
   }
 
-  const movedTo = save.team.length < 10 ? (save.team.push(id), "team") : (save.box.push(id), "box");
+  const movedTo = save.team.length < 5 ? (save.team.push(id), "team") : (save.box.push(id), "box");
+  syncActiveSquad(save);
 
   // 图鉴点亮（S7）：入队/入仓瞬间，记录首次结缘时间
   const isNewDex = !save.dex[dex];
@@ -285,16 +287,25 @@ export function moveMon(save, id, to) {
 
   if (to === "team") {
     if (inTeam >= 0) return { ok: true }; // 已在队伍
-    if (save.team.length >= 10) return { ok: false, error: "队伍已满（10 人）" };
+    if (save.team.length >= 5) return { ok: false, error: "首发已满 5 人，请先在队伍页替换" };
     save.box.splice(inBox, 1);
     save.team.push(id);
+    ensureLineupSlots(save);
+    syncActiveSquad(save);
     return { ok: true };
   }
   if (to === "box") {
     if (inBox >= 0) return { ok: true }; // 已在仓库
-    if (save.team.length <= 5) return { ok: false, error: "队伍至少要保留 5 人（比赛资格）" };
     save.team.splice(inTeam, 1);
+    delete save.assign?.[id];
     save.box.push(id);
+    // 离开首发后，从三套阵容里一并移除，避免切阵容时凭空复活
+    for (const sq of save.squads || []) {
+      sq.ids = (sq.ids || []).filter((x) => Number(x) !== Number(id));
+      if (sq.assign) delete sq.assign[id];
+    }
+    ensureLineupSlots(save);
+    syncActiveSquad(save);
     return { ok: true };
   }
   return { ok: false, error: "未知调动目标" };
@@ -312,6 +323,7 @@ export function startJourney(save, starterDex, coachName = "小智", starterPos 
   mon.pos = pos; // 开局伙伴按所选位置培养，避免越位惩罚
   save.assign ||= {};
   save.assign[r.id] = pos;
+  syncActiveSquad(save);
   save.coach = { name: coachName };
   save.journey.startedAt = Date.now();
   save.journey.starterDex = starterDex;
@@ -332,6 +344,12 @@ export function createSave() {
     coins: 0, // 数额待 S13 数值清单定（开局启动资金）
     team: [],
     box: [],
+    squads: [
+      { ids: [], assign: {} },
+      { ids: [], assign: {} },
+      { ids: [], assign: {} },
+    ],
+    squadIndex: 0,
     mons: {},
     dex: {},
     bag: { berryNormal: 0, berryPremium: 0, pokeBall: 5, items: {} },

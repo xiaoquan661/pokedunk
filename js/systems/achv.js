@@ -3,9 +3,9 @@
  * 存档：pokedunk.achv.v1（{成就id: 解锁时间戳}）。
  * 判定源：v2 生涯存档（stats/journey/mons/dex）+ 启动全量评估；比赛类成就由 settle 结算后调 evaluateMatch。
  */
-import { getPokemon } from "../../engine/readable/play-core.js?v=758";
-import { writeSave } from "../storage.js?v=758";
-import { rollEggDex } from "./shop.js?v=758";
+import { getPokemon } from "../../engine/readable/play-core.js?v=761";
+import { writeSave } from "../storage.js?v=761";
+import { rollEggDex } from "./shop.js?v=761";
 
 const KEY = "pokedunk.achv.v1";
 const SAVE_KEY = "pokedunk.save.v1";
@@ -69,7 +69,7 @@ function isStillValid(id, save) {
     case "coll150": return Object.keys(save?.dex || {}).length >= 150;
     case "coll200": return Object.keys(save?.dex || {}).length >= 200;
     case "types18": return typeCoverage(save) >= 18;
-    case "team10": return (save?.team || []).length >= 10;
+    case "team10": return Object.keys(save?.mons || {}).length >= 10;
     case "grass3": return (save?.grass?.slots || []).filter(Boolean).length >= 3;
     case "rich5k": return (save?.coins || 0) >= 5000;
     case "rich10k": return (save?.coins || 0) >= 10000;
@@ -196,7 +196,7 @@ const defs = [
   { id: "coll150", name: "图鉴百五", desc: "与 150 种精灵结缘",            check: (s) => Object.keys(s.dex).length >= 150, reward: { coins: 180 } },
   { id: "coll200", name: "图鉴两百", desc: "与 200 种精灵结缘",            check: (s) => Object.keys(s.dex).length >= 200, reward: { coins: 240, item: "hatch", n: 2 } },
   { id: "types18", name: "全属性制霸", desc: "图鉴覆盖全部 18 种属性",       check: (s) => typeCoverage(s) >= 18, reward: { coins: 200, item: "hatch", n: 2 } },
-  { id: "team10",  name: "满编教练", desc: "队伍满员 10 人",               check: (s) => (s.team || []).length >= 10, reward: { coins: 50 } },
+  { id: "team10",  name: "满编教练", desc: "拥有 10 只精灵",               check: (s) => Object.keys(s.mons || {}).length >= 10, reward: { coins: 50 } },
   { id: "all5lv50", name: "全队五十级", desc: "拥有 5 只 Lv.50 以上精灵",     check: (s) => Object.values(s.mons || {}).filter((m) => (m?.level || 0) >= 50).length >= 5, reward: { coins: 150 } },
   { id: "grass3",  name: "牧场主", desc: "草地 3 个位置同时挂机",           check: (s) => (s.grass?.slots || []).filter(Boolean).length >= 3, reward: { coins: 50, item: "berryPremium" } },
   { id: "rich1k",  name: "小康教练", desc: "持有 1000 篮球币",             check: (s) => s.coins >= 1000, reward: { coins: 25 } },
@@ -271,7 +271,7 @@ function evaluateMatch(save, result) {
   evaluateAll(save);
 }
 
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=758";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=761";
 
 export const ACHV = {
   list: (save) => {

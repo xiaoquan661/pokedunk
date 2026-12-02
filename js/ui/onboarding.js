@@ -4,7 +4,7 @@
  * 比赛内操作仍使用原有 rookie-guide，不在这里重复。
  * 状态：save.guide = { v: 1, step: 0, done: false }
  */
-import { loadSave, writeSave } from "../storage.js?v=758";
+import { loadSave, writeSave } from "../storage.js?v=761";
 
 const STEPS = [
   {
@@ -25,7 +25,7 @@ const STEPS = [
     screen: "home",
     target: '[data-nav-tab="team"]',
     title: "队伍与位置",
-    text: "队伍最多 10 只，前 5 只首发。每只精灵有速度、投篮、终结、传球、防守、盖帽、篮板、控球八项能力；卡片上的推荐位置由这八项算出。把精灵放到不合适的位置会降低有效属性，优先拖到推荐槽位。",
+    text: "队伍固定 5 人首发，另可配置 3 套阵容随时切换；其余精灵放在无上限仓库。每只精灵有速度、投篮、终结、传球、防守、盖帽、篮板、控球八项能力；卡片上的推荐位置由这八项算出。把精灵放到不合适的位置会降低有效属性，优先拖到推荐槽位。",
     action: "下一步",
   },
   {
