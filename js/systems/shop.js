@@ -6,13 +6,13 @@
  * S15：精灵 4→6 格，普通蛋 3 个/天、高级蛋 2 个/天；精灵按种族 OVR 分档 100/150/220/300/400；普通蛋 50/20min；高级蛋 160/2h/必稀有；
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=750";
-import { addMon, hasDex, writeSave } from "../storage.js?v=750";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=750";
-import { facilityState } from "./badge-unlocks.js?v=750";
-import { minAcquireLevel } from "./acquire.js?v=750";
-import { levelCapOf } from "../journey/regions.js?v=750";
-import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=750";
+import { getPokemon } from "../../engine/data/pokemon.js?v=751";
+import { addMon, hasDex, writeSave } from "../storage.js?v=751";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=751";
+import { facilityState } from "./badge-unlocks.js?v=751";
+import { minAcquireLevel } from "./acquire.js?v=751";
+import { levelCapOf } from "../journey/regions.js?v=751";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=751";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -32,11 +32,12 @@ export const BERRY_XP = { normal: 50, premium: 800 };
 /** 每日限购：蛋按档位；普通树果不限购，高级树果每日 3 个 */
 export const SHOP_LIMITS = {
   egg_normal: 3,
-  egg_premium: 2,
+  egg_premium: 2,       // 看广告领取
+  egg_premium_buy: 1,   // 金币购买
   berry_premium: 3,
 };
-const emptyBought = () => ({ egg_normal: 0, egg_premium: 0, berry_premium: 0 });
-/** 高级蛋：不看币，用激励视频领取；高级树果金币购买，每日限购 */
+const emptyBought = () => ({ egg_normal: 0, egg_premium: 0, egg_premium_buy: 0, berry_premium: 0 });
+/** 高级蛋：金币每日限购 1 个 + 看广告限领 2 个；高级树果金币购买，每日限购 */
 const isPremiumAd = (it) => it.t === "egg" && it.tier === "premium";
 const limitKeyOf = (it) => {
   if (it.t === "egg") return it.tier === "premium" ? "egg_premium" : "egg_normal";
@@ -256,6 +257,9 @@ export function shopList(save) {
     const key = limitKeyOf(it);
     const limit = key ? SHOP_LIMITS[key] : 0;
     const bought = key ? (save.shop.bought?.[key] || 0) : 0;
+    const buyKey = it.t === "egg" && it.tier === "premium" ? "egg_premium_buy" : null;
+    const buyLimit = buyKey ? SHOP_LIMITS[buyKey] : 0;
+    const buyBought = buyKey ? (save.shop.bought?.[buyKey] || 0) : 0;
     return [{
       slot: i,
       type: it.t,
@@ -274,6 +278,10 @@ export function shopList(save) {
       left: key ? Math.max(0, limit - bought) : null,
       soldOut: key ? bought >= limit : false,
       ad: isPremiumAd(it),
+      buyLimit,
+      buyBought,
+      buyLeft: buyKey ? Math.max(0, buyLimit - buyBought) : null,
+      buySoldOut: buyKey ? buyBought >= buyLimit : false,
     }];
   });
 }
@@ -306,8 +314,6 @@ export function shopBuy(save, slot) {
     return { ok: true, kind: "mon", dex: it.dex, placed: r.movedTo, first: r.isNewDex, mon: getPokemon(it.dex) };
   }
 
-  if (isPremiumAd(it)) return { ok: false, error: "高级商品需看广告领取" };
-
   if (it.t === "ball") {
     const r = buyPokeBall(save);
     return r.ok ? { ok: true, kind: "ball", ...r } : r;
@@ -325,11 +331,12 @@ export function shopBuy(save, slot) {
 
   if (it.t === "egg") {
     save.eggs.stock ||= [];
-    const key = limitKeyOf(it);
+    const premiumEgg = it.tier === "premium";
+    const key = premiumEgg ? "egg_premium_buy" : limitKeyOf(it);
     const bought = save.shop.bought?.[key] || 0;
     if (bought >= SHOP_LIMITS[key]) return { ok: false, error: `今日限购 ${SHOP_LIMITS[key]} 个，明天再来` };
     if (save.coins < it.price) return { ok: false, error: "篮球币不足" };
-    const tier = it.tier === "premium" ? "premium" : "normal";
+    const tier = premiumEgg ? "premium" : "normal";
     save.coins -= it.price;
     save.shop.bought[key] = bought + 1;
     // 货架生成时已按概率定 dex（S3 防改时间刷稀有）；先进入待孵栏

@@ -6,11 +6,11 @@
  * - 声音：音乐/音效/解说开关（v2 当前静音适配器，存偏好待接音频）
  * - 存档：重置本机偏好（不影响生涯存档）
  */
-import { gameAudio } from "../platform/audio.js?v=750";
-import { resetSave } from "../storage.js?v=750";
-import { BONDS } from "../systems/build.js?v=750";
-import { EGG_TIERS } from "../systems/shop.js?v=750";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=750";
+import { gameAudio } from "../platform/audio.js?v=751";
+import { resetSave } from "../storage.js?v=751";
+import { BONDS } from "../systems/build.js?v=751";
+import { EGG_TIERS } from "../systems/shop.js?v=751";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=751";
 
 const SET_KEY = "pokedunk.settings";
 
@@ -141,7 +141,7 @@ function tabGuide() {
       <div class="pj-guide-row"><b>赛后结算</b><span>奖励、升级进化与下一场目标</span><small>馆主战失败可整条路线重试；中途退出判负，0 币 0 XP。</small></div>
     </div>
     <div class="pj-block"><div class="pj-flbl">获取与概率</div>
-      <div class="pj-guide-row"><b>每日商店</b><span>每天 3 只精灵（至少 1 只稀有，已拥有不刷新）+ 精灵球 + 普通蛋 + 高级蛋 + 两种树果</span><small>精灵 300~1800 币，按种族 OVR 定价（新手之路特惠 150 币）；精灵球 100 币；普通蛋 150 币，高级蛋 600 币（广告领取）；普通树果 25 币不限购，高级树果 150 币、每日 3 个；金币刷新货架 500 币。</small></div>
+      <div class="pj-guide-row"><b>每日商店</b><span>每天 3 只精灵（至少 1 只稀有，已拥有不刷新）+ 精灵球 + 普通蛋 + 高级蛋 + 两种树果</span><small>精灵 300~1800 币，按种族 OVR 定价（新手之路特惠 150 币）；精灵球 100 币；普通蛋 150 币，高级蛋 600 币（每日限购 1 个，另可看广告领 2 个）；普通树果 25 币不限购，高级树果 150 币、每日 3 个；金币刷新货架 500 币。</small></div>
       <div class="pj-guide-row"><b>孵蛋</b><span>普通蛋 1% 传说 / 30% 稀有 / 70% 普通；高级蛋 6% 传说 / 64% 稀有 / 30% 普通</span><small>传说为独立判定；普通蛋 20 分钟、到手 Lv.2；高级蛋 2 小时、到手 Lv.5。默认 1 槽，可花 300 币买 1 槽，看广告再送 1 槽，最多 3 槽。</small></div>
       <div class="pj-guide-row"><b>精灵球</b><span>路线野生胜利后选择是否收服；1 个精灵球收服 1 只</span><small>每日商店 100 币/个；新手与旧档赠送 5 个；已拥有的同种不消耗精灵球，首通按旧规则折算 25 币 + 普通树果。</small></div>
       <div class="pj-guide-row"><b>路线野生</b><span>道馆路线第 1、4 关；打赢后可收服或放走</span><small>2 节 × 60 秒；参赛精灵获得 XP；不消耗每日次数、不计战绩；再战路线也允许用精灵球收服，避免图鉴永久错过。</small></div>

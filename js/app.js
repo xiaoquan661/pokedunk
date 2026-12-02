@@ -3,55 +3,55 @@
  * 场景流：开始界面 →（点击开始）→ 五位置选初始伙伴 → 主界面（图二布局）
  * 存档判定：进入即 loadSave()——有档直接进主界面（单档自动，GDD S8），无档走开局。
  */
-import "./systems/evo-rules.js?v=750"; // 先覆盖引擎原进化等级，再加载其余模块
-import { loadSave, createSave, writeSave, startJourney, addMon, hasDex, markSeen } from "./storage.js?v=750";
-import { renderDex } from "./ui/dex.js?v=750";
-import { renderCareer } from "./ui/career.js?v=750";
-import { renderShop, renderEgg } from "./ui/shop-egg.js?v=750";
-import { buyPokeBall, PRICES } from "./systems/shop.js?v=750";
-import { openSettings, openSettingsGuide } from "./ui/settings.js?v=750";
-import { renderBag } from "./ui/bag.js?v=750";
-import { renderTeam } from "./ui/team.js?v=750";
-import { renderTrain, focusTrainMon } from "./ui/train.js?v=750";
-import { openDetail } from "./ui/detail.js?v=750";
-import { buildGymMatch, mountMatch, buildQuickMatch, quickRoster, quickDraftPool, QUICK_LEVELS } from "./journey/match-screen.js?v=750";
-import { gameAudio, installAudioUnlock } from "./platform/audio.js?v=750";
-import { watchRewardedAd } from "./platform/ads.js?v=750";
-import { adLeft, adUse } from "./platform/ad-caps.js?v=750";
-import { ensureSeason, currentMatchInfo, replayInfo, myTeamPower, leagueInfo, startNextSeason, FOUR_KINGS_REWARD } from "./journey/season.js?v=750";
-import { settleMatchResult } from "./journey/settle.js?v=750";
-import { grassState, settleOffline, offlineGrassPending } from "./systems/grass.js?v=750";
-import { showOfflineGrass } from "./ui/offline-grass.js?v=750";
-import { buildDailyMatch, settleDaily, dailyPreview } from "./journey/daily.js?v=750";
-import { openDaily } from "./ui/daily.js?v=750";
-import { openCoachProfile } from "./ui/coach.js?v=750";
-import { addRep, bumpRepMission, repInfo, repMissionRows } from "./systems/reputation.js?v=750";
-import { staminaInfo, staminaCostOf } from "./systems/stamina.js?v=750";
-import { staminaChipHtml, openStaminaPanel, payStaminaOrPrompt, refreshStaminaChips } from "./ui/stamina.js?v=750";
-import { submitDailyScore } from "./platform/leaderboard.js?v=750";
-import { openAchievements } from "./ui/achv-ui.js?v=750";
-import { startTutorial } from "./ui/tutorial.js?v=750";
-import { startOnboarding, mountGuide } from "./ui/onboarding.js?v=750";
-import { openBadgeDetail, playBadgeGrant } from "./ui/badges.js?v=750";
-import { openEarn, openDailyTasks, bumpDaily, signInfo, dailyClaimable } from "./ui/earn.js?v=750";
-import { ACHV } from "./systems/achv.js?v=750";
-import { eggList } from "./systems/egg.js?v=750";
-import { ensureLineupSlots, monPower, mainOVR, bondMultipliers, rarityOf, RARITY_COLOR, starterIds } from "./systems/build.js?v=750";
-import { playEvolve, playAcquire } from "./ui/anim.js?v=750";
-import { ICON } from "./ui/icons.js?v=750";
-import { LINE_ICON } from "./ui/menu-line-icons.js?v=750";
-import { pendingLegend } from "./journey/legend.js?v=750";
-import { syncAcquireLevel } from "./systems/acquire.js?v=750";
-import { openLegendPicker } from "./ui/legend.js?v=750";
-import { openChampionCeremony } from "./ui/champion.js?v=750";
-import { openMainQuest } from "./ui/main-quest.js?v=750";
-import { openLeaguePage } from "./ui/league.js?v=750";
-import { buildLeagueMatch, recordLeagueResult, hasLeagueUnlocked } from "./journey/league.js?v=750";
-import { openGymRoute } from "./ui/gym-route.js?v=750";
-import { ROUTE_STEPS, routeState, buildRouteWild, buildRouteMinor, recordRouteWild, recordRouteMinor, claimRouteRest } from "./journey/gym-route.js?v=750";
-import { captureWild } from "./journey/wild.js?v=750";
-import { regionOf, REGIONS, badgeCountOf } from "./journey/regions.js?v=750";
-import { randomNickname, sanitizeNickname } from "./systems/profile.js?v=750";
+import "./systems/evo-rules.js?v=751"; // 先覆盖引擎原进化等级，再加载其余模块
+import { loadSave, createSave, writeSave, startJourney, addMon, hasDex, markSeen } from "./storage.js?v=751";
+import { renderDex } from "./ui/dex.js?v=751";
+import { renderCareer } from "./ui/career.js?v=751";
+import { renderShop, renderEgg } from "./ui/shop-egg.js?v=751";
+import { buyPokeBall, PRICES } from "./systems/shop.js?v=751";
+import { openSettings, openSettingsGuide } from "./ui/settings.js?v=751";
+import { renderBag } from "./ui/bag.js?v=751";
+import { renderTeam } from "./ui/team.js?v=751";
+import { renderTrain, focusTrainMon } from "./ui/train.js?v=751";
+import { openDetail } from "./ui/detail.js?v=751";
+import { buildGymMatch, mountMatch, buildQuickMatch, quickRoster, quickDraftPool, QUICK_LEVELS } from "./journey/match-screen.js?v=751";
+import { gameAudio, installAudioUnlock } from "./platform/audio.js?v=751";
+import { watchRewardedAd } from "./platform/ads.js?v=751";
+import { adLeft, adUse } from "./platform/ad-caps.js?v=751";
+import { ensureSeason, currentMatchInfo, replayInfo, myTeamPower, leagueInfo, startNextSeason, FOUR_KINGS_REWARD } from "./journey/season.js?v=751";
+import { settleMatchResult } from "./journey/settle.js?v=751";
+import { grassState, settleOffline, offlineGrassPending } from "./systems/grass.js?v=751";
+import { showOfflineGrass } from "./ui/offline-grass.js?v=751";
+import { buildDailyMatch, settleDaily, dailyPreview } from "./journey/daily.js?v=751";
+import { openDaily } from "./ui/daily.js?v=751";
+import { openCoachProfile } from "./ui/coach.js?v=751";
+import { addRep, bumpRepMission, repInfo, repMissionRows } from "./systems/reputation.js?v=751";
+import { staminaInfo, staminaCostOf } from "./systems/stamina.js?v=751";
+import { staminaChipHtml, openStaminaPanel, payStaminaOrPrompt, refreshStaminaChips } from "./ui/stamina.js?v=751";
+import { submitDailyScore } from "./platform/leaderboard.js?v=751";
+import { openAchievements } from "./ui/achv-ui.js?v=751";
+import { startTutorial } from "./ui/tutorial.js?v=751";
+import { startOnboarding, mountGuide } from "./ui/onboarding.js?v=751";
+import { openBadgeDetail, playBadgeGrant } from "./ui/badges.js?v=751";
+import { openEarn, openDailyTasks, bumpDaily, signInfo, dailyClaimable } from "./ui/earn.js?v=751";
+import { ACHV } from "./systems/achv.js?v=751";
+import { eggList } from "./systems/egg.js?v=751";
+import { ensureLineupSlots, monPower, mainOVR, bondMultipliers, rarityOf, RARITY_COLOR, starterIds } from "./systems/build.js?v=751";
+import { playEvolve, playAcquire } from "./ui/anim.js?v=751";
+import { ICON } from "./ui/icons.js?v=751";
+import { LINE_ICON } from "./ui/menu-line-icons.js?v=751";
+import { pendingLegend } from "./journey/legend.js?v=751";
+import { syncAcquireLevel } from "./systems/acquire.js?v=751";
+import { openLegendPicker } from "./ui/legend.js?v=751";
+import { openChampionCeremony } from "./ui/champion.js?v=751";
+import { openMainQuest } from "./ui/main-quest.js?v=751";
+import { openLeaguePage } from "./ui/league.js?v=751";
+import { buildLeagueMatch, recordLeagueResult, hasLeagueUnlocked } from "./journey/league.js?v=751";
+import { openGymRoute } from "./ui/gym-route.js?v=751";
+import { ROUTE_STEPS, routeState, buildRouteWild, buildRouteMinor, recordRouteWild, recordRouteMinor, claimRouteRest } from "./journey/gym-route.js?v=751";
+import { captureWild } from "./journey/wild.js?v=751";
+import { regionOf, REGIONS, badgeCountOf } from "./journey/regions.js?v=751";
+import { randomNickname, sanitizeNickname } from "./systems/profile.js?v=751";
 import {
   getPokemon,
   calcOVR,
@@ -67,7 +67,7 @@ import {
   COURT_STYLES,
   defaultCourtStyle,
   LEAGUE_GYMS,
-} from "../engine/readable/play-core.js?v=750";
+} from "../engine/readable/play-core.js?v=751";
 
 const app = document.getElementById("app");
 const el = (html) => {
@@ -3099,7 +3099,7 @@ window.addEventListener("pj-open-train", (e) => {
 
 /* ================= 启动路由 ================= */
 // settle.js 引用 play-core 内部符号（xpToNext/rollGrowth/LEAGUE_GYMS 等已由引擎直连导出）
-window.__PC = await import("../engine/readable/play-core.js?v=750");
+window.__PC = await import("../engine/readable/play-core.js?v=751");
 preloadSprites?.([]); // 触发引擎资源预载（容错）
 preloadAdventureArt();
 installAudioUnlock();
