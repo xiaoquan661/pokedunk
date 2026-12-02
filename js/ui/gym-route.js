@@ -3,19 +3,137 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=793";
-import { routePlanFor } from "../journey/route-plan.js?v=793";
-import { regionOf } from "../journey/regions.js?v=793";
-import { wildRoutePool } from "../journey/wild.js?v=793";
-import { buildMyRoster } from "../journey/match-screen.js?v=793";
-import { pickGymRoster } from "../journey/gyms.js?v=793";
-import { starterPower, starterIds } from "../systems/build.js?v=793";
-import { facilityState } from "../systems/badge-unlocks.js?v=793";
-import { starItemForRegion } from "../systems/stars.js?v=793";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=793";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=793";
-import { ICON } from "./icons.js?v=793";
-import { loadSave } from "../storage.js?v=793";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=795";
+import { routePlanFor } from "../journey/route-plan.js?v=795";
+import { regionOf } from "../journey/regions.js?v=795";
+import { wildRoutePool } from "../journey/wild.js?v=795";
+import { buildMyRoster } from "../journey/match-screen.js?v=795";
+import { pickGymRoster } from "../journey/gyms.js?v=795";
+import { starterPower, starterIds } from "../systems/build.js?v=795";
+import { facilityState } from "../systems/badge-unlocks.js?v=795";
+import { starItemForRegion } from "../systems/stars.js?v=795";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=795";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=795";
+import { ICON } from "./icons.js?v=795";
+import { loadSave } from "../storage.js?v=795";
+
+/* ---------------- 宝箱开箱动画 ---------------- */
+const CHEST_FX_CSS = `
+.chest-fx{position:fixed;inset:0;z-index:1300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;background:radial-gradient(circle at 50% 42%,rgba(26,20,9,.78),rgba(4,5,10,.94) 68%);backdrop-filter:blur(5px);opacity:0;transition:opacity .22s ease;overflow:hidden}
+.chest-fx.in{opacity:1}
+.chest-fx.out{opacity:0}
+.chest-fx-rays{position:absolute;left:50%;top:43%;width:300px;height:300px;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,rgba(255,214,90,.28) 0 7deg,transparent 7deg 30deg,rgba(255,214,90,.2) 30deg 37deg,transparent 37deg 60deg,rgba(255,214,90,.24) 60deg 67deg,transparent 67deg 90deg,rgba(255,214,90,.18) 90deg 97deg,transparent 97deg 120deg,rgba(255,214,90,.24) 120deg 127deg,transparent 127deg 150deg,rgba(255,214,90,.2) 150deg 157deg,transparent 157deg 180deg,rgba(255,214,90,.24) 180deg 187deg,transparent 187deg 210deg,rgba(255,214,90,.18) 210deg 217deg,transparent 217deg 240deg,rgba(255,214,90,.24) 240deg 247deg,transparent 247deg 270deg,rgba(255,214,90,.2) 270deg 277deg,transparent 277deg 300deg,rgba(255,214,90,.24) 300deg 307deg,transparent 307deg 330deg,rgba(255,214,90,.18) 330deg 337deg,transparent 337deg 360deg);border-radius:50%;filter:blur(2px);opacity:0;transform:translate(-50%,-50%) scale(.45)}
+.chest-fx.opened .chest-fx-rays{animation:chestRays 1.1s ease-out forwards,chestSpin 14s linear 1.1s infinite}
+.chest-fx-glow{position:absolute;left:50%;top:44%;width:150px;height:150px;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,rgba(255,238,170,.95),rgba(255,197,66,.5) 35%,transparent 68%);opacity:0;filter:blur(2px)}
+.chest-fx.opened .chest-fx-glow{animation:chestBloom .55s ease-out .05s forwards}
+.chest-fx-stage{position:relative;width:150px;height:132px;display:grid;place-items:center;animation:chestDrop .5s cubic-bezier(.2,1.5,.4,1) both}
+.chest-fx.opened .chest-fx-stage{animation:chestLand .5s ease both}
+.chest-svg{width:150px;height:126px;overflow:visible;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+.chest-lid{transform-box:fill-box;transform-origin:50% 92%;transition:transform .48s cubic-bezier(.3,1.4,.5,1)}
+.chest-fx.opened .chest-lid{transform:rotate(-108deg)}
+.chest-body{transform-box:fill-box;transform-origin:50% 100%}
+.chest-fx.opened .chest-body{animation:chestBody .5s ease both}
+.chest-sparkles{position:absolute;left:50%;top:46%;width:1px;height:1px;pointer-events:none}
+.chest-spark{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:#ffe98a;box-shadow:0 0 8px #ffd54a;opacity:0}
+.chest-fx.opened .chest-spark{animation:chestSpark .9s ease-out var(--sd,0s) forwards}
+.chest-fx-title{position:relative;font:700 18px var(--sport,sans-serif);letter-spacing:.12em;color:var(--gold,#f5c542);text-shadow:0 2px 12px rgba(245,197,66,.45);opacity:0;transform:translateY(6px)}
+.chest-fx.opened .chest-fx-title{animation:chestIn .35s ease .35s forwards}
+.chest-fx-rewards{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:320px}
+.chest-rw{display:flex;align-items:center;gap:7px;min-width:102px;padding:8px 10px;border:1px solid rgba(245,197,66,.3);border-radius:10px;background:linear-gradient(160deg,rgba(255,221,120,.13),rgba(0,0,0,.36));box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;transform:translateY(10px) scale(.94)}
+.chest-fx.opened .chest-rw{animation:chestIn .4s cubic-bezier(.2,1.3,.4,1) var(--rd,.6s) forwards}
+.chest-rw i{width:26px;height:26px;flex:none;display:grid;place-items:center}
+.chest-rw i svg{width:24px;height:24px}
+.chest-rw b{display:block;font:700 11px var(--sport,sans-serif);color:#fff}
+.chest-rw small{display:block;margin-top:1px;font-size:9px;color:rgba(255,255,255,.58)}
+.chest-fx-btn{position:relative;margin-top:2px;min-width:142px;padding:11px 20px;border:1px solid rgba(245,197,66,.55);border-radius:999px;background:linear-gradient(180deg,#ffd75e,#e4a51c);color:#1a1204;font:700 13px var(--sport,sans-serif);letter-spacing:.08em;box-shadow:0 8px 22px rgba(228,165,28,.3);opacity:0;pointer-events:none}
+.chest-fx.found .chest-fx-btn{animation:chestIn .3s ease forwards;pointer-events:auto}
+@keyframes chestDrop{0%{opacity:0;transform:translateY(-22px) scale(.82)}100%{opacity:1;transform:none}}
+@keyframes chestLand{0%,100%{transform:none}35%{transform:translateY(-5px) scale(1.03)}70%{transform:translateY(1px) scale(.98)}}
+@keyframes chestBody{0%,100%{transform:none}30%{transform:translateX(2px)}60%{transform:translateX(-1px)}}
+@keyframes chestRays{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}35%{opacity:.9}100%{opacity:.42;transform:translate(-50%,-50%) scale(1) rotate(26deg)}}
+@keyframes chestSpin{to{transform:translate(-50%,-50%) scale(1) rotate(386deg)}}
+@keyframes chestBloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}45%{opacity:1;transform:translate(-50%,-50%) scale(1.45)}100%{opacity:.62;transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes chestSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}}
+@keyframes chestIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.chest-fx,.chest-fx *{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
+`;
+
+/** 播放开箱动画；奖励入账后调用，返回关闭 Promise */
+export function playChestOpen(reward = {}) {
+  if (typeof document === "undefined") return Promise.resolve();
+  if (!document.getElementById("chest-fx-style")) {
+    const style = document.createElement("style");
+    style.id = "chest-fx-style";
+    style.textContent = CHEST_FX_CSS;
+    document.head.appendChild(style);
+  }
+  const r = reward || {};
+  const cards = [];
+  if (r.berry) cards.push({ icon: ICON.berry, name: "普通树果", val: `×${r.berry}` });
+  if (r.coins) cards.push({ icon: ICON.coin, name: "篮球币", val: `+${r.coins}` });
+  if (r.star) cards.push({ icon: ICON.star, name: r.star.name, val: `×${r.double ? 2 : 1}` });
+  if (r.evo) cards.push({ icon: ICON[r.evo.id] || ICON.chest, name: r.evo.name, val: `×${r.evo.n}` });
+
+  const ov = document.createElement("div");
+  ov.className = "chest-fx";
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-label", "宝箱开启");
+  const sparks = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2 + 0.3;
+    const dist = 52 + (i % 4) * 13;
+    return `<span class="chest-spark" style="--dx:${(Math.cos(a) * dist).toFixed(1)}px;--dy:${(Math.sin(a) * dist - 14).toFixed(1)}px;--sd:${(i % 5) * 0.04}s"></span>`;
+  }).join("");
+  ov.innerHTML = `
+    <div class="chest-fx-rays"></div>
+    <div class="chest-fx-glow"></div>
+    <div class="chest-fx-stage">
+      <svg class="chest-svg" viewBox="0 0 120 100" aria-hidden="true">
+        <g class="chest-lid">
+          <path d="M16 46V34c0-10 8-18 18-18h52c10 0 18 8 18 18v12z" fill="#c98b23" stroke="#5a3510" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M22 40V34c0-8 6-14 14-14h48c8 0 14 6 14 14v6z" fill="#ffe08a"/>
+          <path d="M24 32h20" stroke="#fff8d8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+          <rect x="52" y="37" width="16" height="13" rx="2" fill="#ffefb5" stroke="#5a3510" stroke-width="3"/>
+        </g>
+        <g class="chest-body">
+          <path d="M14 44h92v35c0 6-5 11-11 11H25c-6 0-11-5-11-11z" fill="#b8781c" stroke="#5a3510" stroke-width="4"/>
+          <path d="M14 56h92M34 44v46M86 44v46" stroke="#6b4212" stroke-width="3"/>
+          <rect x="50" y="53" width="20" height="24" rx="3" fill="#ffeeba" stroke="#5a3510" stroke-width="3"/>
+          <circle cx="60" cy="63" r="2.6" fill="#5a3510"/>
+          <path d="M60 66v6" stroke="#5a3510" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div class="chest-sparkles">${sparks}</div>
+    </div>
+    <div class="chest-fx-title">宝箱开启</div>
+    <div class="chest-fx-rewards">${cards.map((c, i) => `
+      <div class="chest-rw" style="--rd:${0.55 + i * 0.12}s">
+        <i>${c.icon || ICON.chest}</i>
+        <span><b>${esc(c.val)}</b><small>${esc(c.name)}</small></span>
+      </div>`).join("")}
+    </div>
+    <button type="button" class="chest-fx-btn">继续路线</button>`;
+
+  document.body.appendChild(ov);
+  requestAnimationFrame(() => ov.classList.add("in"));
+  setTimeout(() => {
+    ov.classList.add("opened");
+    setTimeout(() => ov.classList.add("found"), 1050);
+  }, 420);
+
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      ov.classList.add("out");
+      ov.classList.remove("in");
+      setTimeout(() => { ov.remove(); resolve(); }, 230);
+    };
+    ov.addEventListener("click", () => {
+      if (ov.classList.contains("found")) finish();
+    });
+  });
+}
 
 const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰", Fighting: "格斗", Poison: "毒", Ground: "地面", Flying: "飞行", Psychic: "超能力", Bug: "虫", Rock: "岩石", Ghost: "幽灵", Dragon: "龙", Dark: "恶", Steel: "钢", Fairy: "妖精" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "C" };
