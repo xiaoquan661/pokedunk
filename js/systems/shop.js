@@ -6,13 +6,13 @@
  * S15：精灵 4→6 格，普通蛋 3 个/天、高级蛋 2 个/天；精灵按种族 OVR 分档 100/150/220/300/400；普通蛋 50/20min；高级蛋 160/2h/必稀有；
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=778";
-import { addMon, hasDex, writeSave } from "../storage.js?v=778";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=778";
-import { facilityState } from "./badge-unlocks.js?v=778";
-import { minAcquireLevel } from "./acquire.js?v=778";
-import { levelCapOf } from "../journey/regions.js?v=778";
-import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=778";
+import { getPokemon } from "../../engine/data/pokemon.js?v=779";
+import { addMon, hasDex, writeSave } from "../storage.js?v=779";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=779";
+import { facilityState } from "./badge-unlocks.js?v=779";
+import { minAcquireLevel } from "./acquire.js?v=779";
+import { levelCapOf } from "../journey/regions.js?v=779";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=779";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -100,7 +100,7 @@ export function rollEggDex(save, tier) {
  * 待孵栏内避免同种蛋重复：优先用货架预定的 dex（首颗，防改时间刷稀有），
  * 若该 dex 已在待孵栏/孵化槽或已经拥有，则重新抽一只未重复的。
  */
-function eggDexForStock(save, tier, preferred) {
+export function eggDexForStock(save, tier, preferred) {
   const used = new Set((save.eggs?.stock || []).map((e) => e.dex));
   for (const e of save.eggs?.slots || []) if (e && e.dex != null) used.add(e.dex);
   const owned = (d) => !!(save.dex && save.dex[d]);

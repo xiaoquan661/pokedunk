@@ -3,9 +3,9 @@
  * 存档：pokedunk.achv.v1（{成就id: 解锁时间戳}）。
  * 判定源：v2 生涯存档（stats/journey/mons/dex）+ 启动全量评估；比赛类成就由 settle 结算后调 evaluateMatch。
  */
-import { getPokemon } from "../../engine/readable/play-core.js?v=778";
-import { writeSave } from "../storage.js?v=778";
-import { rollEggDex } from "./shop.js?v=778";
+import { getPokemon } from "../../engine/readable/play-core.js?v=779";
+import { writeSave } from "../storage.js?v=779";
+import { eggDexForStock } from "./shop.js?v=779";
 
 const KEY = "pokedunk.achv.v1";
 const SAVE_KEY = "pokedunk.save.v1";
@@ -151,7 +151,7 @@ export function claimReward(id) {
   if (r.egg) {
     save.eggs ||= { unlockedSlots: 1, slots: [], stock: [] };
     save.eggs.stock ||= [];
-    save.eggs.stock.push({ eggTier: r.egg, dex: rollEggDex(save, r.egg) });
+    save.eggs.stock.push({ eggTier: r.egg, dex: eggDexForStock(save, r.egg) });
     parts.push(r.egg === "premium" ? "高级精灵蛋 ×1" : "普通精灵蛋 ×1");
   }
   achv.__claimed[id] = Date.now();
@@ -271,7 +271,7 @@ function evaluateMatch(save, result) {
   evaluateAll(save);
 }
 
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=778";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=779";
 
 export const ACHV = {
   list: (save) => {

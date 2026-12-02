@@ -4,11 +4,11 @@
  *   真时制（startTs + HATCH_MS）；dex 购买时已定，孵化只揭示；
  *   撞车（同种唯一）折币 DUPE_REFUND；出蛋走 addMon 统一落库。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=778";
-import { addMon, writeSave } from "../storage.js?v=778";
-import { HATCH_MS, EGG_SLOTS, DUPE_REFUND, DUPE_REFUND_PREMIUM, DUPE_REFUND_LEGEND, EGG_TIERS, rollEggDex } from "./shop.js?v=778";
-import { LEGENDARY_DEX } from "./build.js?v=778";
-import { syncAcquireLevel } from "./acquire.js?v=778";
+import { getPokemon } from "../../engine/data/pokemon.js?v=779";
+import { addMon, writeSave } from "../storage.js?v=779";
+import { HATCH_MS, EGG_SLOTS, DUPE_REFUND, DUPE_REFUND_PREMIUM, DUPE_REFUND_LEGEND, EGG_TIERS, eggDexForStock } from "./shop.js?v=779";
+import { LEGENDARY_DEX } from "./build.js?v=779";
+import { syncAcquireLevel } from "./acquire.js?v=779";
 
 const hatchMsOf = (tier) => (EGG_TIERS[tier] || EGG_TIERS.normal).hatchMs;
 /** 孵蛋加速券：背包道具 id（战斗掉落） */
@@ -83,7 +83,7 @@ export function eggStart(save, index) {
   }
   if (free < 0) return { ok: false, error: "孵化器已满，等一颗孵完再放入" };
   // 兼容旧存档/成就奖励里 dex 为 null 的蛋：放入孵化器时补定精灵
-  const dex = e.dex ?? rollEggDex(save, e.eggTier || "normal");
+  const dex = e.dex ?? eggDexForStock(save, e.eggTier || "normal");
   save.eggs.slots[free] = { eggTier: e.eggTier || "normal", startTs: Date.now(), dex };
   save.eggs.stock.splice(index, 1);
   writeSave(save);
@@ -150,7 +150,7 @@ export function eggHatch(save, slot) {
   if (left > 0) return { ok: false, error: "还没孵好", leftMs: left };
 
   // 旧存档/异常数据可能在蛋槽里留下 null dex，孵化时兜底补定，避免 getPokemon(null) 崩溃
-  const dex = e.dex ?? rollEggDex(save, e.eggTier || "normal");
+  const dex = e.dex ?? eggDexForStock(save, e.eggTier || "normal");
   save.eggs.slots[slot] = null; // 先清槽
   const r = addMon(save, dex, { from: "egg" });
   if (r.ok) {
@@ -161,7 +161,7 @@ export function eggHatch(save, slot) {
       legend: LEGENDARY_DEX.has(dex), mon: getPokemon(dex),
     };
   }
-  // 撞车折币：商店价 50% —— 普通 25 / 高级 75 / 传说 200
+  // 撞车折币：普通 40 / 高级 80 / 传说 300
   const refund = LEGENDARY_DEX.has(dex)
     ? DUPE_REFUND_LEGEND
     : e.eggTier === "premium" ? DUPE_REFUND_PREMIUM : DUPE_REFUND;

@@ -5,10 +5,10 @@
  * 位置：推荐位置 pos + 适配度 fit + 越位倍率 0.90~1.00；save.assign 存实际位置
  * 羁绊：首发 5 人，最多 3 条（通用/属性/防守/进攻/经济 各取 1）
  */
-import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=778";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=778";
-import { facilityState } from "./badge-unlocks.js?v=778";
-import { ensureMonStar } from "./stars.js?v=778";
+import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=779";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=779";
+import { facilityState } from "./badge-unlocks.js?v=779";
+import { ensureMonStar } from "./stars.js?v=779";
 export { POSITION_ORDER };
 
 export const STAT_KEYS = ["spd", "sht", "ins", "pas", "def", "blk", "reb", "hnd"];
@@ -117,7 +117,7 @@ export function trainPrice(mon) {
   tidy(mon);
   return TRAIN_COST_BASE + TRAIN_COST_STEP * (mon.train.paid || 0);
 }
-/** 训练额度：升级赠送的免费点 + 可购买点（4 + 等级÷2，最多 40） */
+/** 训练额度：升级赠送的免费点 + 可购买点（4 + 等级÷2 + 徽章加成，最多 50） */
 export function trainCaps(mon, save = null) {
   const bonus = save ? (facilityState(save).trainBonus || 0) : 0;
   tidy(mon);

@@ -5,10 +5,10 @@
 import {
   ensureLeague, startLeague, startNextLeague, leagueInfo, rankTable, teamRow,
   roundView, simulateLeagueRound, LEAGUE_ROUNDS,
-} from "../journey/league.js?v=778";
-import { regionOf } from "../journey/regions.js?v=778";
-import { loadSave, writeSave } from "../storage.js?v=778";
-import { ICON } from "./icons.js?v=778";
+} from "../journey/league.js?v=779";
+import { regionOf } from "../journey/regions.js?v=779";
+import { loadSave, writeSave } from "../storage.js?v=779";
+import { ICON } from "./icons.js?v=779";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -66,7 +66,7 @@ export function openLeaguePage(save, opts = {}) {
         </div>
         <div class="lg-sec"><b>参赛球队</b><small>你 + 8 位馆主</small></div>
         <div class="lg-intro-list">${rows}</div>
-        <div class="lg-intro-note">每队打 8 场、轮空 1 轮；胜 3 分，积分相同看净胜分。季后赛为半决赛 1v4、2v3，胜者进入总决赛。<br>每场固定产出：胜 40 经验 + 60 币，负 20 经验 + 20 币（经验发给全体首发）；可反复参赛刷等级。</div>
+        <div class="lg-intro-note">每队打 8 场、轮空 1 轮；按胜场排名，胜场相同看净胜分、相互战绩。季后赛为半决赛 1v4、2v3，胜者进入总决赛。<br>每场固定产出：胜 40 经验 + 60 币，负 20 经验 + 20 币（经验发给全体首发）；可反复参赛刷等级。</div>
         ${notice ? `<p class="lg-note">${esc(notice)}</p>` : ""}`;
       foot.innerHTML = `<button class="pk-btn-gold" data-start>发出邀请</button>
         <button class="pk-btn-gold pm-ghost" data-back>返 回</button>`;
@@ -183,7 +183,7 @@ export function openLeaguePage(save, opts = {}) {
     }
     if (e.target.closest("[data-bye]")) {
       const f = loadSave() || save;
-      const { advanceBye } = await import("../journey/league.js?v=778");
+      const { advanceBye } = await import("../journey/league.js?v=779");
       advanceBye(f);
       writeSave(f);
       render();

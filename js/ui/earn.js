@@ -5,16 +5,16 @@
  *  2. 每日活跃任务：按日重置的任务列表（打比赛/投喂/签约…），完成领币。
  * 存档：pokedunk.daily.v1（{date, tasks:{id:true}, adAt}）。
  */
-import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=778";
-import { getPokemon } from "../../engine/data/pokemon.js?v=778";
-import { LEGENDARY_DEX } from "../systems/build.js?v=778";
-import { minAcquireLevel } from "../systems/acquire.js?v=778";
-import { levelCapOf } from "../journey/regions.js?v=778";
-import { watchRewardedAd } from "../platform/ads.js?v=778";
-import { gameAudio } from "../platform/audio.js?v=778";
-import { rollEggDex } from "../systems/shop.js?v=778";
-import { ICON } from "./icons.js?v=778";
-import { playAcquire } from "./anim.js?v=778";
+import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=779";
+import { getPokemon } from "../../engine/data/pokemon.js?v=779";
+import { LEGENDARY_DEX } from "../systems/build.js?v=779";
+import { minAcquireLevel } from "../systems/acquire.js?v=779";
+import { levelCapOf } from "../journey/regions.js?v=779";
+import { watchRewardedAd } from "../platform/ads.js?v=779";
+import { gameAudio } from "../platform/audio.js?v=779";
+import { eggDexForStock } from "../systems/shop.js?v=779";
+import { ICON } from "./icons.js?v=779";
+import { playAcquire } from "./anim.js?v=779";
 
 const DAILY_KEY = "pokedunk.daily.v1";
 const AD_COINS = 200;     // 每次看广告奖励（S46：300→200，并加每日上限）
@@ -122,20 +122,20 @@ function grantSignReward(save, reward) {
   if (reward.type === "egg") {
     const tier = reward.tier === "premium" ? "premium" : "normal";
     for (let i = 0; i < reward.n; i++) {
-      save.eggs.stock.push({ eggTier: tier, dex: rollEggDex(save, tier) });
+      save.eggs.stock.push({ eggTier: tier, dex: eggDexForStock(save, tier) });
     }
     return { ok: true, text: reward.label };
   }
   if (reward.type === "rare") {
     const rare = grantRareForSign(save);
     if (rare.ok) return { ok: true, text: `稀有精灵「${rare.name}」加入${rare.placed === "box" ? "仓库" : "队伍"}`, dex: rare.dex, name: rare.name };
-    for (let i = 0; i < 2; i++) save.eggs.stock.push({ eggTier: "premium", dex: rollEggDex(save, "premium") });
+    for (let i = 0; i < 2; i++) save.eggs.stock.push({ eggTier: "premium", dex: eggDexForStock(save, "premium") });
     return { ok: true, fallback: true, text: "稀有已集齐 · 改发高级蛋 ×2" };
   }
   const legend = grantLegendForSign(save);
   if (legend.ok) return { ok: true, text: `传说精灵「${legend.name}」加入${legend.placed === "box" ? "仓库" : "队伍"}`, dex: legend.dex, name: legend.name };
   // 传说已集齐或队伍/仓库已满：改发高级蛋，避免签到只给金币
-  for (let i = 0; i < 2; i++) save.eggs.stock.push({ eggTier: "premium", dex: rollEggDex(save, "premium") });
+  for (let i = 0; i < 2; i++) save.eggs.stock.push({ eggTier: "premium", dex: eggDexForStock(save, "premium") });
   return { ok: true, fallback: true, text: "传说已集齐 · 改发高级蛋 ×2" };
 }
 
@@ -353,7 +353,7 @@ export function openDailyTasks(save, onCoins, opts = {}) {
       d.allBonus = true;
       save.eggs ||= { unlockedSlots: 1, slots: [], stock: [] };
       save.eggs.stock ||= [];
-      save.eggs.stock.push({ eggTier: "premium", dex: rollEggDex(save, "premium") });
+      save.eggs.stock.push({ eggTier: "premium", dex: eggDexForStock(save, "premium") });
       persistDaily(d);
       earnToast("今日任务全清：高级精灵蛋 +1（去孵蛋页查看）");
     }
