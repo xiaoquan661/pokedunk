@@ -31,17 +31,17 @@
  *   moveMon(save, id, to)       → 调动（team⇄box，校验边界）
  *   resetSave()                 → 重开（覆盖确认由 UI 负责，这里只管清键）
  */
-import { getPokemon } from "../engine/data/pokemon.js?v=788";
-import { EVOLUTIONS } from "../engine/data/evolutions.js?v=788";
-import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=788";
-import { calcOVR } from "../engine/readable/play-core.js?v=788";
-import { ensureSeason } from "./journey/season.js?v=788";
-import { ensureMainline } from "./journey/regions.js?v=788";
-import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=788";
-import { ensureMonBuild, ensureLineupSlots, ensureSquads, syncActiveSquad, LEGENDARY_DEX } from "./systems/build.js?v=788";
-import { minAcquireLevel } from "./systems/acquire.js?v=788";
-import { minStarForLevel } from "./systems/stars.js?v=788";
-import { ensureNickname } from "./systems/profile.js?v=788";
+import { getPokemon } from "../engine/data/pokemon.js?v=789";
+import { EVOLUTIONS } from "../engine/data/evolutions.js?v=789";
+import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=789";
+import { calcOVR } from "../engine/readable/play-core.js?v=789";
+import { ensureSeason } from "./journey/season.js?v=789";
+import { ensureMainline } from "./journey/regions.js?v=789";
+import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=789";
+import { ensureMonBuild, ensureLineupSlots, ensureSquads, syncActiveSquad, LEGENDARY_DEX } from "./systems/build.js?v=789";
+import { minAcquireLevel } from "./systems/acquire.js?v=789";
+import { minStarForLevel } from "./systems/stars.js?v=789";
+import { ensureNickname } from "./systems/profile.js?v=789";
 
 export const SAVE_KEY = "pokedunk.save.v1";
 export const BACKUP_KEY = "pokedunk.save.bak";

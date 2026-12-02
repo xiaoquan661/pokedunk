@@ -4,13 +4,14 @@
  * 第一刀：把比赛、每日挑战、野球场、今日任务和广告串成一个局外成长层。
  * 不给比赛数值，升级只解锁教练称号。
  */
-import { loadSave, writeSave } from "../storage.js?v=788";
-import { watchRewardedAd } from "../platform/ads.js?v=788";
-import { gameAudio } from "../platform/audio.js?v=788";
+import { loadSave, writeSave } from "../storage.js?v=789";
+import { watchRewardedAd } from "../platform/ads.js?v=789";
+import { gameAudio } from "../platform/audio.js?v=789";
+import { STAMINA_BASE_MAX, STAMINA_PER_LEVEL } from "../systems/stamina.js?v=789";
 import {
   repInfo, repMissionRows, claimRepMission, claimRepAd, repAdLeft,
   REP_LEVEL_REWARDS, REP_SOURCES, levelRewardText,
-} from "../systems/reputation.js?v=788";
+} from "../systems/reputation.js?v=789";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -26,6 +27,8 @@ const COACH_CSS = `
 .coach-bar{position:relative;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
 .coach-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4f9dff,#f5c542)}
 .coach-hero small{display:block;margin-top:5px;font-size:10px;color:var(--text-dim);text-align:right}
+.coach-stamina{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(255,255,255,.14);font-size:10px;color:var(--text-dim)}
+.coach-stamina b{color:var(--gold);font:700 12px var(--sport)}
 .coach-sec{display:flex;align-items:baseline;gap:7px;margin:12px 0 6px;font:700 12px var(--sport);color:var(--gold)}
 .coach-sec small{font-weight:400;font-size:9.5px;color:var(--text-dim)}
 .coach-fold-head{width:100%;padding:7px 2px;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;text-align:left;cursor:pointer}
@@ -94,7 +97,7 @@ export function openCoachProfile(save) {
     const rewards = Object.keys(REP_LEVEL_REWARDS).map(Number).sort((a, b) => a - b);
     body.innerHTML = `
       <div class="page-head"><button class="back" data-back>‹</button><h2>教练档案</h2><span class="count">Lv.${info.level}</span></div>
-      <p class="page-sub">比赛、每日挑战、野球场都累积教练声望 · 升级只解锁教练称号</p>
+      <p class="page-sub">比赛、每日挑战、野球场都累积教练声望 · 每升 1 级体力上限 +${STAMINA_PER_LEVEL}，并补满新增体力；另解锁教练称号</p>
 
       <div class="coach-name">
         <span>训练师昵称</span>
@@ -106,6 +109,7 @@ export function openCoachProfile(save) {
         <div class="ch-top"><b>Lv.${info.level}</b><span>${save.coach?.title || "见习教练"} · 累计 ${info.total} 声望</span></div>
         <div class="coach-bar"><i style="width:${info.pct}%"></i></div>
         <small>${info.maxLevel ? "已达最高等级" : `${info.exp} / ${info.need} → Lv.${info.level + 1}`}</small>
+        <div class="coach-stamina">当前体力上限 <b>${STAMINA_BASE_MAX + STAMINA_PER_LEVEL * (Math.max(1, info.level) - 1)}</b> · 升级 +${STAMINA_PER_LEVEL} 并补满新增点数</div>
       </div>
 
       <div class="coach-sec">今日清单 <small>三种模式各完成 1 次 · 0 点刷新</small></div>
@@ -122,7 +126,7 @@ export function openCoachProfile(save) {
       </button>
       ${sourcesOpen ? REP_SOURCES.map(([name, gain, note]) => `<div class="coach-source"><b>${name}</b><span>${gain}</span><small>${note}</small></div>`).join("") : ""}
 
-      <div class="coach-sec">等级称号 <small>达到自动解锁 · 无数值奖励</small></div>
+      <div class="coach-sec">等级称号 <small>达到自动解锁 · 体力上限随等级提升</small></div>
       ${rewards.map((lv) => {
         const rw = REP_LEVEL_REWARDS[lv];
         return `<div class="coach-reward ${info.level >= lv ? "done" : ""}"><span>Lv.${lv}</span><b>${levelRewardText(rw)}</b></div>`;

@@ -7,7 +7,7 @@
  *   - 看广告每日可领一次 +100 声望
  * 声望升级只发教练称号（外观/档案展示），不发金币、树果或道具，避免重复奖励通胀。
  */
-import { syncStaminaMax, STAMINA_PER_LEVEL } from "./stamina.js?v=788";
+import { syncStaminaMax, STAMINA_PER_LEVEL } from "./stamina.js?v=789";
 
 const MAX_LEVEL = 30;
 const REP_KEY = "rep";

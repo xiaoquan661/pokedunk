@@ -8,7 +8,7 @@ import {
   DRILL_TABLE,
   drillScore,
   drillSpawn,
-} from "./store-bridge.js?v=788";
+} from "./store-bridge.js?v=789";
 import { HOENN_BASE, HOENN_HW, HOENN_EVOS } from "../data/hoenn.js";
 const BASE_ROSTER = [
     [1, "Bulbasaur", ["Grass", "Poison"], "SG", 52, 63, 58, 59, 61, 48, 49, 56],
