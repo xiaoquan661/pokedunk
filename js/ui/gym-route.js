@@ -3,19 +3,19 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=797";
-import { routePlanFor } from "../journey/route-plan.js?v=797";
-import { regionOf } from "../journey/regions.js?v=797";
-import { wildRoutePool } from "../journey/wild.js?v=797";
-import { buildMyRoster } from "../journey/match-screen.js?v=797";
-import { pickGymRoster } from "../journey/gyms.js?v=797";
-import { starterPower, starterIds } from "../systems/build.js?v=797";
-import { facilityState } from "../systems/badge-unlocks.js?v=797";
-import { starItemForRegion } from "../systems/stars.js?v=797";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=797";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=797";
-import { ICON } from "./icons.js?v=797";
-import { loadSave } from "../storage.js?v=797";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=799";
+import { routePlanFor } from "../journey/route-plan.js?v=799";
+import { regionOf } from "../journey/regions.js?v=799";
+import { wildRoutePool } from "../journey/wild.js?v=799";
+import { buildMyRoster } from "../journey/match-screen.js?v=799";
+import { pickGymRoster } from "../journey/gyms.js?v=799";
+import { starterPower, starterIds } from "../systems/build.js?v=799";
+import { facilityState } from "../systems/badge-unlocks.js?v=799";
+import { starItemForRegion } from "../systems/stars.js?v=799";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=799";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=799";
+import { ICON } from "./icons.js?v=799";
+import { loadSave } from "../storage.js?v=799";
 
 /* ---------------- 宝箱开箱动画 ---------------- */
 const CHEST_FX_CSS = `
@@ -33,8 +33,8 @@ const CHEST_FX_CSS = `
 .chest-fx-stage{position:relative;width:150px;height:132px;display:grid;place-items:center;animation:chestDrop .5s cubic-bezier(.2,1.5,.4,1) both}
 .chest-fx.opened .chest-fx-stage{animation:chestLand .5s ease both}
 .chest-svg{width:150px;height:126px;overflow:visible;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
-.chest-lid{transform-box:fill-box;transform-origin:50% 92%;transition:transform .48s cubic-bezier(.3,1.4,.5,1)}
-.chest-fx.opened .chest-lid{transform:rotate(-108deg)}
+.chest-lid{transform-box:fill-box;transform-origin:50% 92%;transition:transform .48s cubic-bezier(.3,1.4,.5,1),opacity .2s ease .3s}
+.chest-fx.opened .chest-lid{transform:rotate(-108deg);opacity:0}
 .chest-body{transform-box:fill-box;transform-origin:50% 100%}
 .chest-fx.opened .chest-body{animation:chestBody .5s ease both}
 .chest-sparkles{position:absolute;left:50%;top:46%;width:1px;height:1px;pointer-events:none}
@@ -42,13 +42,13 @@ const CHEST_FX_CSS = `
 .chest-fx.opened .chest-spark{animation:chestSpark .9s ease-out var(--sd,0s) forwards}
 .chest-fx-title{position:relative;font:700 18px var(--sport,sans-serif);letter-spacing:.12em;color:var(--gold,#f5c542);text-shadow:0 2px 12px rgba(245,197,66,.45);opacity:0;transform:translateY(6px)}
 .chest-fx.opened .chest-fx-title{animation:chestIn .35s ease .48s forwards}
-.chest-fx-rewards{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:320px}
-.chest-rw{display:flex;align-items:center;gap:7px;min-width:102px;padding:8px 10px;border:1px solid rgba(245,197,66,.3);border-radius:10px;background:linear-gradient(160deg,rgba(255,221,120,.13),rgba(0,0,0,.36));box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;transform:translateY(10px) scale(.94)}
+.chest-fx-rewards{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(330px,100%);max-width:330px}
+.chest-rw{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid rgba(245,197,66,.3);border-radius:12px;background:linear-gradient(160deg,rgba(255,221,120,.13),rgba(0,0,0,.36));box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;transform:translateY(10px) scale(.94)}
 .chest-fx.opened .chest-rw{animation:chestIn .4s cubic-bezier(.2,1.3,.4,1) var(--rd,.6s) forwards}
-.chest-rw i{width:26px;height:26px;flex:none;display:grid;place-items:center}
-.chest-rw i svg{width:24px;height:24px}
-.chest-rw b{display:block;font:700 11px var(--sport,sans-serif);color:#fff}
-.chest-rw small{display:block;margin-top:1px;font-size:9px;color:rgba(255,255,255,.58)}
+.chest-rw i{width:40px;height:40px;flex:none;display:grid;place-items:center}
+.chest-rw i svg{width:38px;height:38px}
+.chest-rw b{display:block;font:700 16px var(--sport,sans-serif);color:#fff;line-height:1.15}
+.chest-rw small{display:block;margin-top:2px;font-size:11.5px;color:rgba(255,255,255,.64);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chest-fx-btn{position:relative;margin-top:2px;min-width:142px;padding:11px 20px;border:1px solid rgba(245,197,66,.55);border-radius:999px;background:linear-gradient(180deg,#ffd75e,#e4a51c);color:#1a1204;font:700 13px var(--sport,sans-serif);letter-spacing:.08em;box-shadow:0 8px 22px rgba(228,165,28,.3);opacity:0;pointer-events:none}
 .chest-fx.found .chest-fx-btn{animation:chestIn .3s ease forwards;pointer-events:auto}
 @keyframes chestDrop{0%{opacity:0;transform:translateY(-22px) scale(.82)}100%{opacity:1;transform:none}}

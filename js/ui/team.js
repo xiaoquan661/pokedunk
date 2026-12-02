@@ -4,15 +4,15 @@
  * 固定 5 人首发 + 3 套阵容切换 → 一键布阵/仓库管理。
  * 调动规则走 storage.moveMon：每套阵容最多 5 人。
  */
-import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=797";
-import { moveMon, writeSave, loadSave } from "../storage.js?v=797";
-import { openDetail } from "./detail.js?v=797";
-import { ICON } from "./icons.js?v=797";
+import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=799";
+import { moveMon, writeSave, loadSave } from "../storage.js?v=799";
+import { openDetail } from "./detail.js?v=799";
+import { ICON } from "./icons.js?v=799";
 import {
   autoLineup as buildAutoLineup, mainOVR, monPower, bondMultipliers,
   activeBonds, ensureLineupSlots, ensureSquads, recommendedPositions, rarityOf, RARITY_COLOR,
   assignStarterSlot, starterIds, syncActiveSquad, switchSquad, SQUAD_COUNT, isOnGrass,
-} from "../systems/build.js?v=797";
+} from "../systems/build.js?v=799";
 
 const POS_CN = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
 /** 中文名（引擎 getPokemon().name 可能仍是英文，页面其它地方依赖 zh 观察器） */
