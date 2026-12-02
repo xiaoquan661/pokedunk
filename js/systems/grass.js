@@ -6,12 +6,12 @@
  *   - 上线时自动结算离线收益并弹窗汇报；页面上可随时手动领取
  * 存档：save.grass = { slots: [null | { monId, dex, lastTs, bankXp }], seenAt }
  */
-import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=762";
-import { grantXp } from "./xp.js?v=762";
-import { xpToNext } from "../../engine/growth.js?v=762";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=762";
-import { starterIds, ensureLineupSlots, syncActiveSquad } from "./build.js?v=762";
-import { levelCapOf } from "../journey/regions.js?v=762";
+import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=764";
+import { grantXp } from "./xp.js?v=764";
+import { xpToNext } from "../../engine/growth.js?v=764";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=764";
+import { starterIds, ensureLineupSlots, syncActiveSquad } from "./build.js?v=764";
+import { starCapOf } from "./stars.js?v=764";
 
 export { GRASS_SLOTS };
 
@@ -145,7 +145,7 @@ export function offlineGrassPending(save, now = Date.now()) {
     if (gain <= 0) continue;
     let level = mon.level;
     let xp = (mon.xp || 0) + gain;
-    const cap = levelCapOf(save);
+    const cap = starCapOf(mon);
     while (level < cap && xp >= xpToNext(level)) {
       xp -= xpToNext(level);
       level += 1;

@@ -3,18 +3,19 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=762";
-import { routePlanFor } from "../journey/route-plan.js?v=762";
-import { regionOf } from "../journey/regions.js?v=762";
-import { wildRoutePool } from "../journey/wild.js?v=762";
-import { buildMyRoster } from "../journey/match-screen.js?v=762";
-import { pickGymRoster } from "../journey/gyms.js?v=762";
-import { starterPower, starterIds } from "../systems/build.js?v=762";
-import { facilityState } from "../systems/badge-unlocks.js?v=762";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=762";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=762";
-import { ICON } from "./icons.js?v=762";
-import { loadSave } from "../storage.js?v=762";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=764";
+import { routePlanFor } from "../journey/route-plan.js?v=764";
+import { regionOf } from "../journey/regions.js?v=764";
+import { wildRoutePool } from "../journey/wild.js?v=764";
+import { buildMyRoster } from "../journey/match-screen.js?v=764";
+import { pickGymRoster } from "../journey/gyms.js?v=764";
+import { starterPower, starterIds } from "../systems/build.js?v=764";
+import { facilityState } from "../systems/badge-unlocks.js?v=764";
+import { starItemForRegion } from "../systems/stars.js?v=764";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=764";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=764";
+import { ICON } from "./icons.js?v=764";
+import { loadSave } from "../storage.js?v=764";
 
 const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰", Fighting: "格斗", Poison: "毒", Ground: "地面", Flying: "飞行", Psychic: "超能力", Bug: "虫", Rock: "岩石", Ghost: "幽灵", Dragon: "龙", Dark: "恶", Steel: "钢", Fairy: "妖精" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "C" };
@@ -143,6 +144,7 @@ function matchupHtml(save, st, leadId = null) {
 
   if (cur.kind === "rest") {
     const chestCoins = 20 + (facilityState(save).wildBonus ? 10 : 0);
+    const star = starItemForRegion(regionNo);
     return `<section class="route-chest">
       <div class="route-chest-ico">${ICON.chest}</div>
       <b class="route-chest-title">${esc(cur.title)}</b>
@@ -150,6 +152,7 @@ function matchupHtml(save, st, leadId = null) {
       <div class="route-chest-rewards">
         <div class="route-rest-item"><i>${ICON.berry}</i><b>普通树果 ×1</b></div>
         <div class="route-rest-item"><i>${ICON.coin}</i><b>篮球币 +${chestCoins}</b></div>
+        ${star ? `<div class="route-rest-item"><i>★</i><b>${star.name} ×1</b></div>` : ""}
       </div>
     </section>`;
   }

@@ -3,12 +3,12 @@
  * 格子展示持有物品（树果/精灵蛋），点击格子 → 进入物品详情页（大图+描述+数量）。
  * 使用入口不在背包：树果投喂走精灵详情页（detail.js），孵蛋走孵蛋页。
  */
-import { getPokemon, xpToNext } from "../../engine/readable/play-core.js?v=762";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=762";
-import { writeSave } from "../storage.js?v=762";
-import { ICON } from "./icons.js?v=762";
-import { levelCapOf } from "../journey/regions.js?v=762";
-import { EVO_ITEMS } from "../systems/evo-items.js?v=762";
+import { getPokemon, xpToNext } from "../../engine/readable/play-core.js?v=764";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=764";
+import { writeSave } from "../storage.js?v=764";
+import { ICON } from "./icons.js?v=764";
+import { starCapOf } from "../systems/stars.js?v=764";
+import { EVO_ITEMS } from "../systems/evo-items.js?v=764";
 
 const BERRY_XP = 50;
 
@@ -26,7 +26,7 @@ const EMPTY_BAG_SVG = `<svg viewBox="0 0 120 120" class="empty-svg" aria-hidden=
 /** 投喂单个个体（与 settle.js grantXp 同款升级循环+进化判定） */
 function grantXp(save, monId, mon, amount) {
   const events = [];
-  const cap = levelCapOf(save);
+  const cap = starCapOf(mon);
   mon.xp += amount;
   while (mon.xp >= xpToNext(mon.level)) {
     if (mon.level >= cap) {
@@ -88,6 +88,31 @@ const ITEMS = {
     name: "孵蛋加速券",
     desc: "在孵蛋页对一颗孵化中的蛋使用，立刻减少剩余时间的一半（至少 1 分钟）。战斗胜利掉落。",
     count: (save) => trainCount(save, "hatch"),
+  },
+  star_kanto: {
+    icon: ICON.star, name: "关都星屑",
+    desc: "关都地区路线宝箱与冠军掉落，用于 1★→2★；在精灵详情页点击升星时消耗。",
+    count: (save) => trainCount(save, "star_kanto"),
+  },
+  star_johto: {
+    icon: ICON.star, name: "城都星辉",
+    desc: "城都地区路线宝箱与冠军掉落，用于 2★→3★；在精灵详情页点击升星时消耗。",
+    count: (save) => trainCount(save, "star_johto"),
+  },
+  star_hoenn: {
+    icon: ICON.star, name: "丰缘星钻",
+    desc: "丰缘地区掉落，用于 3★→4★。",
+    count: (save) => trainCount(save, "star_hoenn"),
+  },
+  star_sinnoh: {
+    icon: ICON.star, name: "神奥星核",
+    desc: "神奥地区掉落，用于 4★→5★。",
+    count: (save) => trainCount(save, "star_sinnoh"),
+  },
+  star_unova: {
+    icon: ICON.star, name: "合众星耀",
+    desc: "合众地区掉落，用于 5★→6★。",
+    count: (save) => trainCount(save, "star_unova"),
   },
   pokeBall: {
     icon: ICON.pokeball,

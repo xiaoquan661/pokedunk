@@ -5,21 +5,21 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=762";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=764";
 import {
   STAT_KEYS, growthStats, monPower, versatility, rarityOf, RARITY_COLOR, posMult,
   recommendedPositions, reassignAfterEvolution,
-} from "../systems/build.js?v=762";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=762";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=762";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=762";
-import { BERRY_XP } from "../systems/shop.js?v=762";
-import { bumpDaily } from "./earn.js?v=762";
-import { playEvolve } from "./anim.js?v=762";
-import { ICON } from "./icons.js?v=762";
-import { levelCapOf } from "../journey/regions.js?v=762";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=762";
-import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=762";
+} from "../systems/build.js?v=764";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=764";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=764";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=764";
+import { BERRY_XP } from "../systems/shop.js?v=764";
+import { bumpDaily } from "./earn.js?v=764";
+import { playEvolve } from "./anim.js?v=764";
+import { ICON } from "./icons.js?v=764";
+import { starCapOf, starUpInfo, starUp } from "../systems/stars.js?v=764";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=764";
+import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=764";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
@@ -128,6 +128,7 @@ export function openDetail(dexNo, monId = null, onClose = null) {
   const save = loadSave();
   const mon = monId != null ? save.mons[monId] : null;
   const where = monId != null ? (save.team.includes(monId) ? "roster" : "box") : null;
+  const starInfo = mon ? starUpInfo(save, mon) : null;
 
   // 未结缘且未在球场上遇见 → 只展示黑色剪影与问号，不泄露任何资料
   const known = !!save.dex?.[dexNo] || !!save.seen?.[dexNo] || Object.values(save.mons || {}).some((m) => m.dex === dexNo);
@@ -175,16 +176,21 @@ export function openDetail(dexNo, monId = null, onClose = null) {
     : "";
 
   const berries = save.bag;
-  const maxed = mon ? mon.level >= 99 : true;
+  const maxed = mon ? mon.level >= starCapOf(mon) : true;
   const feedN = !mon || maxed || (berries.berryNormal || 0) <= 0;
   const feedP = !mon || maxed || (berries.berryPremium || 0) <= 0;
-  const evolveCap = levelCapOf(save);
+  const evolveCap = mon ? starCapOf(mon) : 99;
   const evoOptions = mon ? evoOptionsFor(mon, save, evolveCap) : [];
 
   const xpHtml = mon
     ? `<div class="detail-xp"><div class="row"><b>Lv.${mon.level}</b><span>经验 ${mon.xp} / ${xpToNext(mon.level)}</span></div>
        <div class="track"><i style="width:${Math.min(100, Math.round((mon.xp / xpToNext(mon.level)) * 100))}%"></i></div></div>`
     : `<div class="detail-xp"><div class="row"><span>尚未结缘 —— 在商店 / 孵蛋 / 道馆路线中与它相遇</span></div></div>`;
+  const starHtml = mon
+    ? `<div class="detail-xp" style="margin-top:8px">
+        <div class="row"><b>${"★".repeat(mon.star)}${"☆".repeat(6 - mon.star)}</b><span>等级上限 Lv.${starCapOf(mon)}</span></div>
+        <div class="row" style="margin-top:4px"><span>${starInfo.max ? "已满星" : `下一星 Lv.${starInfo.nextCap} · ${starInfo.itemName} ${starInfo.have}/${starInfo.need} · ${starInfo.coins} 币`}</span></div>
+      </div>` : "";
 
 
   const moveHtml = mon
@@ -212,7 +218,11 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       ${evoHtml(dexNo, save)}
       ${specialHtml}
       ${xpHtml}
+      ${starHtml}
       ${mon ? `<div class="dsec">养成与调动</div>
+      <div class="dact-row">
+        <button class="dbtn b" data-starup${starInfo.max || !starInfo.can ? " disabled" : ""} style="border-color:var(--gold,#f5c542);color:var(--gold,#f5c542)">${starInfo.max ? "星级已满" : `升 ${starInfo.next}★（${starInfo.itemName} ${starInfo.have}/${starInfo.need}）`}</button>
+      </div>
       ${(() => {
         const shown = evoOptions.filter((o) => o.item || o.ready);
         return shown.length ? `<div class="dact-row" style="flex-wrap:wrap">${shown.map((o) => `<button class="dbtn b" data-do-evolve="${o.to}"${o.ready ? "" : " disabled"} style="border-color:var(--gold,#f5c542);color:var(--gold,#f5c542)">进化！${monName(o.to)}${o.item ? `（${o.itemName}）` : ""}</button>`).join("")}</div>` : "";
@@ -243,7 +253,7 @@ export function openDetail(dexNo, monId = null, onClose = null) {
     const evolveBtn = e.target.closest("[data-do-evolve]");
     if (evolveBtn && mon) {
       const targetDex = Number(evolveBtn.dataset.doEvolve);
-      const opt = evoOptionsFor(mon, save, levelCapOf(save)).find((o) => o.to === targetDex);
+      const opt = evoOptionsFor(mon, save, starCapOf(mon)).find((o) => o.to === targetDex);
       if (!opt?.ready) return toast(opt?.reason || "当前无法进化");
       const oldDex = mon.dex;
       const oldName = monName(oldDex);
@@ -274,6 +284,16 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       window.dispatchEvent(new CustomEvent("pj-open-train", { detail: { monId } }));
       return;
     }
+    const starBtn = e.target.closest("[data-starup]");
+    if (starBtn && mon && !starBtn.disabled) {
+      const r = starUp(save, monId);
+      if (!r.ok) return toast(r.error);
+      writeSave(save);
+      toast(`${monName(dexNo)} 升到 ${r.star}★ · 等级上限 Lv.${r.cap}`);
+      ov.remove();
+      openDetail(dexNo, monId, onClose);
+      return;
+    }
     const b = e.target.closest("button[data-feed], button[data-move]");
     if (!b || !mon) return;
 
@@ -281,8 +301,8 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       const tier = b.dataset.feed;
       const key = tier === "normal" ? "berryNormal" : "berryPremium";
       if ((save.bag[key] || 0) <= 0) return toast("树果不足（去商店购买）");
-      const cap = levelCapOf(save);
-      if (mon.level >= cap) return toast(`已达本地区等级上限 Lv.${cap}，先拿徽章`);
+      const cap = starCapOf(mon);
+      if (mon.level >= cap) return toast(`已达当前星级上限 Lv.${cap}，先升星`);
       save.bag[key]--;
       bumpDaily("feed");
       mon.xp += BERRY_XP[tier];

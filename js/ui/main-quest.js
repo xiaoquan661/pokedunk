@@ -3,16 +3,16 @@
  * 视觉结构：当前目标大卡 → 8 馆节点轴 → 接下来 → 底部固定操作栏。
  * 目标：玩家不滚动也能回答「我在哪 / 下一步做什么 / 奖励是什么」。
  */
-import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=762";
-import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=762";
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=762";
-import { wildRoutePool } from "../journey/wild.js?v=762";
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=762";
-import { loadSave, writeSave } from "../storage.js?v=762";
-import { starterPower } from "../systems/build.js?v=762";
-import { leagueSummary } from "../journey/league.js?v=762";
-import { badgesForRegion, badgeMedal } from "./badges.js?v=762";
-import { ICON } from "./icons.js?v=762";
+import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=764";
+import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=764";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=764";
+import { wildRoutePool } from "../journey/wild.js?v=764";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=764";
+import { loadSave, writeSave } from "../storage.js?v=764";
+import { starterPower } from "../systems/build.js?v=764";
+import { leagueSummary } from "../journey/league.js?v=764";
+import { badgesForRegion, badgeMedal } from "./badges.js?v=764";
+import { ICON } from "./icons.js?v=764";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -420,7 +420,7 @@ export function openMainQuest(save, opts = {}) {
       <div class="mq-top">
         <button class="mq-back" data-back aria-label="返回">‹</button>
         <div class="mq-headtxt"><b>冒险进度</b><small>${esc(reg.name)} · ${cap.badges}/8 徽章</small></div>
-        <span class="mq-cap">上限 Lv.${cap.cap}</span>
+        <span class="mq-cap">地区 Lv.${cap.cap}</span>
       </div>
       ${state.notice ? `<p class="mq-notice">${esc(state.notice)}</p>` : ""}
       ${state.flash ? `<p class="mq-notice">${esc(state.flash)}</p>` : ""}

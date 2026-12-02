@@ -4,15 +4,15 @@
  * 固定 5 人首发 + 3 套阵容切换 → 一键布阵/仓库管理。
  * 调动规则走 storage.moveMon：每套阵容最多 5 人。
  */
-import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=762";
-import { moveMon, writeSave, loadSave } from "../storage.js?v=762";
-import { openDetail } from "./detail.js?v=762";
-import { ICON } from "./icons.js?v=762";
+import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=764";
+import { moveMon, writeSave, loadSave } from "../storage.js?v=764";
+import { openDetail } from "./detail.js?v=764";
+import { ICON } from "./icons.js?v=764";
 import {
   autoLineup as buildAutoLineup, mainOVR, monPower, bondMultipliers,
   activeBonds, ensureLineupSlots, ensureSquads, recommendedPositions, rarityOf, RARITY_COLOR,
   assignStarterSlot, starterIds, syncActiveSquad, switchSquad, SQUAD_COUNT,
-} from "../systems/build.js?v=762";
+} from "../systems/build.js?v=764";
 
 const POS_CN = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
 /** 中文名（引擎 getPokemon().name 可能仍是英文，页面其它地方依赖 zh 观察器） */
@@ -72,7 +72,7 @@ function slotCard(pos, id, per) {
       ${(m.train?.free || 0) + (m.train?.bank || 0) > 0 ? `<span class="slot-train">训练 +${(m.train.free || 0) + (m.train.bank || 0)}</span>` : ""}
       <span class="slot-img"><img src="./sprites/${m.dex}.png" alt="" draggable="false"></span>
       <span class="slot-name">${b.name}</span>
-      <span class="slot-meta"><b>${ovr}</b><small>Lv.${m.level}</small><small class="slot-rar" style="--rc:${RARITY_COLOR[rarity]}">${rarity}</small></span>
+      <span class="slot-meta"><b>${ovr}</b><small>Lv.${m.level}</small><small>★${m.star || 1}</small><small class="slot-rar" style="--rc:${RARITY_COLOR[rarity]}">${rarity}</small></span>
       <span class="slot-rec no-zh">推荐 ${rec}</span>
     </button>
     <span class="slot-label no-zh">${pos}</span>
@@ -377,7 +377,7 @@ function renderBoxMgr(page, save) {
         <img src="./sprites/${m.dex}.png" alt="" loading="lazy" decoding="async">
         <span class="box-meta">
           <b>${b.name}</b>
-          <small>Lv.${m.level} · OVR ${mainOVR(m)} · <i class="box-rar" style="--rc:${RARITY_COLOR[rarity]}">${rarity}</i> · 推荐 ${recommendedPositions(m).join("/")}</small>
+          <small>Lv.${m.level} · ★${m.star || 1} · OVR ${mainOVR(m)} · <i class="box-rar" style="--rc:${RARITY_COLOR[rarity]}">${rarity}</i> · 推荐 ${recommendedPositions(m).join("/")}</small>
         </span>
       </button>
       <button class="box-in" data-in="${id}">${full ? "换入队伍" : "调入队伍"}</button>

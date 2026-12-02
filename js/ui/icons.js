@@ -100,6 +100,12 @@ export const ICON = {
       `<path d="M13.4 2.4 5.2 13.2h5.4l-1.2 8.4 8.4-11.2h-5.6z" fill="url(#ic-bolt)" stroke="#6b4a00" stroke-width="1.5" stroke-linejoin="round"/>` +
       `<path d="M12.2 4.4 8 9.8h3.4" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>`
   ),
+  /* 星级突破材料 */
+  star: svg(
+    grad("ic-star", "#fff3a6", "#e0a400") +
+      `<path d="M12 2.8l2.6 5.4 5.9.8-4.3 4.2 1 5.9L12 16.3 6.8 19.1l1-5.9-4.3-4.2 5.9-.8z" fill="url(#ic-star)" stroke="#6b4a00" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<path d="M12 5.6l1.5 3.2 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#fff6c7" opacity=".55"/>`
+  ),
   /* 宝箱：路线中途奖励 */
   chest: svg(
     grad("ic-chest", "#ffe08a", "#c98b23") +

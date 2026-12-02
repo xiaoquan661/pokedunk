@@ -7,8 +7,9 @@
  *   - 两段进化：进化形态最低 Lv.28
  * 宝宝进化来的基础形态（皮丘→皮卡丘等）仍按 Lv.1 处理。
  */
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=762";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=762";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=764";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=764";
+import { ensureMonStar } from "./stars.js?v=764";
 
 const BABY_DEX = new Set([172, 173, 174, 175, 236, 238, 239, 240]);
 const BABY_EVOLVED = new Set();
@@ -52,5 +53,6 @@ export function syncAcquireLevel(save, monId, dex, source) {
     }
     mon.level = level;
   }
+  ensureMonStar(mon);
   return mon.level;
 }

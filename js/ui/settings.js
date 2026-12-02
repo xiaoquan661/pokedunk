@@ -6,11 +6,11 @@
  * - 声音：音乐/音效/解说开关（v2 当前静音适配器，存偏好待接音频）
  * - 存档：重置本机偏好（不影响生涯存档）
  */
-import { gameAudio } from "../platform/audio.js?v=762";
-import { resetSave } from "../storage.js?v=762";
-import { BONDS } from "../systems/build.js?v=762";
-import { EGG_TIERS } from "../systems/shop.js?v=762";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=762";
+import { gameAudio } from "../platform/audio.js?v=764";
+import { resetSave } from "../storage.js?v=764";
+import { BONDS } from "../systems/build.js?v=764";
+import { EGG_TIERS } from "../systems/shop.js?v=764";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=764";
 
 const SET_KEY = "pokedunk.settings";
 
@@ -160,6 +160,7 @@ function tabGuide() {
     <div class="pj-flbl" style="margin:14px 0 0">养成与广告</div>
     <div class="pj-block">
       <div class="pj-guide-row"><b>等级成长</b><span>每升 1 级：自由训练点 +2，不再随机加属性</span><small>满级共 196 点自由训练；每一点都由你决定加到哪一项。</small></div>
+      <div class="pj-guide-row"><b>精灵星级</b><span>1★ Lv.20 / 2★ Lv.35 / 3★ Lv.50 / 4★ Lv.65 / 5★ Lv.80 / 6★ Lv.99</span><small>升星消耗对应地区材料（关都星屑、城都星辉等）与金币；材料只在对应地区路线宝箱和冠军掉落。详情页可升星。</small></div>
       <div class="pj-guide-row"><b>训练</b><span>自由点升级赠送；购买点最多 50 点</span><small>购买价 50 + 15×已购买点数；买满 40 点共 13,700 币，买满 50 点共 20,875 币；自由点、返还点优先使用且不扣币；重置返还 80% 训练点，不退币。</small></div>
       <div class="pj-guide-row"><b>树果</b><span>普通 +50 XP / 高级 +800 XP</span><small>普通 25 币不限购；高级 150 币、每日 3 个；可喂队伍或仓库精灵，Lv.99 不可使用。</small></div>
       <div class="pj-guide-row"><b>广告每日次数</b><span>金币 +200（每日 10 次）· 训练 +10 自由点（3 次）· 孵蛋加速 4 小时（3 次）· 立即孵出（2 次）· 败局复活（1 次）· 赛后金币 ×3（2 次）</span><small>高级蛋领取、商店刷新、广告孵蛋槽、离线双倍、教练应援、体力补满另计。</small></div>

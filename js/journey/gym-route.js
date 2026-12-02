@@ -5,19 +5,20 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=762";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=762";
-import { pickGymRoster } from "./gyms.js?v=762";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=762";
-import { leagueInfo, replayInfo } from "./season.js?v=762";
-import { REGIONS, regionOf } from "./regions.js?v=762";
-import { starterIds } from "../systems/build.js?v=762";
-import { loadSet } from "../ui/settings.js?v=762";
-import { grantXp } from "../systems/xp.js?v=762";
-import { bumpDaily } from "../ui/earn.js?v=762";
-import { ACHV } from "../systems/achv.js?v=762";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=762";
-import { facilityState } from "../systems/badge-unlocks.js?v=762";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=764";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=764";
+import { pickGymRoster } from "./gyms.js?v=764";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=764";
+import { leagueInfo, replayInfo } from "./season.js?v=764";
+import { REGIONS, regionOf } from "./regions.js?v=764";
+import { starterIds } from "../systems/build.js?v=764";
+import { loadSet } from "../ui/settings.js?v=764";
+import { grantXp } from "../systems/xp.js?v=764";
+import { bumpDaily } from "../ui/earn.js?v=764";
+import { ACHV } from "../systems/achv.js?v=764";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=764";
+import { facilityState } from "../systems/badge-unlocks.js?v=764";
+import { grantStarItem } from "../systems/stars.js?v=764";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -249,10 +250,12 @@ export function claimRouteRest(save, { double = false } = {}) {
   save.bag ||= {};
   save.bag.berryNormal = (save.bag.berryNormal || 0) + mult;
   save.coins = (save.coins || 0) + baseCoins * mult;
+  const starDrop = grantStarItem(save, st.info.regionNo || st.reg?.no || save.journey?.regionNo || 1, mult);
   advance(save, st.step);
   return {
     berry: mult,
     coins: baseCoins * mult,
+    star: starDrop,
     step: st.step,
     replay: !!st.replay,
     double: !!double,

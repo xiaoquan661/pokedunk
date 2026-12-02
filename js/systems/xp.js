@@ -5,20 +5,20 @@
  * 进化不再自动触发，由玩家在详情页手动进化。
  * 供训练草地等非比赛来源复用，避免第三份实现走样。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=762";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=762";
-import { levelCapOf } from "../journey/regions.js?v=762";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=764";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=764";
+import { starCapOf } from "./stars.js?v=764";
 
 /** 给一只精灵加经验：按“一只精灵”汇总，多级只出一条播报；anims 可选，供赛后升级弹窗队列 */
 export function grantXp(save, monId, mon, amount, anims = null) {
   const events = [];
   if (!mon || amount <= 0) return events;
   const fromLevel = mon.level;
-  const cap = levelCapOf(save);
+  const cap = starCapOf(mon);
   mon.xp = (mon.xp || 0) + amount;
   while (mon.xp >= xpToNext(mon.level)) {
     if (mon.level >= cap) {
-      // 满级后经验最多存到下一级所需 −1；拿到徽章后下一次获得经验自动补升
+      // 达到星级上限后经验最多存到下一级所需 −1；升星后下一次获得经验自动补升
       mon.xp = Math.min(mon.xp, Math.max(0, xpToNext(mon.level) - 1));
       break;
     }
