@@ -9,7 +9,7 @@
 export const DEX_CHAPTERS = [
   { id: "kanto", name: "关都篇", from: 1, to: 151, color: "#ee8130" },
   { id: "johto", name: "城都篇", from: 152, to: 251, color: "#f5c542" },
-  { id: "hoenn", name: "丰缘篇", from: 252, to: 386, color: "#57c785", note: "正在更新" },
+  { id: "hoenn", name: "丰缘篇", from: 252, to: 386, color: "#57c785" },
 ];
 
 export const DEX_CHAPTER_REWARDS = {

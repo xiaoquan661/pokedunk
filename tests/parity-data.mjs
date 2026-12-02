@@ -64,10 +64,12 @@ const eq = (name, a, b) => {
   return ok;
 };
 
-// 1. 注册表数量与全量对比：291 条逐字段一致
-eq("注册表数量", POKEMON_LIST.length, L.$e.length);
+// 1. 注册表与全量对比：原版 291 条逐字段一致（S162 起我方额外含丰缘 121 只）
+const legacyByDex = new Map(L.$e.map((e) => [e.dex, e]));
+const oursLegacy = POKEMON_LIST.filter((p) => legacyByDex.has(p.dex));
+eq("原版注册表数量", oursLegacy.length, L.$e.length);
 for (let i = 0; i < L.$e.length; i++) {
-  if (!eq(`pokemon[${i}] dex=${L.$e[i].dex}`, POKEMON_LIST[i], L.$e[i])) break;
+  if (!eq(`pokemon[${i}] dex=${L.$e[i].dex}`, oursLegacy[i], L.$e[i])) break;
 }
 
 // 2. ue/ot 逐 dex 对比（含 bonus 叠加）

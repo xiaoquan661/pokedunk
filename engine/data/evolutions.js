@@ -130,3 +130,6 @@ export const EVOLUTIONS = {
 export function evolutionOf(dex) {
   return EVOLUTIONS[dex] != null ? EVOLUTIONS[dex] : null;
 }
+
+import { HOENN_EVOS } from "./hoenn.js";
+Object.assign(EVOLUTIONS, HOENN_EVOS);

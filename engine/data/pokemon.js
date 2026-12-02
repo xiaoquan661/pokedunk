@@ -5,6 +5,7 @@
  */
 import { calcOVR } from "./positions.js";
 import { SPECIAL_MOVES } from "./specials-data.js";
+import { HOENN_BASE, HOENN_HW } from "./hoenn.js";
 
 /* 明星覆盖表（ra）：同名 dex 以本表为准 */
 const STAR_ROSTER = [
@@ -723,6 +724,8 @@ function buildEntry([dex, name, types, pos, spd, sht, ins, pas, def, blk, reb, h
 }
 
 /* 注册表组装（翻译自 $e/Ua，逐行等价）：明星覆盖优先，其余取基础表，按 dex 升序 */
+BASE_ROSTER.push(...HOENN_BASE);
+Object.assign(HEIGHT_WEIGHT, HOENN_HW);
 const starSet = new Set(STAR_ROSTER.map((e) => e[0]));
 export const POKEMON_LIST = [...STAR_ROSTER, ...BASE_ROSTER.filter((e) => !starSet.has(e[0]))]
   .sort((a, b) => a[0] - b[0])

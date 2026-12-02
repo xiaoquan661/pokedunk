@@ -8,7 +8,8 @@ import {
   DRILL_TABLE,
   drillScore,
   drillSpawn,
-} from "./store-bridge.js?v=785";
+} from "./store-bridge.js?v=786";
+import { HOENN_BASE, HOENN_HW, HOENN_EVOS } from "../data/hoenn.js";
 const BASE_ROSTER = [
     [1, "Bulbasaur", ["Grass", "Poison"], "SG", 52, 63, 58, 59, 61, 48, 49, 56],
     [2, "Ivysaur", ["Grass", "Poison"], "SG", 60, 69, 65, 65, 67, 58, 58, 63],
@@ -904,6 +905,9 @@ function buildPokemonEntry([a, e, t, s, n, o, r, i, l, c, h, d]) {
     move: p,
   };
 }
+BASE_ROSTER.push(...HOENN_BASE);
+Object.assign(EVOLUTIONS_TABLE, HOENN_EVOS);
+Object.assign(HEIGHT_WEIGHT, HOENN_HW);
 const STAR_DEX_SET = new Set(STAR_ROSTER.map((a) => a[0])),
   POKEMON_LIST = [...STAR_ROSTER, ...BASE_ROSTER.filter((a) => !STAR_DEX_SET.has(a[0]))].sort((a, e) => a[0] - e[0]).map(buildPokemonEntry),
   POKEMON_MAP = new Map([...POKEMON_LIST, ...MYTHICAL_ROSTER.map(buildPokemonEntry)].map((a) => [a.dex, a]));

@@ -57,7 +57,7 @@ body.style-duo{--ico-main:#f5c542;--ico-nav:#eaf6ff}
     <div class="pv-grid">
       ${item("trophy", "成就", "1 / 16 · 里程碑")}
       ${item("graduation-cap", "新手教程", "操作 · 规则 · 训练")}
-      ${item("book-open", "图鉴", "1 / 291 已结缘")}
+      ${item("book-open", "图鉴", "1 / 412 已结缘")}
       ${item("users-three", "队伍", "1/10 · 仓库 0")}
       ${item("storefront", "每日商店", "精灵 · 蛋 · 树果")}
       ${item("egg", "孵蛋", "0/1 槽")}
