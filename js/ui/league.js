@@ -5,10 +5,10 @@
 import {
   ensureLeague, startLeague, startNextLeague, leagueInfo, rankTable, teamRow,
   roundView, simulateLeagueRound, LEAGUE_ROUNDS,
-} from "../journey/league.js?v=796";
-import { regionOf } from "../journey/regions.js?v=796";
-import { loadSave, writeSave } from "../storage.js?v=796";
-import { ICON } from "./icons.js?v=796";
+} from "../journey/league.js?v=797";
+import { regionOf } from "../journey/regions.js?v=797";
+import { loadSave, writeSave } from "../storage.js?v=797";
+import { ICON } from "./icons.js?v=797";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -183,7 +183,7 @@ export function openLeaguePage(save, opts = {}) {
     }
     if (e.target.closest("[data-bye]")) {
       const f = loadSave() || save;
-      const { advanceBye } = await import("../journey/league.js?v=796");
+      const { advanceBye } = await import("../journey/league.js?v=797");
       advanceBye(f);
       writeSave(f);
       render();
