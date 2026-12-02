@@ -8,7 +8,7 @@ import {
   DRILL_TABLE,
   drillScore,
   drillSpawn,
-} from "./store-bridge.js?v=747";
+} from "./store-bridge.js?v=748";
 const BASE_ROSTER = [
     [1, "Bulbasaur", ["Grass", "Poison"], "SG", 52, 63, 58, 59, 61, 48, 49, 56],
     [2, "Ivysaur", ["Grass", "Poison"], "SG", 60, 69, 65, 65, 67, 58, 58, 63],
@@ -865,9 +865,31 @@ function getMeasurements(a) {
   const e = HEIGHT_WEIGHT[a];
   return { h: (t = e == null ? void 0 : e[0]) != null ? t : 0, w: (s = e == null ? void 0 : e[1]) != null ? s : 0 };
 }
+/** S135 高段 OVR 压缩（与 engine/data/pokemon.js 保持一致） */
+function softCapOvr(v) {
+  if (v <= 80) return v;
+  if (v <= 84) return v - 4;
+  if (v <= 89) return 81 + Math.round((v - 85) * 0.5);
+  return 84 + Math.round((v - 90) * 0.25);
+}
+function compressStats(pos, stats, target) {
+  const from = calcOVR(pos, stats);
+  if (from <= target) return stats;
+  const keys = Object.keys(stats);
+  let lo = 0.4, hi = 1;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2, s = {};
+    for (const k of keys) s[k] = Math.max(1, Math.round(stats[k] * mid));
+    if (calcOVR(pos, s) <= target) lo = mid; else hi = mid;
+  }
+  const out = {};
+  for (const k of keys) out[k] = Math.max(1, Math.round(stats[k] * lo));
+  return out;
+}
 function buildPokemonEntry([a, e, t, s, n, o, r, i, l, c, h, d]) {
-  const f = { spd: n, sht: o, ins: r, pas: i, def: l, blk: c, reb: h, hnd: d },
-    u = calcOVR(s, f),
+  const raw = { spd: n, sht: o, ins: r, pas: i, def: l, blk: c, reb: h, hnd: d };
+  const f = compressStats(s, raw, softCapOvr(calcOVR(s, raw)));
+  const u = calcOVR(s, f),
     [m, p] = SPECIAL_MOVES[t[0]];
   return {
     dex: a,

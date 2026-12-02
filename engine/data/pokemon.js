@@ -673,9 +673,39 @@ export function getMeasurements(dex) {
   return { h: hw != null ? hw[0] : 0, w: hw != null ? hw[1] : 0 };
 }
 
+/**
+ * S135 高段 OVR 压缩：80 以上按顺序递减，给高稀有度精灵留出升级空间。
+ * 不用 84→80 / 85→77 的硬分段，避免高基础反而压得更低。
+ */
+function softCapOvr(ovr) {
+  if (ovr <= 80) return ovr;
+  if (ovr <= 84) return ovr - 4;
+  if (ovr <= 89) return 81 + Math.round((ovr - 85) * 0.5);
+  return 84 + Math.round((ovr - 90) * 0.25);
+}
+
+/** 等比缩放八维，使推荐位 OVR 落到目标值（保持属性形状） */
+function compressStats(pos, stats, target) {
+  const from = calcOVR(pos, stats);
+  if (from <= target) return stats;
+  const keys = Object.keys(stats);
+  let lo = 0.4, hi = 1;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    const s = {};
+    for (const k of keys) s[k] = Math.max(1, Math.round(stats[k] * mid));
+    if (calcOVR(pos, s) <= target) lo = mid; else hi = mid;
+  }
+  const out = {};
+  for (const k of keys) out[k] = Math.max(1, Math.round(stats[k] * lo));
+  return out;
+}
+
 /** 单条表项 → 精灵档案（翻译自 ca，逐行等价） */
 function buildEntry([dex, name, types, pos, spd, sht, ins, pas, def, blk, reb, hnd]) {
-  const stats = { spd, sht, ins, pas, def, blk, reb, hnd };
+  const raw = { spd, sht, ins, pas, def, blk, reb, hnd };
+  const target = softCapOvr(calcOVR(pos, raw));
+  const stats = compressStats(pos, raw, target);
   const ovr = calcOVR(pos, stats);
   const [special, move] = SPECIAL_MOVES[types[0]];
   return {

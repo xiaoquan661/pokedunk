@@ -5,16 +5,16 @@
  *  2. 每日活跃任务：按日重置的任务列表（打比赛/投喂/签约…），完成领币。
  * 存档：pokedunk.daily.v1（{date, tasks:{id:true}, adAt}）。
  */
-import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=747";
-import { getPokemon } from "../../engine/data/pokemon.js?v=747";
-import { LEGENDARY_DEX } from "../systems/build.js?v=747";
-import { minAcquireLevel } from "../systems/acquire.js?v=747";
-import { levelCapOf } from "../journey/regions.js?v=747";
-import { watchRewardedAd } from "../platform/ads.js?v=747";
-import { gameAudio } from "../platform/audio.js?v=747";
-import { rollEggDex } from "../systems/shop.js?v=747";
-import { ICON } from "./icons.js?v=747";
-import { playAcquire } from "./anim.js?v=747";
+import { loadSave, writeSave, addMon, hasDex } from "../storage.js?v=748";
+import { getPokemon } from "../../engine/data/pokemon.js?v=748";
+import { LEGENDARY_DEX } from "../systems/build.js?v=748";
+import { minAcquireLevel } from "../systems/acquire.js?v=748";
+import { levelCapOf } from "../journey/regions.js?v=748";
+import { watchRewardedAd } from "../platform/ads.js?v=748";
+import { gameAudio } from "../platform/audio.js?v=748";
+import { rollEggDex } from "../systems/shop.js?v=748";
+import { ICON } from "./icons.js?v=748";
+import { playAcquire } from "./anim.js?v=748";
 
 const DAILY_KEY = "pokedunk.daily.v1";
 const AD_COINS = 200;     // 每次看广告奖励（S46：300→200，并加每日上限）
