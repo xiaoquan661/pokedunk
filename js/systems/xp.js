@@ -5,9 +5,9 @@
  * 进化不再自动触发，由玩家在详情页手动进化。
  * 供训练草地等非比赛来源复用，避免第三份实现走样。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=800";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=800";
-import { starCapOf } from "./stars.js?v=800";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=801";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=801";
+import { starCapOf } from "./stars.js?v=801";
 
 /** 给一只精灵加经验：按“一只精灵”汇总，多级只出一条播报；anims 可选，供赛后升级弹窗队列 */
 export function grantXp(save, monId, mon, amount, anims = null) {

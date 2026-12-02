@@ -3,19 +3,19 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=800";
-import { routePlanFor } from "../journey/route-plan.js?v=800";
-import { regionOf } from "../journey/regions.js?v=800";
-import { wildRoutePool } from "../journey/wild.js?v=800";
-import { buildMyRoster } from "../journey/match-screen.js?v=800";
-import { pickGymRoster } from "../journey/gyms.js?v=800";
-import { starterPower, starterIds } from "../systems/build.js?v=800";
-import { facilityState } from "../systems/badge-unlocks.js?v=800";
-import { starItemForRegion } from "../systems/stars.js?v=800";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=800";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=800";
-import { ICON } from "./icons.js?v=800";
-import { loadSave } from "../storage.js?v=800";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=801";
+import { routePlanFor } from "../journey/route-plan.js?v=801";
+import { regionOf } from "../journey/regions.js?v=801";
+import { wildRoutePool } from "../journey/wild.js?v=801";
+import { buildMyRoster } from "../journey/match-screen.js?v=801";
+import { pickGymRoster } from "../journey/gyms.js?v=801";
+import { starterPower, starterIds } from "../systems/build.js?v=801";
+import { facilityState } from "../systems/badge-unlocks.js?v=801";
+import { starItemForRegion } from "../systems/stars.js?v=801";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=801";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=801";
+import { ICON } from "./icons.js?v=801";
+import { loadSave } from "../storage.js?v=801";
 
 /* ---------------- 宝箱开箱动画 ---------------- */
 const CHEST_FX_CSS = `
