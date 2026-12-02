@@ -6,11 +6,11 @@
  * - 声音：音乐/音效/解说开关（v2 当前静音适配器，存偏好待接音频）
  * - 存档：重置本机偏好（不影响生涯存档）
  */
-import { gameAudio } from "../platform/audio.js?v=764";
-import { resetSave } from "../storage.js?v=764";
-import { BONDS } from "../systems/build.js?v=764";
-import { EGG_TIERS } from "../systems/shop.js?v=764";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=764";
+import { gameAudio } from "../platform/audio.js?v=767";
+import { resetSave } from "../storage.js?v=767";
+import { BONDS } from "../systems/build.js?v=767";
+import { EGG_TIERS } from "../systems/shop.js?v=767";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=767";
 
 const SET_KEY = "pokedunk.settings";
 
