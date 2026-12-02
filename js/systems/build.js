@@ -5,10 +5,10 @@
  * 位置：推荐位置 pos + 适配度 fit + 越位倍率 0.90~1.00；save.assign 存实际位置
  * 羁绊：首发 5 人，最多 3 条（通用/属性/防守/进攻/经济 各取 1）
  */
-import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=777";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=777";
-import { facilityState } from "./badge-unlocks.js?v=777";
-import { ensureMonStar } from "./stars.js?v=777";
+import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=778";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=778";
+import { facilityState } from "./badge-unlocks.js?v=778";
+import { ensureMonStar } from "./stars.js?v=778";
 export { POSITION_ORDER };
 
 export const STAT_KEYS = ["spd", "sht", "ins", "pas", "def", "blk", "reb", "hnd"];
@@ -573,6 +573,18 @@ export function starterPower(save) {
       return mon ? monPower(mon, save.assign?.[id] || mon.pos, per.get(mon)) : 0;
     })
     .filter((v) => v > 0);
+  return vals.length ? Math.round(vals.reduce((a, v) => a + v, 0) / vals.length) : 0;
+}
+
+/** 全队最强 5 人战力：不看当前阵容，用于联赛赛季难度快照，避免换阵容压低对手 */
+export function bestFivePower(save) {
+  const per = bondMultipliers(save);
+  const vals = Object.entries(save.mons || {})
+    .filter(([id]) => !isOnGrass(save, id))
+    .map(([id, mon]) => monPower(mon, save.assign?.[id] || mon.pos, per.get(mon)))
+    .filter((v) => v > 0)
+    .sort((a, b) => b - a)
+    .slice(0, 5);
   return vals.length ? Math.round(vals.reduce((a, v) => a + v, 0) / vals.length) : 0;
 }
 

@@ -5,16 +5,18 @@
  * 前 4 进季后赛：半决赛 1v4、2v3 → 总决赛。
  * 不影响徽章、四天王、地区冠军与主线存档。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=777";
-import { pickGymRoster } from "./gyms.js?v=777";
-import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=777";
-import { starterPower, starterIds } from "../systems/build.js?v=777";
-import { grantXp } from "../systems/xp.js?v=777";
-import { regionOf } from "./regions.js?v=777";
-import { loadSet } from "../ui/settings.js?v=777";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=778";
+import { pickGymRoster } from "./gyms.js?v=778";
+import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=778";
+import { starterPower, starterIds, bestFivePower } from "../systems/build.js?v=778";
+import { grantXp } from "../systems/xp.js?v=778";
+import { regionOf } from "./regions.js?v=778";
+import { loadSet } from "../ui/settings.js?v=778";
 
 export const LEAGUE_ROUNDS = 9;
 const LEAGUE_V = 1;
+/** 难度快照口径：2 = 全队最强 5 人（旧档 1 = 开赛时激活阵容） */
+const DIFF_V = 2;
 const BYE = "bye";
 const avgOvr = (roster) => (roster.length ? Math.round(roster.reduce((a, p) => a + p.ovr, 0) / roster.length) : 60);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -51,6 +53,7 @@ function emptyLeague(no, keep = {}) {
     rounds: [],
     results: [],
     table: null,
+    diffV: 0,
     playoffs: null,
     champion: false,
     rewardGiven: false,
@@ -94,7 +97,8 @@ export function hasLeagueUnlocked(save) {
 
 function buildTable(save, s) {
   const reg = regionOf(save);
-  const myPower = starterPower(save);
+  // 用全队最强 5 人而非当前激活阵容，避免“弱阵容开赛、强阵容出战”压难度
+  const myPower = bestFivePower(save) || starterPower(save);
   const rows = (reg.gyms || []).map((g, i) => {
     const base = LEAGUE_GYMS[i] || LEAGUE_GYMS[0];
     const types = g.types || base.types;
@@ -141,7 +145,22 @@ export function ensureLeague(save) {
     const bye = s.schedule.find((r) => r.bye === "me");
     s.byeRound = bye ? bye.round : 0;
   }
-  if (!s.table) buildTable(save, s);
+  if (!s.table || s.diffV !== DIFF_V) {
+    const prev = Array.isArray(s.table) ? s.table : null;
+    buildTable(save, s);
+    if (prev) {
+      const byId = new Map(prev.map((r) => [r.id, r]));
+      for (const row of s.table) {
+        const old = byId.get(row.id);
+        if (!old) continue;
+        row.w = Number(old.w) || 0;
+        row.l = Number(old.l) || 0;
+        row.pf = Number(old.pf) || 0;
+        row.pa = Number(old.pa) || 0;
+      }
+    }
+    s.diffV = DIFF_V;
+  }
   return s;
 }
 
