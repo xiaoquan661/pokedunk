@@ -10,7 +10,7 @@ export const STAMINA_REGEN_MS = 60 * 1000; // 每 1 分钟恢复 1 点（10 分�
 export const STAMINA_AD_BONUS = 20;            // 满体力时看广告可存的溢出量
 
 const COST = {
-  league: 10,
+  league: 5,
   replay: 10,
   playoff: 10,
   final: 10,
