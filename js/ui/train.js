@@ -4,19 +4,19 @@
  *   培养强化：给精灵分配训练点（自由点 / 返还点 / 购买点）+ 一键推荐 + 广告 +10（单只上限 60）+ 重置
  * 两个功能已拆成精灵 Tab 下的独立二级页，不再共用页内分段 Tab。
  */
-import { loadSave, writeSave } from "../storage.js?v=781";
-import { gameAudio } from "../platform/audio.js?v=781";
-import { watchRewardedAd } from "../platform/ads.js?v=781";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=781";
-import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=781";
+import { loadSave, writeSave } from "../storage.js?v=782";
+import { gameAudio } from "../platform/audio.js?v=782";
+import { watchRewardedAd } from "../platform/ads.js?v=782";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=782";
+import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=782";
 import {
   STAT_KEYS, STAT_ZH, growthStats, monPower, trainCaps, trainPrice, trainStat, resetTrain,
   ITEM_TYPES, itemCount, useItem,
-} from "../systems/build.js?v=781";
+} from "../systems/build.js?v=782";
 import {
   grassState, grassCandidates, placeOnGrass, collectGrass, removeFromGrass, isStarter,
-} from "../systems/grass.js?v=781";
-import { openDetail } from "./detail.js?v=781";
+} from "../systems/grass.js?v=782";
+import { openDetail } from "./detail.js?v=782";
 
 const AD_TRAIN_MAX = 3;
 const AD_TRAIN_POINTS = 10;
@@ -30,7 +30,7 @@ const CSS = `
 .gs-cloud-g{animation:gsCloudMove 26s linear infinite}
 .gs-cloud-g.c2{animation-duration:34s;animation-delay:-8s}
 .gs-cloud-g.c3{animation-duration:46s;animation-delay:-18s}
-.gs-blade{transform-origin:bottom center;animation:gsBladeSway 3.2s ease-in-out infinite alternate}
+.gs-blade{transform-box:fill-box;transform-origin:bottom center;animation:gsBladeSway 3.2s ease-in-out infinite alternate}
 .gs-blade:nth-child(2n){animation-delay:.6s}
 .gs-blade:nth-child(3n){animation-delay:1.2s}
 .gs-blade:nth-child(5n){animation-delay:1.8s}
