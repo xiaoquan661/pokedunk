@@ -3,19 +3,21 @@
  * 存档：pokedunk.achv.v1（{成就id: 解锁时间戳}）。
  * 判定源：v2 生涯存档（stats/journey/mons/dex）+ 启动全量评估；比赛类成就由 settle 结算后调 evaluateMatch。
  */
-import { getPokemon } from "../../engine/readable/play-core.js?v=752";
-import { writeSave } from "../storage.js?v=752";
-import { rollEggDex } from "./shop.js?v=752";
+import { getPokemon } from "../../engine/readable/play-core.js?v=753";
+import { writeSave } from "../storage.js?v=753";
+import { rollEggDex } from "./shop.js?v=753";
 
 const KEY = "pokedunk.achv.v1";
 const SAVE_KEY = "pokedunk.save.v1";
 /** 只靠历史记录、不随当前存档状态回退的成就 */
 const KEEP_IDS = new Set([
-  "w1", "close5", "blow20", "rich1k", "score100", "score120", "score150",
+  "w1", "close5", "blow20", "rich1k", "rich5k", "rich10k", "rich20k",
+  "score100", "score120", "score150",
   "stage1", "badges2", "badges4", "badges6", "badges8", "champion", "tour1",
   "lv60", "lv80", "coll120", "coll150", "coll200",
-  "rich10k", "rich20k", "w100", "streak30", "bestStreak10", "bestStreak20",
-  "rep10", "rep20", "daily150",
+  "w100", "streak7", "streak30", "daily90", "daily120", "daily150",
+  "bestStreak10", "bestStreak20", "rep10", "rep20",
+  "team10", "grass3",
 ]);
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } }
@@ -267,7 +269,7 @@ function evaluateMatch(save, result) {
   evaluateAll(save);
 }
 
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=752";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=753";
 
 export const ACHV = {
   list: (save) => {

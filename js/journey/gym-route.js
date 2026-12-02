@@ -5,19 +5,19 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=752";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=752";
-import { pickGymRoster } from "./gyms.js?v=752";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=752";
-import { leagueInfo, replayInfo } from "./season.js?v=752";
-import { REGIONS, regionOf } from "./regions.js?v=752";
-import { starterIds } from "../systems/build.js?v=752";
-import { loadSet } from "../ui/settings.js?v=752";
-import { grantXp } from "../systems/xp.js?v=752";
-import { bumpDaily } from "../ui/earn.js?v=752";
-import { ACHV } from "../systems/achv.js?v=752";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=752";
-import { facilityState } from "../systems/badge-unlocks.js?v=752";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=753";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=753";
+import { pickGymRoster } from "./gyms.js?v=753";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=753";
+import { leagueInfo, replayInfo } from "./season.js?v=753";
+import { REGIONS, regionOf } from "./regions.js?v=753";
+import { starterIds } from "../systems/build.js?v=753";
+import { loadSet } from "../ui/settings.js?v=753";
+import { grantXp } from "../systems/xp.js?v=753";
+import { bumpDaily } from "../ui/earn.js?v=753";
+import { ACHV } from "../systems/achv.js?v=753";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=753";
+import { facilityState } from "../systems/badge-unlocks.js?v=753";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -216,7 +216,8 @@ export function recordRouteMinor(save, engine, stage, quit = false) {
   const won = !quit && !!engine && engine.score[0] > engine.score[1];
   const myScore = Number(engine?.score?.[0]) || 0;
   const oppScore = Number(engine?.score?.[1]) || 0;
-  const margin = Math.min(10, Math.abs(myScore - oppScore));
+  const rawMargin = Math.abs(myScore - oppScore);
+  const margin = Math.min(10, rawMargin);
   const st = routeState(save);
   const replay = !!st?.replay;
   const regionNo = st?.info?.regionNo || save.journey?.regionNo || 1;
@@ -233,7 +234,7 @@ export function recordRouteMinor(save, engine, stage, quit = false) {
   }
   if (!quit) {
     bumpDaily("match");
-    try { ACHV.evaluateMatch(save, { won, margin, myScore }); } catch {}
+    try { ACHV.evaluateMatch(save, { won, margin: rawMargin, myScore }); } catch {}
   }
   if (won) advance(save, stage?.step ?? 1);
   return { won, coins, xp, events, anims, replay };

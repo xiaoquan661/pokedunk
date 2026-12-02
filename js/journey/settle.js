@@ -6,19 +6,19 @@
  *   - 四天王胜利：额外 +400 币；地区冠军额外 +400 币
  * XP：胜 12+分差，按关卡 5.0/7.0/8.0 缩放；负 25（模拟失败 0）；模拟 ×0.8。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=752";
-import { writeSave, markSeen } from "../storage.js?v=752";
-import { ACHV } from "../systems/achv.js?v=752";
-import { bumpDaily } from "../ui/earn.js?v=752";
-import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=752";
-import { activeBonds, starterIds, ITEM_TYPES } from "../systems/build.js?v=752";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=752";
-import { offerLegendReward } from "./legend.js?v=752";
-import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=752";
-import { ensureCareerStats } from "../systems/career.js?v=752";
-import { levelCapOf } from "./regions.js?v=752";
-import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=752";
-import { routePlanFor } from "./route-plan.js?v=752";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=753";
+import { writeSave, markSeen } from "../storage.js?v=753";
+import { ACHV } from "../systems/achv.js?v=753";
+import { bumpDaily } from "../ui/earn.js?v=753";
+import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=753";
+import { activeBonds, starterIds, ITEM_TYPES } from "../systems/build.js?v=753";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=753";
+import { offerLegendReward } from "./legend.js?v=753";
+import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=753";
+import { ensureCareerStats } from "../systems/career.js?v=753";
+import { levelCapOf } from "./regions.js?v=753";
+import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=753";
+import { routePlanFor } from "./route-plan.js?v=753";
 
 // S13：道馆战收益上调，避免“打一场不如看一条广告”；四天王同步提高
 const KIND_COIN = { league: 0.7, replay: 0.1, playoff: 1.5, final: 2.0, elite: 3.0 };
@@ -60,7 +60,8 @@ export function settleMatchResult(save, engine, gym, quit = false, simulated = f
   const myScore = engine ? engine.score[0] : 0;
   const oppScore = engine ? engine.score[1] : 0;
   const won = !quit && engine ? myScore > oppScore : false;
-  const margin = Math.min(10, Math.abs(myScore - oppScore));
+  const rawMargin = Math.abs(myScore - oppScore); // 成就用真实分差
+  const margin = Math.min(10, rawMargin);         // 金币/经验沿用 10 分封顶
 
   // 赛前信息（推进前读取）；再战直接使用调用方传入的 replayInfo
   const info = (mode && typeof mode === "object" && mode.kind)
@@ -211,7 +212,7 @@ export function settleMatchResult(save, engine, gym, quit = false, simulated = f
   // 6. 每日活跃 / 成就
   bumpDaily("match");
   save.flags = save.flags || {};
-  ACHV.evaluateMatch(save, { won, margin, myScore });
+  ACHV.evaluateMatch(save, { won, margin: rawMargin, myScore });
   // 赛场遇见：双方阵容都写入图鉴的「遇见」记录
   if (engine?.teams) {
     const seen = [];

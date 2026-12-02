@@ -7,14 +7,14 @@
  *   - 看广告每日可领一次 +100 声望
  * 声望升级只发教练称号（外观/档案展示），不发金币、树果或道具，避免重复奖励通胀。
  */
-import { syncStaminaMax, STAMINA_PER_LEVEL } from "./stamina.js?v=752";
+import { syncStaminaMax, STAMINA_PER_LEVEL } from "./stamina.js?v=753";
 
 const MAX_LEVEL = 30;
 const REP_KEY = "rep";
 
-/** 每级所需声望：Lv.1→2 为 80，之后每级 +40 */
+/** 每级所需声望：Lv.1→2 为 60，之后每级 +30（S140 下调，20 级累计约 6,270） */
 export function repNeed(level) {
-  return 80 + 40 * (Math.max(1, level) - 1);
+  return 60 + 30 * (Math.max(1, level) - 1);
 }
 
 /** 等级奖励：达到即自动发放，仅称号，不产资源 */
@@ -160,6 +160,8 @@ export function repAdLeft(save) {
 
 export const REP_SOURCES = [
   ["比赛", "胜利 +20 / 失败 +8", "四天王额外 +15"],
+  ["再战馆主", "胜利 +10 / 失败 +4", "8 徽章后仍可获取"],
+  ["联盟邀请赛", "胜利 +15 / 失败 +6", "手动比赛；8 徽章后开放"],
   ["每日挑战", "胜利 +18 / 失败 +8", "不计模拟"],
   ["路线野生 1v1", "胜利推进今日任务", "任务领取 +20 声望"],
   ["今日任务", "每项 +20", "比赛 / 每日挑战 / 野球各 1 项"],
