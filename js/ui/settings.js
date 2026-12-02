@@ -6,11 +6,11 @@
  * - 声音：音乐/音效/解说开关（v2 当前静音适配器，存偏好待接音频）
  * - 存档：重置本机偏好（不影响生涯存档）
  */
-import { gameAudio } from "../platform/audio.js?v=799";
-import { resetSave } from "../storage.js?v=799";
-import { BONDS } from "../systems/build.js?v=799";
-import { EGG_TIERS } from "../systems/shop.js?v=799";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=799";
+import { gameAudio } from "../platform/audio.js?v=800";
+import { resetSave } from "../storage.js?v=800";
+import { BONDS } from "../systems/build.js?v=800";
+import { EGG_TIERS } from "../systems/shop.js?v=800";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=800";
 
 const SET_KEY = "pokedunk.settings";
 
@@ -139,9 +139,9 @@ function tabGuide() {
       <div class="pj-guide-row"><b>赛后结算</b><span>奖励、升级进化与下一场目标</span><small>馆主战失败可整条路线重试；中途退出判负，0 币 0 XP。</small></div>
     </div>
     <div class="pj-block"><div class="pj-flbl">获取与概率</div>
-      <div class="pj-guide-row"><b>每日商店</b><span>每天 3 只精灵（至少 1 只稀有，已拥有不刷新）+ 精灵球 + 普通蛋 + 高级蛋 + 两种树果</span><small>精灵 300~1800 币，按种族 OVR 定价（新手之路特惠 150 币）；精灵球 100 币；普通蛋 150 币，高级蛋 600 币（每日限购 1 个，另可看广告领 2 个）；普通树果 25 币不限购，高级树果 150 币、每日 3 个；金币刷新货架 500 币。</small></div>
+      <div class="pj-guide-row"><b>每日商店</b><span>每天 3 只精灵（至少 1 只稀有，已拥有不刷新）+ 精灵球 + 普通蛋 + 高级蛋 + 两种树果</span><small>精灵 300~1800 币，按种族 OVR 定价（新手之路特惠 150 币）；精灵球 100 币、每日限购 10 个；普通蛋 150 币，高级蛋 600 币（每日限购 1 个，另可看广告领 2 个）；普通树果 25 币不限购，高级树果 150 币、每日 3 个；金币刷新货架 500 币。</small></div>
       <div class="pj-guide-row"><b>孵蛋</b><span>普通蛋 1% 传说 / 30% 稀有 / 70% 普通；高级蛋 6% 传说 / 64% 稀有 / 30% 普通</span><small>传说为独立判定；普通蛋 20 分钟、到手 Lv.2；高级蛋 2 小时、到手 Lv.5。默认 1 槽；2/6/8 徽章各解锁 1 槽至 4 槽；也可花 800 币买 1 槽或看广告再送 1 槽（购买/广告槽合计最多补到 3 槽）。</small></div>
-      <div class="pj-guide-row"><b>精灵球</b><span>路线野生胜利后选择是否收服；1 个精灵球收服 1 只</span><small>每日商店 100 币/个；新手与旧档赠送 5 个；已拥有的同种不消耗精灵球，首通按旧规则折算 25 币 + 普通树果。</small></div>
+      <div class="pj-guide-row"><b>精灵球</b><span>路线野生胜利后选择是否收服；1 个精灵球收服 1 只</span><small>每日商店 100 币/个、每日限购 10 个；新手与旧档赠送 5 个；已拥有的同种不消耗精灵球，首通按旧规则折算 25 币 + 普通树果。</small></div>
       <div class="pj-guide-row"><b>路线野生</b><span>道馆路线第 1、4 关；打赢后可收服或放走</span><small>2 节 × 60 秒；参赛精灵获得 XP；不消耗每日次数、不计战绩；再战路线也允许用精灵球收服，避免图鉴永久错过。</small></div>
       <div class="pj-guide-row"><b>每日挑战</b><span>60 分 +80 币；90 分随机稀有（每周 1 只）；120 分随机传说（每周 1 只）</span><small>重复或本周已领不再折币；每日首胜 +100 币；挑战分随当日规则变化，只看当日最高。</small></div>
       <div class="pj-guide-row"><b>每日任务</b><span>5 个任务全部完成，额外送高级精灵蛋 ×1</span><small>任务奖励金币；全清奖励每天一次，0 点重置。</small></div>
@@ -150,7 +150,7 @@ function tabGuide() {
     </div>
     <div class="pj-block"><div class="pj-flbl">概率与公式（公示）</div><div class="pj-fdesc">以下为当前代码实际使用的固定规则；每日挑战的权重每天轮换，以每日挑战页显示为准。</div>
       <div class="pj-guide-row"><b>孵蛋</b><span>普通蛋：传说独立 1%，其余普通 70% / 稀有 30%；高级蛋：传说独立 6%，未出传说时普通 32% / 稀有 68%（合计约 64% 稀有 / 30% 普通）</span><small>购买/入包时确定精灵，优先未拥有；蛋价 150 / 600 币，孵化 20 分钟 / 2 小时；额外孵蛋槽 800 币。</small></div>
-      <div class="pj-guide-row"><b>精灵球</b><span>商店固定出售，100 币/个；收服成功才扣除</span><small>已拥有的同种不会显示收服按钮，不消耗精灵球；精灵球不足时可放走野生，路线进度不受影响。</small></div>
+      <div class="pj-guide-row"><b>精灵球</b><span>商店固定出售，100 币/个，每日限购 10 个；收服成功才扣除</span><small>已拥有的同种不会显示收服按钮，不消耗精灵球；精灵球不足时可放走野生，路线进度不受影响。</small></div>
       <div class="pj-guide-row"><b>每日商店</b><span>3 只未拥有精灵；第 2 格 55% 稀有；非新手每日至少 1 只稀有</span><small>低 OVR 出现权重更高（&lt;50:5 / &lt;60:4 / &lt;70:3 / &lt;80:2 / &lt;84:1 / ≥84:0.5）；价格按 OVR 分档。</small></div>
       <div class="pj-guide-row"><b>路线野生</b><span>对手等级在路线区间内均匀随机；70% 优先未拥有，再从 OVR 最接近的 10 只中均匀抽 1</span><small>同种已拥有时首通折算 25 币 + 普通树果 ×1；再战只发经验，不重复折算。</small></div>
       <div class="pj-guide-row"><b>每日挑战分</b><span>挑战分 = 得分 + 三分×w1 + 扣篮×w2 + 抢断×w3 + 盖帽×w4 + 篮板×w5 + 胜利 10</span><small>w1~w5 由当日规则决定，7 套权重每天轮换；只记当日最高分，排行榜同步记录当天最高分。</small></div>

@@ -12,7 +12,7 @@
  * 只改 level，保留原 to（分支路线、进化目标）不变。
  * 必须在任何 UI/结算读取 EVOLUTIONS[dex].level 之前执行；app.js 顶层导入即可。
  */
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=799";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=800";
 
 const targets = new Set();
 for (const ev of Object.values(EVOLUTIONS)) {

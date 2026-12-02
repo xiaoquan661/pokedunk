@@ -6,20 +6,20 @@
  *   - 四天王胜利：额外 +400 币；地区冠军额外 +400 币
  * XP：胜 12+分差，按关卡 5.0/7.0/8.0 缩放；负 25（模拟失败 0）；模拟 ×0.8。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=799";
-import { writeSave, markSeen } from "../storage.js?v=799";
-import { ACHV } from "../systems/achv.js?v=799";
-import { bumpDaily } from "../ui/earn.js?v=799";
-import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=799";
-import { activeBonds, starterIds, ITEM_TYPES } from "../systems/build.js?v=799";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=799";
-import { offerLegendReward } from "./legend.js?v=799";
-import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=799";
-import { ensureCareerStats } from "../systems/career.js?v=799";
-import { starCapOf, grantStarItem } from "../systems/stars.js?v=799";
-import { grantEvoItem } from "../systems/evo-items.js?v=799";
-import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=799";
-import { routePlanFor } from "./route-plan.js?v=799";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=800";
+import { writeSave, markSeen } from "../storage.js?v=800";
+import { ACHV } from "../systems/achv.js?v=800";
+import { bumpDaily } from "../ui/earn.js?v=800";
+import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=800";
+import { activeBonds, starterIds, ITEM_TYPES } from "../systems/build.js?v=800";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=800";
+import { offerLegendReward } from "./legend.js?v=800";
+import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=800";
+import { ensureCareerStats } from "../systems/career.js?v=800";
+import { starCapOf, grantStarItem } from "../systems/stars.js?v=800";
+import { grantEvoItem } from "../systems/evo-items.js?v=800";
+import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=800";
+import { routePlanFor } from "./route-plan.js?v=800";
 
 // S13：道馆战收益上调，避免“打一场不如看一条广告”；四天王同步提高
 const KIND_COIN = { league: 0.7, replay: 0.1, playoff: 1.5, final: 2.0, elite: 3.0 };

@@ -6,13 +6,13 @@
  * S15：精灵 4→6 格，普通蛋 3 个/天、高级蛋 2 个/天；精灵按种族 OVR 分档 100/150/220/300/400；普通蛋 50/20min；高级蛋 160/2h/必稀有；
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=799";
-import { addMon, hasDex, writeSave } from "../storage.js?v=799";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=799";
-import { facilityState } from "./badge-unlocks.js?v=799";
-import { minAcquireLevel } from "./acquire.js?v=799";
-import { levelCapOf } from "../journey/regions.js?v=799";
-import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=799";
+import { getPokemon } from "../../engine/data/pokemon.js?v=800";
+import { addMon, hasDex, writeSave } from "../storage.js?v=800";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=800";
+import { facilityState } from "./badge-unlocks.js?v=800";
+import { minAcquireLevel } from "./acquire.js?v=800";
+import { levelCapOf } from "../journey/regions.js?v=800";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=800";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -35,11 +35,13 @@ export const SHOP_LIMITS = {
   egg_premium: 2,       // 看广告领取
   egg_premium_buy: 1,   // 金币购买
   berry_premium: 3,
+  ball: 10,             // 精灵球每日购买上限
 };
-const emptyBought = () => ({ egg_normal: 0, egg_premium: 0, egg_premium_buy: 0, berry_premium: 0 });
+const emptyBought = () => ({ egg_normal: 0, egg_premium: 0, egg_premium_buy: 0, berry_premium: 0, ball: 0 });
 /** 高级蛋：金币每日限购 1 个 + 看广告限领 2 个；高级树果金币购买，每日限购 */
 const isPremiumAd = (it) => it.t === "egg" && it.tier === "premium";
 const limitKeyOf = (it) => {
+  if (it.t === "ball") return "ball";
   if (it.t === "egg") return it.tier === "premium" ? "egg_premium" : "egg_normal";
   if (it.t === "berry" && it.tier === "premium") return "berry_premium";
   return null;
@@ -306,13 +308,27 @@ export function shopList(save) {
   });
 }
 
-/** 购买单个精灵球（商店货架与捕捉结果页共用） */
+/** 当日精灵球购买情况（商店与路线结算共用） */
+export function ballBuyInfo(save) {
+  shopEnsure(save);
+  const bought = Number(save.shop?.bought?.ball) || 0;
+  const limit = SHOP_LIMITS.ball;
+  return { limit, bought, left: Math.max(0, limit - bought) };
+}
+
+/** 购买单个精灵球（商店货架与捕捉结果页共用）；每日最多 10 个 */
 export function buyPokeBall(save) {
+  const info = ballBuyInfo(save);
+  if (info.left <= 0) return { ok: false, error: `今日精灵球已买满 ${info.limit} 个` };
   if ((save.coins || 0) < PRICES.ball) return { ok: false, error: "篮球币不足" };
   save.coins -= PRICES.ball;
   save.bag ||= {};
   save.bag.pokeBall = (save.bag.pokeBall || 0) + 1;
-  return { ok: true, count: save.bag.pokeBall, price: PRICES.ball, coins: save.coins };
+  save.shop.bought.ball = info.bought + 1;
+  return {
+    ok: true, count: save.bag.pokeBall, price: PRICES.ball, coins: save.coins,
+    left: Math.max(0, info.limit - info.bought - 1), limit: info.limit,
+  };
 }
 
 /**
