@@ -2,7 +2,7 @@
  * journey/daily.js —— 每日挑战（docs/15 v2.5 实施定案）
  * 规则：
  *   - 日期做种子，全平台当天同一套对手；每天轮换 modifier（双方同享）
- *   - 对手战力跟随玩家队伍战力（+2，夹在 45~97），无限次尝试、只记当日最高分
+ *   - 对手战力跟随玩家首发电量（+2，夹在 45~97），无限次尝试、只记当日最高分
  *   - 结算分 = 我方得分 + 扣篮×3 + 三分×2 + 抢断×2 + 盖帽×2 + 胜利 10；模拟 ×0.8
  *   - 每日首胜 +100 币；3 个当日任务（完成场次/首胜/单场扣篮）另领币
  *   - 分数奖励：60 分 +80 币 / 90 分随机稀有（每周限 1 只）/ 120 分随机传说（每周限 1 只）
@@ -11,17 +11,17 @@
  */
 import {
   getPokemon, buildPlayer, calcOVR, POKEMON_LIST, POSITION_ORDER,
-} from "../../engine/readable/play-core.js?v=753";
-import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=753";
-import { teamPower, STAT_KEYS, rarityOf, LEGENDARY_DEX } from "../systems/build.js?v=753";
-import { writeSave, markSeen, addMon, hasDex } from "../storage.js?v=753";
-import { LEGEND_ROTATION, dexName } from "./legend.js?v=753";
-import { loadSet } from "../ui/settings.js?v=753";
-import { bumpDaily } from "../ui/earn.js?v=753";
-import { ACHV } from "../systems/achv.js?v=753";
-import { minAcquireLevel } from "../systems/acquire.js?v=753";
-import { levelCapOf } from "./regions.js?v=753";
-import { liveScore, scoreWeights } from "../systems/daily-score.js?v=753";
+} from "../../engine/readable/play-core.js?v=754";
+import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=754";
+import { starterPower, STAT_KEYS, rarityOf, LEGENDARY_DEX } from "../systems/build.js?v=754";
+import { writeSave, markSeen, addMon, hasDex } from "../storage.js?v=754";
+import { LEGEND_ROTATION, dexName } from "./legend.js?v=754";
+import { loadSet } from "../ui/settings.js?v=754";
+import { bumpDaily } from "../ui/earn.js?v=754";
+import { ACHV } from "../systems/achv.js?v=754";
+import { minAcquireLevel } from "../systems/acquire.js?v=754";
+import { levelCapOf } from "./regions.js?v=754";
+import { liveScore, scoreWeights } from "../systems/daily-score.js?v=754";
 
 const FIRST_WIN_COINS = 100;
 
@@ -147,7 +147,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const avgOvr = (roster) => (roster.length ? Math.round(roster.reduce((a, p) => a + p.ovr, 0) / roster.length) : 60);
 
 function targetPowerOf(save) {
-  return clamp(Math.round(teamPower(save) + 2), 45, 97);
+  return clamp(Math.round(starterPower(save) + 2), 45, 97);
 }
 
 function buildOpponent(mod, target, seed) {
@@ -193,7 +193,7 @@ function applyMod(roster, mod) {
 export function dailyPreview(save) {
   const d = ensureDaily(save);
   const mod = modOfToday();
-  const tp = teamPower(save);
+  const tp = starterPower(save);
   const roster = buildDailyMatch(save).away.roster.map((p) => ({
     dex: p.dex, pos: p.pos, ovr: p.ovr, types: p.types,
   }));
@@ -201,7 +201,7 @@ export function dailyPreview(save) {
     date: dateKey(),
     weekday: WEEK_CN[new Date().getDay()],
     mod,
-    teamPower: tp,
+    myPower: tp,
     target: targetPowerOf(save),
     roster,
     best: d.best || 0,

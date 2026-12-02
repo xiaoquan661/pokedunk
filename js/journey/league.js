@@ -5,13 +5,13 @@
  * 前 4 进季后赛：半决赛 1v4、2v3 → 总决赛。
  * 不影响徽章、四天王、地区冠军与主线存档。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=753";
-import { pickGymRoster } from "./gyms.js?v=753";
-import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=753";
-import { teamPower, starterIds } from "../systems/build.js?v=753";
-import { grantXp } from "../systems/xp.js?v=753";
-import { regionOf } from "./regions.js?v=753";
-import { loadSet } from "../ui/settings.js?v=753";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=754";
+import { pickGymRoster } from "./gyms.js?v=754";
+import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=754";
+import { starterPower, starterIds } from "../systems/build.js?v=754";
+import { grantXp } from "../systems/xp.js?v=754";
+import { regionOf } from "./regions.js?v=754";
+import { loadSet } from "../ui/settings.js?v=754";
 
 export const LEAGUE_ROUNDS = 9;
 const LEAGUE_V = 1;
@@ -94,7 +94,7 @@ export function hasLeagueUnlocked(save) {
 
 function buildTable(save, s) {
   const reg = regionOf(save);
-  const myPower = teamPower(save);
+  const myPower = starterPower(save);
   const rows = (reg.gyms || []).map((g, i) => {
     const base = LEAGUE_GYMS[i] || LEAGUE_GYMS[0];
     const types = g.types || base.types;

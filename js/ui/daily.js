@@ -3,12 +3,12 @@
  * 主页「每日挑战」入口 → 今日 modifier / 对手阵容 / 双方战力 / 最佳分 / 当日任务 / 开球。
  * 比赛与结算由 app.js 接线（本文件只负责面板）。
  */
-import { loadSave, writeSave } from "../storage.js?v=753";
-import { gameAudio } from "../platform/audio.js?v=753";
+import { loadSave, writeSave } from "../storage.js?v=754";
+import { gameAudio } from "../platform/audio.js?v=754";
 import {
   dailyPreview, dailyMissionRows, dailyScoreRows, claimDailyMission, ensureDaily,
-} from "../journey/daily.js?v=753";
-import { fetchDailyLeaderboard, leaderboardSupported } from "../platform/leaderboard.js?v=753";
+} from "../journey/daily.js?v=754";
+import { fetchDailyLeaderboard, leaderboardSupported } from "../platform/leaderboard.js?v=754";
 
 const DAILY_CSS = `
 .daily-score{display:flex;flex-direction:column;gap:6px}
@@ -173,7 +173,7 @@ export function openDaily(save, actions = {}) {
       <div class="daily-hero">
         <div class="dh-top"><span class="dh-tag">今日规则</span><b>${p.mod.name}</b></div>
         <p>${p.mod.desc}</p>
-        <div class="dh-opp">对手：${p.mod.name}联队 · 战力 <b>${p.target}</b> · 我方 ${p.teamPower}</div>
+        <div class="dh-opp">对手：${p.mod.name}联队 · 战力 <b>${p.target}</b> · 我方 ${p.myPower}</div>
       </div>
 
       <div class="daily-lineup">

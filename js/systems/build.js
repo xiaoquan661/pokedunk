@@ -5,9 +5,9 @@
  * 位置：推荐位置 pos + 适配度 fit + 越位倍率 0.90~1.00；save.assign 存实际位置
  * 羁绊：首发 5 人，最多 3 条（通用/属性/防守/进攻/经济 各取 1）
  */
-import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=753";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=753";
-import { facilityState } from "./badge-unlocks.js?v=753";
+import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=754";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=754";
+import { facilityState } from "./badge-unlocks.js?v=754";
 export { POSITION_ORDER };
 
 export const STAT_KEYS = ["spd", "sht", "ins", "pas", "def", "blk", "reb", "hnd"];
@@ -524,7 +524,7 @@ export function monPower(mon, assignedPos, bonuses) {
   return calcOVR(assignedPos || mon.pos, eff);
 }
 
-/** 队伍战力：前 5 高 monPower 平均（含羁绊加成） */
+/** 队伍战力：前 5 高 monPower 平均（含羁绊加成；用于球队页/收藏展示） */
 export function teamPower(save) {
   const per = bondMultipliers(save);
   const list = save.team
@@ -533,6 +533,18 @@ export function teamPower(save) {
     .map((x) => monPower(x.mon, save.assign?.[x.id] || x.mon.pos, per.get(x.mon)))
     .sort((a, b) => b - a);
   return list.length ? Math.round(list.slice(0, 5).reduce((a, v) => a + v, 0) / Math.min(5, list.length)) : 0;
+}
+
+/** 实际首发电量：只算 starterIds 的 5 人，排除替补与草地精灵；用于 PvE 难度与赛前胜率 */
+export function starterPower(save) {
+  const per = bondMultipliers(save);
+  const vals = starterIds(save)
+    .map((id) => {
+      const mon = save.mons?.[id];
+      return mon ? monPower(mon, save.assign?.[id] || mon.pos, per.get(mon)) : 0;
+    })
+    .filter((v) => v > 0);
+  return vals.length ? Math.round(vals.reduce((a, v) => a + v, 0) / vals.length) : 0;
 }
 
 const POSITIONS = POSITION_ORDER;
