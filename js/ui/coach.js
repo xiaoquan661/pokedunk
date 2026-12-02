@@ -4,14 +4,14 @@
  * 第一刀：把比赛、每日挑战、野球场、今日任务和广告串成一个局外成长层。
  * 不给比赛数值，升级只解锁教练称号。
  */
-import { loadSave, writeSave } from "../storage.js?v=789";
-import { watchRewardedAd } from "../platform/ads.js?v=789";
-import { gameAudio } from "../platform/audio.js?v=789";
-import { STAMINA_BASE_MAX, STAMINA_PER_LEVEL } from "../systems/stamina.js?v=789";
+import { loadSave, writeSave } from "../storage.js?v=790";
+import { watchRewardedAd } from "../platform/ads.js?v=790";
+import { gameAudio } from "../platform/audio.js?v=790";
+import { STAMINA_BASE_MAX, STAMINA_PER_LEVEL } from "../systems/stamina.js?v=790";
 import {
   repInfo, repMissionRows, claimRepMission, claimRepAd, repAdLeft,
   REP_LEVEL_REWARDS, REP_SOURCES, levelRewardText,
-} from "../systems/reputation.js?v=789";
+} from "../systems/reputation.js?v=790";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

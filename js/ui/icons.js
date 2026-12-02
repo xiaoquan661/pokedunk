@@ -135,6 +135,10 @@ export const ICON = {
   kingsRock: itemImg("kings-rock"),
   dragonScale: itemImg("dragon-scale"),
   upgrade: itemImg("up-grade"),
+  dawnStone: itemImg("dawn-stone"),
+  prismScale: itemImg("prism-scale"),
+  deepSeaTooth: itemImg("deep-sea-tooth"),
+  deepSeaScale: itemImg("deep-sea-scale"),
   /* 孵蛋加速券：蛋相关护符 */
   ticket: itemImg("oval-charm"),
 };

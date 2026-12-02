@@ -6,8 +6,8 @@
  *   - 日之石/金属膜/王者之证/龙之鳞/升级数据：城都起可用
  * 道具本身是进化门槛；目标形态仍受当前地区等级上限约束。
  */
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=789";
-import { itemCount } from "./build.js?v=789";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=790";
+import { itemCount } from "./build.js?v=790";
 
 export const EVO_ITEM_MIN_BADGES = 4;
 
@@ -52,6 +52,22 @@ export const EVO_ITEMS = {
     name: "升级数据", price: 1200, minRegion: 2, color: "#5ad8c8",
     desc: "让多边兽进化为多边兽2型。",
   },
+  dawnStone: {
+    name: "觉醒之石", price: 1200, minRegion: 3, color: "#d8cfe8",
+    desc: "让奇鲁莉安进化为艾路雷朵。",
+  },
+  prismScale: {
+    name: "美丽鳞片", price: 1200, minRegion: 3, color: "#7ad8d0",
+    desc: "让丑丑鱼进化为美纳斯。",
+  },
+  deepSeaTooth: {
+    name: "深海之牙", price: 1000, minRegion: 3, color: "#5a9ad8",
+    desc: "让珍珠贝进化为猎斑鱼。",
+  },
+  deepSeaScale: {
+    name: "深海鳞片", price: 1000, minRegion: 3, color: "#d87aa8",
+    desc: "让珍珠贝进化为樱花鱼。",
+  },
 };
 
 /** from dex → { to dex: item id } */
@@ -76,6 +92,10 @@ export const EVO_ITEM_RULES = {
   133: { 134: "stoneWater", 135: "stoneThunder", 136: "stoneFire" },
   137: { 233: "upgrade" },
   191: { 192: "stoneSun" },
+  274: { 275: "stoneLeaf" },
+  281: { 475: "dawnStone" },
+  349: { 350: "prismScale" },
+  366: { 367: "deepSeaTooth", 368: "deepSeaScale" },
 };
 
 export const evoItemFor = (fromDex, toDex) => EVO_ITEM_RULES[fromDex]?.[toDex] || null;
