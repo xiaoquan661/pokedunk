@@ -4,7 +4,7 @@
  * 比赛内操作仍使用原有 rookie-guide，不在这里重复。
  * 状态：save.guide = { v: 1, step: 0, done: false }
  */
-import { loadSave, writeSave } from "../storage.js?v=757";
+import { loadSave, writeSave } from "../storage.js?v=758";
 
 const STEPS = [
   {
@@ -39,7 +39,7 @@ const STEPS = [
     screen: "home",
     target: '[data-nav-tab="shop"]',
     title: "孵蛋与成长",
-    text: "商店买的蛋在「孵蛋」页放入槽位后开始计时；默认 1 个槽位，可购买 1 个、看广告再送 1 个，最多 3 个。背包里的树果可以给精灵加经验，训练点则用来补八项能力。",
+    text: "商店买的蛋在「孵蛋」页放入槽位后开始计时；默认 1 个槽位，2/6/8 徽章各解锁 1 个至 4 个，也可购买 1 个、看广告再送 1 个（购买/广告槽合计最多补到 3 个）。背包里的树果可以给精灵加经验，训练点则用来补八项能力。",
     action: "下一步",
   },
   {

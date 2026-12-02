@@ -3,9 +3,9 @@
  * 存档：pokedunk.achv.v1（{成就id: 解锁时间戳}）。
  * 判定源：v2 生涯存档（stats/journey/mons/dex）+ 启动全量评估；比赛类成就由 settle 结算后调 evaluateMatch。
  */
-import { getPokemon } from "../../engine/readable/play-core.js?v=757";
-import { writeSave } from "../storage.js?v=757";
-import { rollEggDex } from "./shop.js?v=757";
+import { getPokemon } from "../../engine/readable/play-core.js?v=758";
+import { writeSave } from "../storage.js?v=758";
+import { rollEggDex } from "./shop.js?v=758";
 
 const KEY = "pokedunk.achv.v1";
 const SAVE_KEY = "pokedunk.save.v1";
@@ -17,7 +17,7 @@ const KEEP_IDS = new Set([
   "lv60", "lv80", "coll120", "coll150", "coll200",
   "w100", "streak7", "streak30", "daily90", "daily120", "daily150",
   "bestStreak10", "bestStreak20", "rep10", "rep20",
-  "team10", "grass3",
+  "team10", "all5lv50", "grass3",
 ]);
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } }
@@ -271,7 +271,7 @@ function evaluateMatch(save, result) {
   evaluateAll(save);
 }
 
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=757";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=758";
 
 export const ACHV = {
   list: (save) => {

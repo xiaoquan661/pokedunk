@@ -6,12 +6,12 @@
  *   - 看广告双倍（每日 1 次）
  * 收取后写回存档，并用 existing grass report 展示升级/进化汇总。
  */
-import { loadSave, writeSave } from "../storage.js?v=757";
-import { watchRewardedAd } from "../platform/ads.js?v=757";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=757";
-import { gameAudio } from "../platform/audio.js?v=757";
-import { claimOfflineGrass } from "../systems/grass.js?v=757";
-import { showGrassReport } from "./grass-report.js?v=757";
+import { loadSave, writeSave } from "../storage.js?v=758";
+import { watchRewardedAd } from "../platform/ads.js?v=758";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=758";
+import { gameAudio } from "../platform/audio.js?v=758";
+import { claimOfflineGrass } from "../systems/grass.js?v=758";
+import { showGrassReport } from "./grass-report.js?v=758";
 
 const OFFLINE_CSS = `
 .offline-card .off-lead{margin:0 0 10px;font-size:10.5px;line-height:1.5;color:var(--text-dim)}
@@ -98,7 +98,7 @@ export function showOfflineGrass(save, pending, opts = {}) {
       <button type="button" class="primary" data-off-claim>一键收取</button>
       <button type="button" class="ad" data-off-ad ${adLeftN > 0 ? "" : "disabled"}>${adLeftN > 0 ? "看广告双倍" : "今日双倍已用"}</button>
     </div>
-    <p class="offline-note">离线收益 2 XP/分钟，不设上限；广告双倍每天 1 次。${pending.canEvolve ? " 达到进化等级的精灵需要到详情页手动进化。" : ""}</p>`;
+    <p class="offline-note">离线收益 2 XP/分钟，单格最多累计 2 天；广告双倍每天 1 次。${pending.canEvolve ? " 达到进化等级的精灵需要到详情页手动进化。" : ""}</p>`;
 
   const close = () => wrap.remove();
 

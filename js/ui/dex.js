@@ -5,13 +5,13 @@
  *   - 筛选：全部 / 已获得 / 按系别（18 属性 chips，属性色，取引擎 getPokemon(types[0])）
  * 数据源 = 新存档 save.dex；快照 dex-data.js 提供中文名/位置/综合。
  */
-import { loadSave, writeSave } from "../storage.js?v=757";
-import { gameAudio } from "../platform/audio.js?v=757";
-import { getPokemon } from "../../engine/readable/play-core.js?v=757";
-import { rarityOf, RARITY_COLOR } from "../systems/build.js?v=757";
-import { openDetail } from "./detail.js?v=757";
-import { typeRewardRows, claimTypeReward } from "../systems/milestones.js?v=757";
-import { claimChapterReward, DEX_CHAPTER_REWARDS } from "../systems/dex-chapters.js?v=757";
+import { loadSave, writeSave } from "../storage.js?v=758";
+import { gameAudio } from "../platform/audio.js?v=758";
+import { getPokemon } from "../../engine/readable/play-core.js?v=758";
+import { rarityOf, RARITY_COLOR } from "../systems/build.js?v=758";
+import { openDetail } from "./detail.js?v=758";
+import { typeRewardRows, claimTypeReward } from "../systems/milestones.js?v=758";
+import { claimChapterReward, DEX_CHAPTER_REWARDS } from "../systems/dex-chapters.js?v=758";
 
 const ROWS = window.__PJ_DEX_ROWS || [];
 let curFilter = "all"; // "all" | "own" | "Type:Fire" ...
@@ -84,7 +84,7 @@ function cardHtml(r, owned, seen) {
     '<span class="dex-rar" style="--rc:' + RARITY_COLOR[rarity] + '">' + rarity + "</span>" +
     '<img loading="lazy" src="./sprites/' + dex + '.png" alt="' + name + '">' +
     '<div class="nm">' + name + "</div>" +
-    (has ? '<div class="info">' + r[2] + " · " + r[3] + "</div>" : "") +
+    (has ? '<div class="info">' + r[2] + " · " + (getPokemon(dex).ovr ?? r[3]) + "</div>" : "") +
     "</button>"
   );
 }

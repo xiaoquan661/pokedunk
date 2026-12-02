@@ -3,15 +3,15 @@
  * 布局移植旧 journey-ui 的 shopView/eggView 设计（卡片网格+价格胶囊+状态按钮），
  * 数据层走新 systems/shop.js 与 systems/egg.js。
  */
-import { loadSave, writeSave } from "../storage.js?v=757";
-import { shopList, shopBuy, shopAdClaim, PRICES, EGG_TIERS, BERRY_XP, shopAdRefresh, shopAdRefreshLeft, shopFreeRefresh, shopFreeRefreshLeft, shopCoinRefresh, COIN_REFRESH_PRICE } from "../systems/shop.js?v=757";
-import { eggList, eggHatch, eggStart, eggSpeedUp, eggAdInstant, eggBuySlot, eggAdSlot, eggItemSpeedUp, HATCH_ITEM, EGG_SLOT_PRICE } from "../systems/egg.js?v=757";
-import { rarityOf, RARITY_COLOR, ensureLineupSlots } from "../systems/build.js?v=757";
-import { watchRewardedAd } from "../platform/ads.js?v=757";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=757";
-import { playHatch, playAcquire } from "./anim.js?v=757";
-import { minAcquireLevel, syncAcquireLevel } from "../systems/acquire.js?v=757";
-import { ICON, coinInline } from "./icons.js?v=757";
+import { loadSave, writeSave } from "../storage.js?v=758";
+import { shopList, shopBuy, shopAdClaim, PRICES, EGG_TIERS, BERRY_XP, shopAdRefresh, shopAdRefreshLeft, shopFreeRefresh, shopFreeRefreshLeft, shopCoinRefresh, COIN_REFRESH_PRICE } from "../systems/shop.js?v=758";
+import { eggList, eggHatch, eggStart, eggSpeedUp, eggAdInstant, eggBuySlot, eggAdSlot, eggItemSpeedUp, HATCH_ITEM, EGG_SLOT_PRICE } from "../systems/egg.js?v=758";
+import { rarityOf, RARITY_COLOR, ensureLineupSlots } from "../systems/build.js?v=758";
+import { watchRewardedAd } from "../platform/ads.js?v=758";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=758";
+import { playHatch, playAcquire } from "./anim.js?v=758";
+import { minAcquireLevel, syncAcquireLevel } from "../systems/acquire.js?v=758";
+import { ICON, coinInline } from "./icons.js?v=758";
 
 const AD_EGG_INSTANT_MAX = 2;
 const monName = (dex) => {
@@ -77,22 +77,23 @@ export function renderShop(root) {
     <div class="shop-tools" style="gap:6px;flex-wrap:wrap"><button class="shop-ad${shopFreeRefreshLeft(save) > 0 ? " free" : ""}" id="shop-refresh"${shopFreeRefreshLeft(save) <= 0 && shopAdRefreshLeft(save) <= 0 ? " disabled" : ""}>${shopFreeRefreshLeft(save) > 0 ? "免费刷新货架（今日 1 次）" : shopAdRefreshLeft(save) > 0 ? "看广告刷新货架（今日剩 1 次）" : "今日刷新已用完"}</button><button class="shop-ad" id="shop-refresh-coin"${save.coins < COIN_REFRESH_PRICE ? " disabled" : ""}>${COIN_REFRESH_PRICE} 币刷新货架</button></div>
     <div class="shop-grid">
       ${items.map((it) => {
+        const poor = save.coins < it.price;
         if (it.type === "mon")
           return `<div class="shop-card${it.owned ? " off" : ""}">
             <img src="${sprite(it.dex)}" alt="">
             <div class="nm">${monName(it.dex)}</div>
             <div class="info">${coinInline}${it.price} · OVR ${it.ovr} · <i data-rar="${it.rarity}" style="font-style:normal;color:${RARITY_COLOR[it.rarity]}">${it.rarity}</i></div>
-            <button data-buy="${it.slot}"${it.owned ? " disabled" : ""}>${it.owned ? "已结缘" : "购买"}</button>
+            <button data-buy="${it.slot}"${it.owned || poor ? " disabled" : ""}>${it.owned ? "已结缘" : poor ? "金币不足" : "购买"}</button>
           </div>`;
         if (it.type === "ball") {
           return `<div class="shop-card"><span class="emoji">${ICON.pokeball}</span>
             <div class="nm">精灵球</div><div class="info">${coinInline}${it.price} · 路线野生收服用 · 持有 ${save.bag?.pokeBall || 0}</div>
-            <button data-buy="${it.slot}">购买</button></div>`;
+            <button data-buy="${it.slot}"${poor ? " disabled" : ""}>${poor ? "金币不足" : "购买"}</button></div>`;
         }
         if (it.type === "evo") {
           return `<div class="shop-card"><span class="emoji">${ICON[it.itemId] || ICON.stone}</span>
             <div class="nm">${it.name}</div><div class="info">${coinInline}${it.price} · ${it.desc || "进化道具"}</div>
-            <button data-buy="${it.slot}">购买</button></div>`;
+            <button data-buy="${it.slot}"${poor ? " disabled" : ""}>${poor ? "金币不足" : "购买"}</button></div>`;
         }
         if (it.type === "egg") {
           const t = EGG_TIERS[it.tier] || EGG_TIERS.normal;
@@ -102,19 +103,20 @@ export function renderShop(root) {
             return `<div class="shop-card${bothDone ? " off" : ""}"><span class="emoji">${eggIcon}</span>
               <div class="nm">${t.name}</div><div class="info">${coinInline}${it.price} · 孵化 ${fmtMs(t.hatchMs)} · 购买 ${it.buyBought}/${it.buyLimit} · 广告 ${it.bought}/${it.limit}</div>
               <div style="display:flex;gap:6px;width:100%">
-                <button data-buy="${it.slot}" style="flex:1;width:auto"${it.buySoldOut ? " disabled" : ""}>${it.buySoldOut ? "今日已购" : `购买 ${it.price} 币`}</button>
+                <button data-buy="${it.slot}" style="flex:1;width:auto"${it.buySoldOut || poor ? " disabled" : ""}>${it.buySoldOut ? "今日已购" : poor ? "金币不足" : `购买 ${it.price} 币`}</button>
                 <button data-ad="${it.slot}" style="flex:1;width:auto"${it.soldOut ? " disabled" : ""}>${it.soldOut ? "今日已领完" : "看广告领取"}</button>
               </div></div>`;
           }
           return `<div class="shop-card${it.soldOut ? " off" : ""}"><span class="emoji">${eggIcon}</span>
             <div class="nm">${t.name}</div><div class="info">${coinInline}${it.price} · 孵化 ${fmtMs(t.hatchMs)} · 限购${it.bought}/${it.limit}</div>
-            <button data-buy="${it.slot}"${it.soldOut ? " disabled" : ""}>${it.soldOut ? "今日已购完" : `购买（剩 ${it.left}）`}</button></div>`;
+            <button data-buy="${it.slot}"${it.soldOut || poor ? " disabled" : ""}>${it.soldOut ? "今日已购完" : poor ? "金币不足" : `购买（剩 ${it.left}）`}</button></div>`;
         }
         const premium = it.tier === "premium";
         const limitTxt = premium ? `限购 ${it.bought}/${it.limit}` : "不限购";
-        return `<div class="shop-card${premium && it.soldOut ? " off" : ""}"><span class="emoji">${premium ? ICON.berryPremium : ICON.berry}</span>
+        const berryOff = premium ? (it.soldOut || poor) : poor;
+        return `<div class="shop-card${berryOff ? " off" : ""}"><span class="emoji">${premium ? ICON.berryPremium : ICON.berry}</span>
           <div class="nm">${premium ? "高级树果" : "普通树果"}</div><div class="info">${coinInline}${it.price} · +${premium ? BERRY_XP.premium : BERRY_XP.normal} XP · ${limitTxt}</div>
-          <button data-buy="${it.slot}"${premium && it.soldOut ? " disabled" : ""}>${premium && it.soldOut ? "今日已购完" : premium ? `购买（剩 ${it.left}）` : "购买"}</button></div>`;
+          <button data-buy="${it.slot}"${berryOff ? " disabled" : ""}>${premium && it.soldOut ? "今日已购完" : poor ? "金币不足" : premium ? `购买（剩 ${it.left}）` : "购买"}</button></div>`;
       }).join("")}
     </div>`;
 
@@ -310,7 +312,7 @@ export function renderEgg(root) {
         const fresh = loadSave() || save;
         const r = eggBuySlot(fresh);
         if (!r.ok) return toast(r.error);
-        toast(`已解锁第 2 个孵蛋槽位（-${r.price} 币）`);
+        toast(`已解锁第 ${r.unlocked} 个孵蛋槽位（-${r.price} 币）`);
         renderEgg(root);
         return;
       }
@@ -327,7 +329,7 @@ export function renderEgg(root) {
         const fresh = loadSave() || save;
         const r = eggAdSlot(fresh);
         if (!r.ok) return toast(r.error);
-        toast("已解锁第 3 个孵蛋槽位");
+        toast(`已解锁第 ${r.unlocked} 个孵蛋槽位`);
         renderEgg(root);
         return;
       }

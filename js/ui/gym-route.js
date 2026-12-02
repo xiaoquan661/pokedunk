@@ -3,17 +3,18 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=757";
-import { routePlanFor } from "../journey/route-plan.js?v=757";
-import { regionOf } from "../journey/regions.js?v=757";
-import { wildRoutePool } from "../journey/wild.js?v=757";
-import { buildMyRoster } from "../journey/match-screen.js?v=757";
-import { pickGymRoster } from "../journey/gyms.js?v=757";
-import { starterPower, starterIds } from "../systems/build.js?v=757";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=757";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=757";
-import { ICON } from "./icons.js?v=757";
-import { loadSave } from "../storage.js?v=757";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=758";
+import { routePlanFor } from "../journey/route-plan.js?v=758";
+import { regionOf } from "../journey/regions.js?v=758";
+import { wildRoutePool } from "../journey/wild.js?v=758";
+import { buildMyRoster } from "../journey/match-screen.js?v=758";
+import { pickGymRoster } from "../journey/gyms.js?v=758";
+import { starterPower, starterIds } from "../systems/build.js?v=758";
+import { facilityState } from "../systems/badge-unlocks.js?v=758";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=758";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=758";
+import { ICON } from "./icons.js?v=758";
+import { loadSave } from "../storage.js?v=758";
 
 const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰", Fighting: "格斗", Poison: "毒", Ground: "地面", Flying: "飞行", Psychic: "超能力", Bug: "虫", Rock: "岩石", Ghost: "幽灵", Dragon: "龙", Dark: "恶", Steel: "钢", Fairy: "妖精" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "C" };
@@ -141,13 +142,14 @@ function matchupHtml(save, st, leadId = null) {
   const coach = save.coach?.name || "我";
 
   if (cur.kind === "rest") {
+    const chestCoins = 20 + (facilityState(save).wildBonus ? 10 : 0);
     return `<section class="route-chest">
       <div class="route-chest-ico">${ICON.chest}</div>
       <b class="route-chest-title">${esc(cur.title)}</b>
       <span class="route-chest-sub">开启获得基础奖励 · 看广告可领取双倍</span>
       <div class="route-chest-rewards">
         <div class="route-rest-item"><i>${ICON.berry}</i><b>普通树果 ×1</b></div>
-        <div class="route-rest-item"><i>${ICON.coin}</i><b>篮球币 +20</b></div>
+        <div class="route-rest-item"><i>${ICON.coin}</i><b>篮球币 +${chestCoins}</b></div>
       </div>
     </section>`;
   }

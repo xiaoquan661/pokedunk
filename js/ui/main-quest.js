@@ -3,16 +3,16 @@
  * 视觉结构：当前目标大卡 → 8 馆节点轴 → 接下来 → 底部固定操作栏。
  * 目标：玩家不滚动也能回答「我在哪 / 下一步做什么 / 奖励是什么」。
  */
-import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=757";
-import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=757";
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=757";
-import { wildRoutePool } from "../journey/wild.js?v=757";
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=757";
-import { loadSave, writeSave } from "../storage.js?v=757";
-import { starterPower } from "../systems/build.js?v=757";
-import { leagueSummary } from "../journey/league.js?v=757";
-import { badgesForRegion, badgeMedal } from "./badges.js?v=757";
-import { ICON } from "./icons.js?v=757";
+import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=758";
+import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=758";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=758";
+import { wildRoutePool } from "../journey/wild.js?v=758";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=758";
+import { loadSave, writeSave } from "../storage.js?v=758";
+import { starterPower } from "../systems/build.js?v=758";
+import { leagueSummary } from "../journey/league.js?v=758";
+import { badgesForRegion, badgeMedal } from "./badges.js?v=758";
+import { ICON } from "./icons.js?v=758";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -89,7 +89,7 @@ function gymSheetHtml(save, idx, route) {
         <div class="mq-sheet-label"><b>可获得</b></div>
         <ul class="mq-loot">
           <li>徽章：${esc(gb.badgeCn)}</li>
-          <li>路线宝箱：普通树果 ×1 · 篮球币 +20（看广告可双倍）</li>
+          <li>路线宝箱：普通树果 ×1 · 篮球币 +20（3 徽章后 +30，看广告可双倍）</li>
           <li>${unlock ? `胜利解锁：${esc(unlock)}` : "8 徽章后解锁四天王"}</li>
           <li>战斗掉落：树果 / 训练药剂 / 孵蛋加速券</li>
         </ul>

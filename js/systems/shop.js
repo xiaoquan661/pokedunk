@@ -6,13 +6,13 @@
  * S15：精灵 4→6 格，普通蛋 3 个/天、高级蛋 2 个/天；精灵按种族 OVR 分档 100/150/220/300/400；普通蛋 50/20min；高级蛋 160/2h/必稀有；
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=757";
-import { addMon, hasDex, writeSave } from "../storage.js?v=757";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=757";
-import { facilityState } from "./badge-unlocks.js?v=757";
-import { minAcquireLevel } from "./acquire.js?v=757";
-import { levelCapOf } from "../journey/regions.js?v=757";
-import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=757";
+import { getPokemon } from "../../engine/data/pokemon.js?v=758";
+import { addMon, hasDex, writeSave } from "../storage.js?v=758";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=758";
+import { facilityState } from "./badge-unlocks.js?v=758";
+import { minAcquireLevel } from "./acquire.js?v=758";
+import { levelCapOf } from "../journey/regions.js?v=758";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=758";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -51,7 +51,7 @@ export function monPrice(dex) {
   if (ovr < 60) return 300;
   if (ovr < 70) return 500;
   if (ovr < 80) return 800;
-  if (ovr < 90) return 1200;
+  if (ovr < 84) return 1200;
   return 1800;
 }
 
@@ -114,7 +114,7 @@ function spawnWeight(dex) {
   if (ovr < 60) return 4;
   if (ovr < 70) return 3;
   if (ovr < 80) return 2;
-  if (ovr < 90) return 1;
+  if (ovr < 84) return 1;
   return 0.5;
 }
 /** 按权重抽一只，排除已抽出 */
@@ -194,7 +194,7 @@ function rollShop(save) {
   const day = todayStr();
   const sameDay = save.shop?.date === day;
   const bought = sameDay ? { ...emptyBought(), ...(save.shop.bought || {}) } : emptyBought();
-  save.shop = { date: day, genV: 8, slots: items, soldFlags: {}, adDay: save.shop?.adDay || null, freeDay: save.shop?.freeDay || null, bought };
+  save.shop = { date: day, genV: 9, slots: items, soldFlags: {}, adDay: save.shop?.adDay || null, freeDay: save.shop?.freeDay || null, bought };
 }
 
 /** 懒刷新：跨天重摇货架（写回 save.shop） */
@@ -203,7 +203,7 @@ function shopEnsure(save) {
   const hasPremium = slots.some((it) => it.t === "egg" && it.tier === "premium");
   const hasBall = slots.some((it) => it.t === "ball");
   const hasLegendMon = slots.some((it) => it.t === "mon" && LEGENDARY_DEX.has(it.dex));
-  if (save.shop && save.shop.date === todayStr() && save.shop.genV === 8 && hasPremium && hasBall && !hasLegendMon) {
+  if (save.shop && save.shop.date === todayStr() && save.shop.genV === 9 && hasPremium && hasBall && !hasLegendMon) {
     save.shop.bought = { ...emptyBought(), ...(save.shop.bought || {}) };
     return;
   }
