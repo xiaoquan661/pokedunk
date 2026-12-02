@@ -6,13 +6,13 @@
  * S15：精灵 4→6 格，普通蛋 3 个/天、高级蛋 2 个/天；精灵按种族 OVR 分档 100/150/220/300/400；普通蛋 50/20min；高级蛋 160/2h/必稀有；
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=751";
-import { addMon, hasDex, writeSave } from "../storage.js?v=751";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=751";
-import { facilityState } from "./badge-unlocks.js?v=751";
-import { minAcquireLevel } from "./acquire.js?v=751";
-import { levelCapOf } from "../journey/regions.js?v=751";
-import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=751";
+import { getPokemon } from "../../engine/data/pokemon.js?v=752";
+import { addMon, hasDex, writeSave } from "../storage.js?v=752";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=752";
+import { facilityState } from "./badge-unlocks.js?v=752";
+import { minAcquireLevel } from "./acquire.js?v=752";
+import { levelCapOf } from "../journey/regions.js?v=752";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=752";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -91,6 +91,20 @@ export function rollEggDex(save, tier) {
   if (!pool.length && wantRare) pool = all.filter((r) => rarityOf(r[0]) === "稀有");
   if (!pool.length) pool = base.length ? base : [[25, "皮皮"]];
   return pool[Math.floor(Math.random() * pool.length)][0];
+}
+
+/**
+ * 待孵栏内避免同种蛋重复：优先用货架预定的 dex（首颗，防改时间刷稀有），
+ * 若该 dex 已在待孵栏里，则重新抽一只未在栏内的。
+ */
+function eggDexForStock(save, tier, preferred) {
+  const used = new Set((save.eggs?.stock || []).map((e) => e.dex));
+  if (preferred != null && !used.has(preferred)) return preferred;
+  for (let i = 0; i < 24; i++) {
+    const d = rollEggDex(save, tier);
+    if (!used.has(d)) return d;
+  }
+  return rollEggDex(save, tier);
 }
 
 /** 精灵出现权重：低 OVR 更常见，高 OVR 稀有 */
@@ -339,8 +353,8 @@ export function shopBuy(save, slot) {
     const tier = premiumEgg ? "premium" : "normal";
     save.coins -= it.price;
     save.shop.bought[key] = bought + 1;
-    // 货架生成时已按概率定 dex（S3 防改时间刷稀有）；先进入待孵栏
-    save.eggs.stock.push({ eggTier: tier, dex: it.dex ?? rollEggDex(save, tier) });
+    // 首颗沿用货架预定 dex（S3 防改时间刷稀有）；待孵栏已有同种时重抽，避免连买重复
+    save.eggs.stock.push({ eggTier: tier, dex: eggDexForStock(save, tier, it.dex) });
     return { ok: true, kind: "egg", tier, stock: save.eggs.stock.length, left: SHOP_LIMITS[key] - bought - 1 };
   }
 
@@ -374,7 +388,7 @@ export function shopAdClaim(save, slot) {
   save.shop.bought[key] = bought + 1;
   const tier = "premium";
   save.eggs.stock ||= [];
-  save.eggs.stock.push({ eggTier: tier, dex: it.dex ?? rollEggDex(save, tier) });
+  save.eggs.stock.push({ eggTier: tier, dex: eggDexForStock(save, tier, it.dex) });
   return { ok: true, kind: "egg", tier, stock: save.eggs.stock.length, left: limit - bought - 1 };
 }
 
