@@ -5,21 +5,21 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=774";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=775";
 import {
   STAT_KEYS, growthStats, monPower, versatility, rarityOf, RARITY_COLOR, posMult,
   recommendedPositions, reassignAfterEvolution,
-} from "../systems/build.js?v=774";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=774";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=774";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=774";
-import { BERRY_XP } from "../systems/shop.js?v=774";
-import { bumpDaily } from "./earn.js?v=774";
-import { playEvolve } from "./anim.js?v=774";
-import { ICON } from "./icons.js?v=774";
-import { starCapOf, starUpInfo, starUp } from "../systems/stars.js?v=774";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=774";
-import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=774";
+} from "../systems/build.js?v=775";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=775";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=775";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=775";
+import { BERRY_XP } from "../systems/shop.js?v=775";
+import { bumpDaily } from "./earn.js?v=775";
+import { playEvolve } from "./anim.js?v=775";
+import { ICON } from "./icons.js?v=775";
+import { starCapOf, starUpInfo, starUp } from "../systems/stars.js?v=775";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=775";
+import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=775";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
