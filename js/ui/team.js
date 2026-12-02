@@ -4,15 +4,15 @@
  * 固定 5 人首发 + 3 套阵容切换 → 一键布阵/仓库管理。
  * 调动规则走 storage.moveMon：每套阵容最多 5 人。
  */
-import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=791";
-import { moveMon, writeSave, loadSave } from "../storage.js?v=791";
-import { openDetail } from "./detail.js?v=791";
-import { ICON } from "./icons.js?v=791";
+import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=793";
+import { moveMon, writeSave, loadSave } from "../storage.js?v=793";
+import { openDetail } from "./detail.js?v=793";
+import { ICON } from "./icons.js?v=793";
 import {
   autoLineup as buildAutoLineup, mainOVR, monPower, bondMultipliers,
   activeBonds, ensureLineupSlots, ensureSquads, recommendedPositions, rarityOf, RARITY_COLOR,
-  assignStarterSlot, starterIds, syncActiveSquad, switchSquad, SQUAD_COUNT,
-} from "../systems/build.js?v=791";
+  assignStarterSlot, starterIds, syncActiveSquad, switchSquad, SQUAD_COUNT, isOnGrass,
+} from "../systems/build.js?v=793";
 
 const POS_CN = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
 /** 中文名（引擎 getPokemon().name 可能仍是英文，页面其它地方依赖 zh 观察器） */
@@ -372,15 +372,16 @@ function renderBoxMgr(page, save) {
     const b = getPokemon(m.dex);
     const color = TYPE_COLORS[typeOf(m)] || "#a8a77a";
     const rarity = rarityOf(m.dex);
+    const grass = isOnGrass(save, id);
     return `<div class="box-row">
       <button class="box-main" data-open="${id}" style="--tc:${color}">
         <img src="./sprites/${m.dex}.png" alt="" loading="lazy" decoding="async">
         <span class="box-meta">
           <b>${b.name}</b>
-          <small>Lv.${m.level} · ★${m.star || 1} · OVR ${mainOVR(m)} · <i class="box-rar" style="--rc:${RARITY_COLOR[rarity]}">${rarity}</i> · 推荐 ${recommendedPositions(m).join("/")}</small>
+          <small>Lv.${m.level} · ★${m.star || 1} · OVR ${mainOVR(m)} · <i class="box-rar" style="--rc:${RARITY_COLOR[rarity]}">${rarity}</i> · ${grass ? "草地挂机中" : `推荐 ${recommendedPositions(m).join("/")}`}</small>
         </span>
       </button>
-      <button class="box-in" data-in="${id}">${full ? "换入队伍" : "调入队伍"}</button>
+      <button class="box-in" data-in="${id}" ${grass ? "disabled" : ""}>${grass ? "草地挂机中" : full ? "换入队伍" : "调入队伍"}</button>
     </div>`;
   };
   page.innerHTML = `

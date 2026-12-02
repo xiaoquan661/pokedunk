@@ -4,19 +4,19 @@
  *   培养强化：给精灵分配训练点（自由点 / 返还点 / 购买点）+ 一键推荐 + 广告 +10（单只上限 60）+ 重置
  * 两个功能已拆成精灵 Tab 下的独立二级页，不再共用页内分段 Tab。
  */
-import { loadSave, writeSave } from "../storage.js?v=791";
-import { gameAudio } from "../platform/audio.js?v=791";
-import { watchRewardedAd } from "../platform/ads.js?v=791";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=791";
-import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=791";
+import { loadSave, writeSave } from "../storage.js?v=793";
+import { gameAudio } from "../platform/audio.js?v=793";
+import { watchRewardedAd } from "../platform/ads.js?v=793";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=793";
+import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=793";
 import {
   STAT_KEYS, STAT_ZH, growthStats, monPower, trainCaps, trainPrice, trainStat, resetTrain,
-  ITEM_TYPES, itemCount, useItem,
-} from "../systems/build.js?v=791";
+  ITEM_TYPES, itemCount, useItem, ownedMonIds,
+} from "../systems/build.js?v=793";
 import {
   grassState, grassCandidates, placeOnGrass, collectGrass, removeFromGrass, isStarter,
-} from "../systems/grass.js?v=791";
-import { openDetail } from "./detail.js?v=791";
+} from "../systems/grass.js?v=793";
+import { openDetail } from "./detail.js?v=793";
 
 const AD_TRAIN_MAX = 3;
 const AD_TRAIN_POINTS = 10;
@@ -728,7 +728,7 @@ export function renderTrain(page, save, mode = "grass") {
   }
 
   function drawTrain() {
-    const mons = [...(save.team || []), ...(save.box || [])].filter((id) => save.mons[id]);
+    const mons = ownedMonIds(save);
     if (!mons.length) return `<div class="tn-empty">还没有精灵可以训练。</div>`;
     if (ui.selMon == null || !save.mons[ui.selMon]) ui.selMon = mons[0];
     const m = save.mons[ui.selMon];
@@ -746,7 +746,7 @@ export function renderTrain(page, save, mode = "grass") {
     };
     const picker = !ui.pickOpen ? "" : `<div class="tn-picker">
       ${teamIds.length ? `<div class="tn-pk-grp">队伍 · ${teamIds.length}</div><div class="tn-pk-grid">${teamIds.map(pickBtn).join("")}</div>` : ""}
-      ${boxIds.length ? `<div class="tn-pk-grp">仓库 · ${boxIds.length}</div><div class="tn-pk-grid">${boxIds.map(pickBtn).join("")}</div>` : ""}
+      ${boxIds.length ? `<div class="tn-pk-grp">仓库 / 其他阵容 · ${boxIds.length}</div><div class="tn-pk-grid">${boxIds.map(pickBtn).join("")}</div>` : ""}
     </div>`;
     const b = getPokemon(m.dex);
     const caps = trainCaps(m, save);
@@ -817,7 +817,7 @@ export function renderTrain(page, save, mode = "grass") {
     save = loadSave() || save;
     const grass = ui.tab === "grass";
     page.innerHTML = `
-      <div class="page-head"><h2>${grass ? "草地" : "培养强化"}</h2><span class="count">${team.length + save.box.length} 只</span></div>
+      <div class="page-head"><h2>${grass ? "草地" : "培养强化"}</h2><span class="count">${ownedMonIds(save).length} 只</span></div>
       <p class="page-sub">${grass ? "把精灵放上草地挂机升级 · 2 经验/分钟 · 最多存 2 天" : "训练加点与药剂强化"}</p>
       ${grass ? drawGrass() : drawTrain()}
     `;

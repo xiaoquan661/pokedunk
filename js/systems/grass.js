@@ -6,12 +6,12 @@
  *   - 上线时自动结算离线收益并弹窗汇报；页面上可随时手动领取
  * 存档：save.grass = { slots: [null | { monId, dex, lastTs, bankXp }], seenAt }
  */
-import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=791";
-import { grantXp } from "./xp.js?v=791";
-import { xpToNext } from "../../engine/growth.js?v=791";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=791";
-import { starterIds, ensureLineupSlots, syncActiveSquad } from "./build.js?v=791";
-import { starCapOf } from "./stars.js?v=791";
+import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=793";
+import { grantXp } from "./xp.js?v=793";
+import { xpToNext } from "../../engine/growth.js?v=793";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=793";
+import { starterIds, ensureLineupSlots, syncActiveSquad, ownedMonIds } from "./build.js?v=793";
+import { starCapOf } from "./stars.js?v=793";
 
 export { GRASS_SLOTS };
 
@@ -65,7 +65,7 @@ export function isStarter(save, monId) {
 
 /** 可放上草地的精灵：拥有的全部精灵（队伍 + 仓库），排除已在草地上的 */
 export function grassCandidates(save) {
-  const ids = [...(save.team || []), ...(save.box || [])];
+  const ids = ownedMonIds(save);
   const onGrass = new Set(ensureGrass(save).slots.filter(Boolean).map((s) => s.monId));
   return ids.filter((id) => save.mons?.[id] && !onGrass.has(id));
 }

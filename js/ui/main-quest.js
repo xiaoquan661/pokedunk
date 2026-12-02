@@ -3,16 +3,16 @@
  * 视觉结构：当前目标大卡 → 8 馆节点轴 → 接下来 → 底部固定操作栏。
  * 目标：玩家不滚动也能回答「我在哪 / 下一步做什么 / 奖励是什么」。
  */
-import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=791";
-import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=791";
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=791";
-import { wildRoutePool } from "../journey/wild.js?v=791";
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=791";
-import { loadSave, writeSave } from "../storage.js?v=791";
-import { starterPower } from "../systems/build.js?v=791";
-import { leagueSummary } from "../journey/league.js?v=791";
-import { badgesForRegion, badgeMedal } from "./badges.js?v=791";
-import { ICON } from "./icons.js?v=791";
+import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=793";
+import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=793";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=793";
+import { wildRoutePool } from "../journey/wild.js?v=793";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=793";
+import { loadSave, writeSave } from "../storage.js?v=793";
+import { starterPower } from "../systems/build.js?v=793";
+import { leagueSummary } from "../journey/league.js?v=793";
+import { badgesForRegion, badgeMedal } from "./badges.js?v=793";
+import { ICON } from "./icons.js?v=793";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

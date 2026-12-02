@@ -5,10 +5,10 @@
  * 位置：推荐位置 pos + 适配度 fit + 越位倍率 0.90~1.00；save.assign 存实际位置
  * 羁绊：首发 5 人，最多 3 条（通用/属性/防守/进攻/经济 各取 1）
  */
-import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=791";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=791";
-import { facilityState } from "./badge-unlocks.js?v=791";
-import { ensureMonStar } from "./stars.js?v=791";
+import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=793";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=793";
+import { facilityState } from "./badge-unlocks.js?v=793";
+import { ensureMonStar } from "./stars.js?v=793";
 export { POSITION_ORDER };
 
 export const STAT_KEYS = ["spd", "sht", "ins", "pas", "def", "blk", "reb", "hnd"];
@@ -398,9 +398,20 @@ export function ensureSquads(save) {
   const active = list[save.squadIndex];
   save.team = active.ids.slice();
   save.assign = { ...active.assign };
-  save.box = save.box.filter((id) => !save.team.includes(id));
+  // 仓库只保留未编入任何阵容的精灵；其他阵容成员留在各自阵容里
+  const assigned = new Set(list.flatMap((sq) => sq.ids));
+  save.box = save.box.filter((id) => save.mons?.[id] && !assigned.has(Number(id)));
+  for (const raw of Object.keys(save.mons || {})) {
+    const id = Number(raw);
+    if (!assigned.has(id) && !save.box.includes(id)) save.box.push(id);
+  }
   if (save.benched) save.benched = {};
   return list;
+}
+
+/** 拥有的全部精灵 id（含其他未启用阵容），用于训练/草地/野生等非出战场景 */
+export function ownedMonIds(save) {
+  return Object.keys(save.mons || {}).map(Number).filter((id) => save.mons[id]);
 }
 
 /** 把当前 save.team/assign 写回当前阵容 */
@@ -422,10 +433,7 @@ export function switchSquad(save, index) {
   const grass = grassIdSet(save);
   const ids = (target.ids || []).filter((id) => save.mons?.[id] && !grass.has(Number(id))).slice(0, 5);
   save.box ||= [];
-  for (const id of save.team || []) {
-    if (ids.includes(id) || !save.mons?.[id] || save.box.includes(id)) continue;
-    save.box.push(id);
-  }
+  // 当前阵容成员已经留在原阵容配置里，不再倒进仓库
   save.box = save.box.filter((id) => !ids.includes(id));
   save.squadIndex = idx;
   save.team = ids;

@@ -4,17 +4,17 @@
  * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了可由玩家决定是否用精灵球收服。
  * 不推进主线、不计生涯战绩；野球场独立入口已关闭，路线野生为主入口。
  */
-import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=791";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass } from "../systems/build.js?v=791";
-import { addMon, hasDex } from "../storage.js?v=791";
-import { grantXp } from "../systems/xp.js?v=791";
-import { bumpDaily } from "../ui/earn.js?v=791";
-import { ACHV } from "../systems/achv.js?v=791";
-import { bumpRepMission } from "../systems/reputation.js?v=791";
-import { facilityState } from "../systems/badge-unlocks.js?v=791";
-import { regionOf, levelCapOf } from "./regions.js?v=791";
-import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=791";
-import { minAcquireLevel } from "../systems/acquire.js?v=791";
+import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=793";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass, ownedMonIds } from "../systems/build.js?v=793";
+import { addMon, hasDex } from "../storage.js?v=793";
+import { grantXp } from "../systems/xp.js?v=793";
+import { bumpDaily } from "../ui/earn.js?v=793";
+import { ACHV } from "../systems/achv.js?v=793";
+import { bumpRepMission } from "../systems/reputation.js?v=793";
+import { facilityState } from "../systems/badge-unlocks.js?v=793";
+import { regionOf, levelCapOf } from "./regions.js?v=793";
+import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=793";
+import { minAcquireLevel } from "../systems/acquire.js?v=793";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;
@@ -105,8 +105,7 @@ export function wildRouteUnlocked(save, route) {
 
 /** 可出战的精灵：队伍 + 仓库，排除草地挂机中的 */
 export function wildEligibleMons(save) {
-  const ids = [...new Set([...(save.team || []), ...(save.box || [])])];
-  return ids.filter((id) => save.mons?.[id] && !isOnGrass(save, id));
+  return ownedMonIds(save).filter((id) => !isOnGrass(save, id));
 }
 
 /** 把野生精灵校准到当前路线的目标 OVR，而不是按等级无脑加全属性 */

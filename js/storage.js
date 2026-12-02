@@ -31,17 +31,17 @@
  *   moveMon(save, id, to)       → 调动（team⇄box，校验边界）
  *   resetSave()                 → 重开（覆盖确认由 UI 负责，这里只管清键）
  */
-import { getPokemon } from "../engine/data/pokemon.js?v=791";
-import { EVOLUTIONS } from "../engine/data/evolutions.js?v=791";
-import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=791";
-import { calcOVR } from "../engine/readable/play-core.js?v=791";
-import { ensureSeason } from "./journey/season.js?v=791";
-import { ensureMainline } from "./journey/regions.js?v=791";
-import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=791";
-import { ensureMonBuild, ensureLineupSlots, ensureSquads, syncActiveSquad, LEGENDARY_DEX } from "./systems/build.js?v=791";
-import { minAcquireLevel } from "./systems/acquire.js?v=791";
-import { minStarForLevel } from "./systems/stars.js?v=791";
-import { ensureNickname } from "./systems/profile.js?v=791";
+import { getPokemon } from "../engine/data/pokemon.js?v=793";
+import { EVOLUTIONS } from "../engine/data/evolutions.js?v=793";
+import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=793";
+import { calcOVR } from "../engine/readable/play-core.js?v=793";
+import { ensureSeason } from "./journey/season.js?v=793";
+import { ensureMainline } from "./journey/regions.js?v=793";
+import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=793";
+import { ensureMonBuild, ensureLineupSlots, ensureSquads, syncActiveSquad, isOnGrass, LEGENDARY_DEX } from "./systems/build.js?v=793";
+import { minAcquireLevel } from "./systems/acquire.js?v=793";
+import { minStarForLevel } from "./systems/stars.js?v=793";
+import { ensureNickname } from "./systems/profile.js?v=793";
 
 export const SAVE_KEY = "pokedunk.save.v1";
 export const BACKUP_KEY = "pokedunk.save.bak";
@@ -289,6 +289,7 @@ export function moveMon(save, id, to) {
 
   if (to === "team") {
     if (inTeam >= 0) return { ok: true }; // 已在队伍
+    if (isOnGrass(save, id)) return { ok: false, error: "这只精灵正在草地挂机，请先在草地收回" };
     if (save.team.length >= 5) return { ok: false, error: "首发已满 5 人，请先在队伍页替换" };
     save.box.splice(inBox, 1);
     save.team.push(id);
