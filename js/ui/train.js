@@ -4,19 +4,19 @@
  *   培养强化：给精灵分配训练点（自由点 / 返还点 / 购买点）+ 一键推荐 + 广告 +10（单只上限 60）+ 重置
  * 两个功能已拆成精灵 Tab 下的独立二级页，不再共用页内分段 Tab。
  */
-import { loadSave, writeSave } from "../storage.js?v=779";
-import { gameAudio } from "../platform/audio.js?v=779";
-import { watchRewardedAd } from "../platform/ads.js?v=779";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=779";
-import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=779";
+import { loadSave, writeSave } from "../storage.js?v=781";
+import { gameAudio } from "../platform/audio.js?v=781";
+import { watchRewardedAd } from "../platform/ads.js?v=781";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=781";
+import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=781";
 import {
   STAT_KEYS, STAT_ZH, growthStats, monPower, trainCaps, trainPrice, trainStat, resetTrain,
   ITEM_TYPES, itemCount, useItem,
-} from "../systems/build.js?v=779";
+} from "../systems/build.js?v=781";
 import {
   grassState, grassCandidates, placeOnGrass, collectGrass, removeFromGrass, isStarter,
-} from "../systems/grass.js?v=779";
-import { openDetail } from "./detail.js?v=779";
+} from "../systems/grass.js?v=781";
+import { openDetail } from "./detail.js?v=781";
 
 const AD_TRAIN_MAX = 3;
 const AD_TRAIN_POINTS = 10;
@@ -25,7 +25,7 @@ const POS_CN = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中
 
 const CSS = `
 /* —— 草坪场景 —— */
-.gs-field{position:relative;height:196px;border-radius:10px;overflow:hidden;border:1px solid rgba(103,196,120,.4);background:#0d2418}
+.gs-field{position:relative;height:210px;border-radius:10px;overflow:hidden;border:1px solid rgba(103,196,120,.4);background:#0d2418}
 .gs-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .gs-cloud-g{animation:gsCloudMove 26s linear infinite}
 .gs-cloud-g.c2{animation-duration:34s;animation-delay:-8s}
@@ -35,21 +35,21 @@ const CSS = `
 .gs-blade:nth-child(3n){animation-delay:1.2s}
 .gs-blade:nth-child(5n){animation-delay:1.8s}
 .gs-sun-glow{animation:gsSunPulse 5s ease-in-out infinite}
-.gs-spot{position:absolute;bottom:14px;width:112px;margin-left:-56px;display:flex;flex-direction:column;align-items:center;gap:2px;
+.gs-spot{position:absolute;bottom:14px;width:128px;margin-left:-64px;display:flex;flex-direction:column;align-items:center;gap:2px;
   touch-action:none;user-select:none;cursor:grab}
 .gs-spot.dragging{opacity:.35}
 .gs-field.drop{border-color:var(--gold);box-shadow:inset 0 0 0 2px rgba(245,197,66,.5)}
 .gs-spot.s0{left:21%}
 .gs-spot.s1{left:50%}
 .gs-spot.s2{left:79%}
-.gs-spot .gs-chip{font:700 9px var(--sport);color:#eaf7ee;background:rgba(6,20,12,.62);
+.gs-spot .gs-chip{font:700 10px var(--sport);color:#eaf7ee;background:rgba(6,20,12,.62);
   border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:1px 6px;white-space:nowrap;
-  max-width:108px;overflow:hidden;text-overflow:ellipsis}
+  max-width:124px;overflow:hidden;text-overflow:ellipsis}
 .gs-spot .gs-chip em{font-style:normal;color:#9fe0b0;font-variant-numeric:tabular-nums}
 .gs-spot .gs-chip.full em{color:var(--gold)}
-.gs-spot .gs-shadow{position:absolute;bottom:0;left:50%;width:44px;height:8px;margin-left:-22px;border-radius:50%;
-  background:rgba(0,0,0,.42);filter:blur(1px)}
-.gs-mon{width:60px;height:60px;object-fit:contain;image-rendering:pixelated;cursor:pointer;
+.gs-spot .gs-shadow{position:absolute;bottom:0;left:50%;width:88px;height:12px;margin-left:-44px;border-radius:50%;
+  background:rgba(0,0,0,.42);filter:blur(1.4px)}
+.gs-mon{width:120px;height:120px;object-fit:contain;image-rendering:pixelated;cursor:pointer;
   filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));
   animation:gsWalk 5.4s ease-in-out infinite alternate,gsBob 1.25s ease-in-out infinite}
 .gs-spot.s1 .gs-mon{animation-duration:6.4s,1.45s;animation-delay:-1.4s}
@@ -158,10 +158,18 @@ const CSS = `
 .gs-spore:nth-of-type(5){animation-delay:-2.4s}
 @keyframes gsSporeFloat{0%{opacity:0;transform:translate(0,4px)}25%{opacity:.85}
   60%{opacity:.7;transform:translate(7px,-10px)}100%{opacity:0;transform:translate(14px,-20px)}}
+.gs-star{animation:gsTwinkle 3.6s ease-in-out infinite}
+.gs-star:nth-of-type(3n){animation-delay:-1.2s}
+.gs-star:nth-of-type(4n){animation-delay:-2.4s}
+@keyframes gsTwinkle{0%,100%{opacity:.2}50%{opacity:.95}}
+.gs-ray{animation:gsRayPulse 7s ease-in-out infinite alternate;transform-origin:top center}
+@keyframes gsRayPulse{0%{opacity:.12}100%{opacity:.4}}
+.gs-bird{animation:gsBirdDrift 18s linear infinite}
+@keyframes gsBirdDrift{0%{transform:translate(0,0)}50%{transform:translate(24px,-6px)}100%{transform:translate(48px,0)}}
 @keyframes gsWalk{0%{transform:translateX(-10px)}100%{transform:translateX(10px)}}
 @keyframes gsBob{0%,100%{margin-bottom:0}50%{margin-bottom:3px}}
 @media (prefers-reduced-motion:reduce){
-  .gs-mon,.gs-cloud-g,.gs-blade,.gs-sun-glow,.gs-firefly,.gs-wind,.gs-spore{animation:none}
+  .gs-mon,.gs-cloud-g,.gs-blade,.gs-sun-glow,.gs-firefly,.gs-wind,.gs-spore,.gs-star,.gs-ray,.gs-bird{animation:none}
 }
 `;
 
@@ -205,14 +213,29 @@ const gsBladeLayer = (count, from, to, baseY, hMin, hMax, lean, fill, op) => {
 };
 
 const gsTree = (x, y, s, fill) => `<g fill="${fill}">
-    <path d="M${x} ${y} L${x - 7 * s} ${y} L${x} ${y - 13 * s} Z"/>
-    <path d="M${x} ${y - 8 * s} L${x - 5.6 * s} ${y - 8 * s} L${x} ${y - 19 * s} Z"/>
-    <path d="M${x} ${y - 15 * s} L${x - 4.2 * s} ${y - 15 * s} L${x} ${y - 24.5 * s} Z"/>
+    <path d="M${x - 0.8 * s} ${y} L${x + 0.8 * s} ${y} L${x + 0.45 * s} ${y - 8 * s} L${x - 0.45 * s} ${y - 8 * s} Z" opacity=".92"/>
+    <ellipse cx="${x}" cy="${y - 12 * s}" rx="${7 * s}" ry="${5.4 * s}"/>
+    <ellipse cx="${x - 4.4 * s}" cy="${y - 9.4 * s}" rx="${4.6 * s}" ry="${3.9 * s}"/>
+    <ellipse cx="${x + 4.2 * s}" cy="${y - 9.8 * s}" rx="${4.3 * s}" ry="${3.7 * s}"/>
+    <ellipse cx="${x + 1 * s}" cy="${y - 15.6 * s}" rx="${4.5 * s}" ry="${3.6 * s}"/>
   </g>`;
 
-const gsFlower = (x, y, c) =>
-  `<g><path d="M${x} ${y} v-4.5" stroke="#4d9159" stroke-width="1"/>` +
-  `<circle cx="${x}" cy="${y - 4.8}" r="1.8" fill="${c}"/><circle cx="${x}" cy="${y - 4.8}" r="0.6" fill="#fff6cf"/></g>`;
+const gsFir = (x, y, s, fill) => `<g fill="${fill}">
+    <path d="M${x} ${y} l${-2.2 * s} 0 l${2.2 * s} ${-6 * s} l${2.2 * s} ${6 * s} Z"/>
+    <path d="M${x} ${y - 4 * s} l${-2.8 * s} 0 l${2.8 * s} ${-7.4 * s} l${2.8 * s} ${7.4 * s} Z"/>
+    <path d="M${x} ${y - 8.6 * s} l${-3.4 * s} 0 l${3.4 * s} ${-8.4 * s} l${3.4 * s} ${8.4 * s} Z"/>
+    <rect x="${x - 0.6 * s}" y="${y - 1.2 * s}" width="${1.2 * s}" height="${3.4 * s}"/>
+  </g>`;
+
+const gsFlower = (x, y, c, s = 1) => {
+  const r = 1.7 * s;
+  const petals = [0, 72, 144, 216, 288].map((a) => {
+    const rad = (a * Math.PI) / 180;
+    return `<circle cx="${(x + Math.cos(rad) * r * 1.15).toFixed(1)}" cy="${(y - 4.8 * s + Math.sin(rad) * r * 1.15).toFixed(1)}" r="${(r * 0.8).toFixed(2)}" fill="${c}"/>`;
+  }).join("");
+  return `<g><path d="M${x} ${y} v${(-4.5 * s).toFixed(1)}" stroke="#4d9159" stroke-width="${(1 * s).toFixed(2)}"/>` +
+    `${petals}<circle cx="${x}" cy="${(y - 4.8 * s).toFixed(1)}" r="${(r * 0.5).toFixed(2)}" fill="#fff6cf"/></g>`;
+};
 
 /* —— 随真实时间变化的天色 —— */
 const rgb = (color) => {
@@ -242,8 +265,8 @@ const colorAt = (stops, hour) => {
 
 // 0 点 / 黎明 / 上午 / 正午 / 下午 / 黄昏 / 入夜 / 深夜 / 24 点
 const SKY_TOP = [[0,"#050a18"],[4.5,"#081528"],[6,"#243a5c"],[7.5,"#2f6d94"],[12,"#3b86b4"],[16.5,"#3f6f96"],[19,"#3c3a58"],[21,"#13223a"],[24,"#050a18"]];
-const SKY_MID = [[0,"#0a1826"],[4.5,"#133044"],[6,"#6b4a5e"],[7.5,"#7fb4c4"],[12,"#a3d2d6"],[16.5,"#93a8b8"],[19,"#a46452"],[21,"#1b2c3c"],[24,"#0a1826"]];
-const SKY_LOW = [[0,"#0d1f2e"],[4.5,"#1b3a48"],[6,"#d98756"],[7.5,"#a8d2c4"],[12,"#cfe6cf"],[16.5,"#c0b49a"],[19,"#c07a50"],[21,"#26343e"],[24,"#0d1f2e"]];
+const SKY_MID = [[0,"#0a1826"],[4.5,"#133044"],[6,"#6b4a5e"],[7.5,"#6aa7bd"],[12,"#83c2cf"],[16.5,"#7f9fb4"],[19,"#a46452"],[21,"#1b2c3c"],[24,"#0a1826"]];
+const SKY_LOW = [[0,"#0d1f2e"],[4.5,"#1b3a48"],[6,"#d98756"],[7.5,"#94c7b8"],[12,"#b9dcc8"],[16.5,"#b6ad96"],[19,"#c07a50"],[21,"#26343e"],[24,"#0d1f2e"]];
 const GROUND_TOP = [[0,"#143f2b"],[4.5,"#1a4f34"],[6,"#2c6b45"],[7.5,"#3f9058"],[12,"#4aa263"],[16.5,"#43955c"],[19,"#3a7a4e"],[21,"#22553a"],[24,"#143f2b"]];
 
 /** 天象：白天太阳、夜里月亮，沿弧线移动 */
@@ -268,152 +291,211 @@ export function grassSvg(now = Date.now()) {
   const groundMid = mixColor(groundTop, "#123a26", night ? .5 : .16);
   const groundDeep = mixColor(groundTop, "#143a26", .55);
   const groundDeepest = mixColor(groundTop, "#0a2116", .78);
-  const starOp = night ? .8 : dusk ? .15 : 0;
-  const fireOp = night ? 1 : dusk ? .55 : .12;
+  const starOp = night ? .9 : dusk ? .18 : 0;
+  const fireOp = night ? 1 : dusk ? .5 : 0;
   const sunColor = body.day ? "#fff4c9" : "#e8eeff";
-  const bodyGlow = body.day ? "rgba(255,246,208," : "rgba(210,224,255,";
+  const glowColor = body.day ? "#ffe9a0" : "#c8d8ff";
   const lightColor = body.day ? "#e9ffd8" : "#b6f0ad";
-  const stars = Array.from({ length: 26 }, (_, i) => {
-    const sx = 6 + ((i * 61) % 378);
-    const sy = 6 + ((i * 37) % 78);
-    const sr = 0.5 + ((i * 13) % 5) * 0.16;
-    return `<circle cx="${sx}" cy="${sy}" r="${sr.toFixed(2)}" opacity="${(0.35 + ((i * 17) % 6) * 0.1).toFixed(2)}"/>`;
+  const birdOp = body.day ? .55 : dusk ? .28 : 0;
+
+  const stars = Array.from({ length: 42 }, (_, i) => {
+    const sx = 4 + ((i * 73) % 382);
+    const sy = 4 + ((i * 41) % 92);
+    const sr = 0.4 + ((i * 13) % 6) * 0.16;
+    const op = (0.25 + ((i * 19) % 7) * 0.1).toFixed(2);
+    return `<circle class="gs-star" cx="${sx}" cy="${sy}" r="${sr.toFixed(2)}" opacity="${op}"/>`;
   }).join("");
 
-  return `<svg class="gs-svg" viewBox="0 0 390 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  const clouds = (x, y, s, op, cls = "") => `<g class="gs-cloud-g ${cls}" fill="url(#gsCloud)" opacity="${op}">
+    <ellipse cx="${x}" cy="${y}" rx="${30 * s}" ry="${8 * s}"/>
+    <ellipse cx="${x + 18 * s}" cy="${y - 5 * s}" rx="${18 * s}" ry="${7 * s}"/>
+    <ellipse cx="${x - 20 * s}" cy="${y - 3 * s}" rx="${15 * s}" ry="${6.2 * s}"/>
+    <ellipse cx="${x + 4 * s}" cy="${y - 8 * s}" rx="${12 * s}" ry="${6 * s}"/>
+    <ellipse cx="${x - 4 * s}" cy="${y - 2.5 * s}" rx="${20 * s}" ry="${4 * s}" fill="#ffffff" opacity=".18"/>
+  </g>`;
+
+  return `<svg class="gs-svg" viewBox="0 0 390 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="gsSky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${top}"/><stop offset=".5" stop-color="${mid}"/>
-      <stop offset=".8" stop-color="${low}"/><stop offset="1" stop-color="${groundTop}"/>
+      <stop offset="0" stop-color="${top}"/><stop offset=".42" stop-color="${mid}"/>
+      <stop offset=".72" stop-color="${low}"/><stop offset=".9" stop-color="${groundTop}"/><stop offset="1" stop-color="${groundTop}"/>
+    </linearGradient>
+    <linearGradient id="gsHaze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${low}" stop-opacity="0"/><stop offset=".65" stop-color="${low}" stop-opacity=".5"/><stop offset="1" stop-color="${low}" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="gsHillFar" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#357a66"/><stop offset="1" stop-color="#204f42"/>
+      <stop offset="0" stop-color="${night ? "#1d3c3a" : "#46907a"}"/><stop offset="1" stop-color="${night ? "#132b2b" : "#2b6656"}"/>
     </linearGradient>
     <linearGradient id="gsHillMid" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#27614e"/><stop offset="1" stop-color="#173d31"/>
+      <stop offset="0" stop-color="${night ? "#17392c" : "#357a5e"}"/><stop offset="1" stop-color="${night ? "#0f2a22" : "#1e4f3d"}"/>
     </linearGradient>
     <linearGradient id="gsGround" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${groundTop}"/><stop offset=".32" stop-color="${groundMid}"/>
-      <stop offset=".68" stop-color="${groundDeep}"/><stop offset="1" stop-color="${groundDeepest}"/>
+      <stop offset="0" stop-color="${groundTop}"/><stop offset=".3" stop-color="${groundMid}"/>
+      <stop offset=".7" stop-color="${groundDeep}"/><stop offset="1" stop-color="${groundDeepest}"/>
     </linearGradient>
     <linearGradient id="gsLight" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${lightColor}" stop-opacity=".55"/><stop offset="1" stop-color="${lightColor}" stop-opacity="0"/>
+      <stop offset="0" stop-color="${lightColor}" stop-opacity=".5"/><stop offset="1" stop-color="${lightColor}" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gsRay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${lightColor}" stop-opacity=".5"/><stop offset=".7" stop-color="${lightColor}" stop-opacity=".08"/><stop offset="1" stop-color="${lightColor}" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="gsSunG" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="${body.day ? "#fff6d0" : "#e8eeff"}" stop-opacity=".95"/>
-      <stop offset=".38" stop-color="${body.day ? "#ffe9a0" : "#c8d8ff"}" stop-opacity=".5"/>
-      <stop offset="1" stop-color="${body.day ? "#ffe9a0" : "#c8d8ff"}" stop-opacity="0"/>
+      <stop offset="0" stop-color="${body.day ? "#fff7d6" : "#eef4ff"}" stop-opacity=".95"/>
+      <stop offset=".4" stop-color="${glowColor}" stop-opacity=".45"/>
+      <stop offset="1" stop-color="${glowColor}" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="gsCloud" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".26"/><stop offset="1" stop-color="#cfe6ff" stop-opacity=".06"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity="${night ? ".14" : ".34"}"/>
+      <stop offset="1" stop-color="${night ? "#5d6f96" : "#cfe6ff"}" stop-opacity=".07"/>
     </linearGradient>
-    <radialGradient id="gsVig" cx=".5" cy=".42" r=".74">
-      <stop offset=".52" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#03120c" stop-opacity=".52"/>
+    <radialGradient id="gsVig" cx=".5" cy=".44" r=".76">
+      <stop offset=".5" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#03120c" stop-opacity=".55"/>
     </radialGradient>
     <linearGradient id="gsWind" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#d6ffc8" stop-opacity="0"/>
-      <stop offset=".5" stop-color="#d6ffc8" stop-opacity=".16"/>
+      <stop offset=".5" stop-color="#d6ffc8" stop-opacity=".15"/>
       <stop offset="1" stop-color="#d6ffc8" stop-opacity="0"/>
     </linearGradient>
+    <radialGradient id="gsGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe9a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
-  <rect width="390" height="200" fill="url(#gsSky)"/>
+  <rect width="390" height="210" fill="url(#gsSky)"/>
+  <rect y="70" width="390" height="90" fill="url(#gsHaze)"/>
   ${starOp > 0 ? `<g fill="#eef4ff" opacity="${starOp}">${stars}</g>` : ""}
+
+  <g opacity="${birdOp}" fill="none" stroke="#edf4ff" stroke-width="1.1" stroke-linecap="round">
+    <path class="gs-bird" d="M74 44 q3 -3 6 0 q3 -3 6 0"/>
+    <path class="gs-bird" d="M96 36 q2.4 -2.4 4.8 0 q2.4 -2.4 4.8 0" opacity=".7"/>
+  </g>
+
   <g class="gs-sun-glow">
-    <circle cx="${body.x.toFixed(1)}" cy="${body.y.toFixed(1)}" r="50" fill="url(#gsSunG)"/>
-    <circle cx="${body.x.toFixed(1)}" cy="${body.y.toFixed(1)}" r="24" fill="url(#gsSunG)" opacity=".9"/>
+    <circle cx="${body.x.toFixed(1)}" cy="${body.y.toFixed(1)}" r="58" fill="url(#gsSunG)"/>
+    <circle cx="${body.x.toFixed(1)}" cy="${body.y.toFixed(1)}" r="30" fill="url(#gsSunG)" opacity=".85"/>
   </g>
-  <circle cx="${body.x.toFixed(1)}" cy="${body.y.toFixed(1)}" r="9.5" fill="${sunColor}"/>
-  <circle cx="${(body.x - 2.5).toFixed(1)}" cy="${(body.y - 2.5).toFixed(1)}" r="7" fill="#ffffff" opacity=".6"/>
+  <circle cx="${body.x.toFixed(1)}" cy="${body.y.toFixed(1)}" r="10.5" fill="${sunColor}"/>
+  <circle cx="${(body.x - 2.8).toFixed(1)}" cy="${(body.y - 2.8).toFixed(1)}" r="7.6" fill="#ffffff" opacity=".55"/>
+  ${body.day ? "" : `<circle cx="${(body.x + 4.2).toFixed(1)}" cy="${(body.y - 1.8).toFixed(1)}" r="9.4" fill="${top}" opacity=".55"/>`}
 
-  <g class="gs-cloud-g" fill="url(#gsCloud)">
-    <ellipse cx="58" cy="36" rx="30" ry="8"/><ellipse cx="76" cy="30" rx="18" ry="7"/>
-    <ellipse cx="36" cy="31" rx="14" ry="6"/><ellipse cx="96" cy="34" rx="10" ry="5"/>
-  </g>
-  <g class="gs-cloud-g c2" fill="url(#gsCloud)">
-    <ellipse cx="200" cy="58" rx="24" ry="6.5"/><ellipse cx="214" cy="53" rx="13" ry="5.5"/>
-    <ellipse cx="186" cy="54" rx="10" ry="5"/>
-  </g>
-  <g class="gs-cloud-g c3" fill="url(#gsCloud)" opacity=".7">
-    <ellipse cx="298" cy="84" rx="27" ry="5.5"/><ellipse cx="282" cy="80" rx="12" ry="4.5"/>
+  ${body.day ? `<g fill="url(#gsRay)" class="gs-ray">
+    <path d="M${body.x.toFixed(1)} ${body.y.toFixed(1)} L${(body.x - 46).toFixed(1)} 210 L${(body.x - 12).toFixed(1)} 210 Z" opacity=".5"/>
+    <path d="M${body.x.toFixed(1)} ${body.y.toFixed(1)} L${(body.x + 34).toFixed(1)} 210 L${(body.x + 66).toFixed(1)} 210 Z" opacity=".36"/>
+  </g>` : ""}
+
+  ${clouds(52, 42, 1, .9)}
+  ${clouds(206, 66, .78, .72, "c2")}
+  ${clouds(312, 92, .6, .5, "c3")}
+
+  <path d="M0 122 Q30 96 68 106 T142 100 Q188 84 236 102 T330 94 Q362 90 390 104 L390 210 L0 210 Z" fill="url(#gsHillFar)" opacity="${night ? ".7" : ".62"}"/>
+  <path d="M0 122 Q30 96 68 106 T142 100 Q188 84 236 102 T330 94 Q362 90 390 104" fill="none" stroke="${night ? "#5f9c8c" : "#a9e2c4"}" stroke-width="1" opacity=".28"/>
+  <path d="M0 134 Q54 110 112 122 T218 116 Q276 102 330 120 T390 116 L390 210 L0 210 Z" fill="url(#gsHillMid)" opacity=".9"/>
+  <path d="M0 134 Q54 110 112 122 T218 116 Q276 102 330 120 T390 116" fill="none" stroke="#9adfb8" stroke-width=".9" opacity=".18"/>
+
+  <g opacity=".95">
+    ${gsFir(8, 136, .9, night ? "#0d241d" : "#164534")}
+    ${gsFir(22, 137, 1.2, night ? "#0b201a" : "#123c2c")}
+    ${gsTree(44, 138, .95, night ? "#102a21" : "#174734")}
+    ${gsTree(62, 137, .72, night ? "#0e261e" : "#1b513c")}
+    ${gsFir(78, 138, .8, night ? "#0b201a" : "#144230")}
+    ${gsTree(182, 139, .7, night ? "#0e261e" : "#1a4d39")}
+    ${gsFir(198, 138, .9, night ? "#0b201a" : "#123c2c")}
+    ${gsTree(220, 139, .78, night ? "#102a21" : "#174734")}
+    ${gsFir(238, 138, .66, night ? "#0d241d" : "#1b513c")}
+    ${gsTree(296, 138, .8, night ? "#0e261e" : "#154634")}
+    ${gsFir(314, 137, 1.05, night ? "#0b201a" : "#123c2c")}
+    ${gsTree(338, 138, .72, night ? "#102a21" : "#1a4d39")}
+    ${gsFir(360, 139, .85, night ? "#0d241d" : "#164534")}
+    ${gsTree(380, 138, .9, night ? "#0e261e" : "#123c2c")}
   </g>
 
-  <path d="M0 112 Q34 84 74 98 T150 92 Q196 76 246 94 T336 86 Q364 82 390 98 L390 200 L0 200 Z" fill="url(#gsHillFar)" opacity=".55"/>
-  <path d="M0 112 Q34 84 74 98 T150 92 Q196 76 246 94 T336 86 Q364 82 390 98" fill="none" stroke="#8fd8b4" stroke-width="1.1" opacity=".22"/>
-  <path d="M0 124 Q52 100 108 114 T214 108 Q268 96 322 112 T390 108 L390 200 L0 200 Z" fill="url(#gsHillMid)" opacity=".82"/>
-  <path d="M0 124 Q52 100 108 114 T214 108 Q268 96 322 112 T390 108" fill="none" stroke="#9adfb8" stroke-width="1" opacity=".2"/>
-
-  <g opacity=".97">
-    ${gsTree(10, 132, .95, "#1a513c")}${gsTree(34, 131, 1.1, "#154634")}${gsTree(58, 133, .8, "#1c5740")}
-    ${gsTree(84, 131, .95, "#154634")}
-    ${gsTree(190, 133, .75, "#1a513c")}${gsTree(214, 131, .9, "#154634")}${gsTree(248, 133, .72, "#1a513c")}
-    ${gsTree(300, 132, .85, "#1c5740")}${gsTree(322, 130, 1.05, "#154634")}${gsTree(346, 133, .78, "#1a513c")}
-    ${gsTree(368, 131, .98, "#154634")}${gsTree(386, 133, .8, "#1c5740")}
+  <g fill="none" stroke="#cfe8d2" stroke-width="1.1" stroke-linecap="round" opacity=".38">
+    <path d="M120 52 q3 -3 6 0 q3 -3 6 0"/>
+    <path d="M144 40 q2.4 -2.4 4.8 0 q2.4 -2.4 4.8 0"/>
+    <path d="M262 34 q2 -2 4 0 q2 -2 4 0"/>
+    <path d="M284 48 q2 -2 4 0 q2 -2 4 0" opacity=".7"/>
   </g>
-  <g fill="none" stroke="#cfe8d2" stroke-width="1.1" stroke-linecap="round" opacity=".35">
-    <path d="M120 44 q3 -3 6 0 q3 -3 6 0"/>
-    <path d="M141 36 q2.4 -2.4 4.8 0 q2.4 -2.4 4.8 0"/>
-    <path d="M256 30 q2 -2 4 0 q2 -2 4 0"/>
-  </g>
-  <path d="M0 138 Q120 131 240 135 T390 133 L390 141 L0 141 Z" fill="#0c2d21" opacity=".22"/>
 
-  <path d="M0 136 Q84 124 170 132 T330 128 Q362 126 390 130 L390 200 L0 200 Z" fill="url(#gsGround)"/>
-  <path d="M0 136 Q84 124 170 132 T330 128 Q362 126 390 130 L390 150 Q300 144 210 148 T0 144 Z" fill="url(#gsLight)" opacity=".32"/>
-  <ellipse cx="196" cy="152" rx="150" ry="26" fill="#d9ffd2" opacity=".07"/>
+  <path d="M0 148 Q86 136 174 144 T334 140 Q364 138 390 142 L390 210 L0 210 Z" fill="url(#gsGround)"/>
+  <path d="M0 148 Q86 136 174 144 T334 140 Q364 138 390 142 L390 162 Q300 154 210 158 T0 154 Z" fill="url(#gsLight)" opacity=".3"/>
+  <ellipse cx="196" cy="166" rx="164" ry="28" fill="#d9ffd2" opacity=".06"/>
 
-  <g fill="none" stroke="rgba(210,255,205,.09)" stroke-width="5" stroke-linecap="round">
-    <path d="M8 152 Q100 144 190 151 T378 147"/>
-    <path d="M-6 166 Q90 158 186 165 T392 160"/>
-    <path d="M14 181 Q110 174 204 180 T386 176"/>
+  <g fill="${lightColor}" opacity="${night ? ".04" : ".08"}">
+    <ellipse cx="52" cy="172" rx="34" ry="7"/>
+    <ellipse cx="148" cy="184" rx="42" ry="8"/>
+    <ellipse cx="262" cy="176" rx="38" ry="7"/>
+    <ellipse cx="348" cy="190" rx="30" ry="6"/>
   </g>
-  <g fill="none" stroke="rgba(6,28,18,.22)" stroke-width="4" stroke-linecap="round">
-    <path d="M-4 159 Q92 152 188 158 T390 154"/>
-    <path d="M8 174 Q104 167 200 173 T388 169"/>
+
+  <g fill="none" stroke="rgba(210,255,205,.08)" stroke-width="5" stroke-linecap="round">
+    <path d="M8 164 Q100 156 190 163 T378 159"/>
+    <path d="M-6 178 Q90 170 186 177 T392 172"/>
+    <path d="M14 193 Q110 186 204 192 T386 188"/>
+  </g>
+  <g fill="none" stroke="rgba(6,28,18,.25)" stroke-width="4" stroke-linecap="round">
+    <path d="M-4 171 Q92 164 188 170 T390 166"/>
+    <path d="M8 186 Q104 179 200 185 T388 181"/>
   </g>
 
   <g>
-    <ellipse cx="20" cy="158" rx="20" ry="9" fill="#2c7448"/>
-    <ellipse cx="34" cy="154" rx="14" ry="8" fill="#358652"/>
-    <ellipse cx="8" cy="154" rx="11" ry="7" fill="#2a6c44"/>
-    <ellipse cx="372" cy="160" rx="18" ry="8" fill="#2c7448"/>
-    <ellipse cx="358" cy="157" rx="12" ry="7" fill="#348252"/>
+    <ellipse cx="16" cy="170" rx="22" ry="10" fill="${night ? "#163b2a" : "#2c7448"}"/>
+    <ellipse cx="32" cy="166" rx="15" ry="8.5" fill="${night ? "#1b4632" : "#358652"}"/>
+    <ellipse cx="4" cy="166" rx="12" ry="7" fill="${night ? "#143626" : "#2a6c44"}"/>
+    <ellipse cx="376" cy="172" rx="20" ry="9" fill="${night ? "#163b2a" : "#2c7448"}"/>
+    <ellipse cx="360" cy="168" rx="13" ry="7.5" fill="${night ? "#1b4632" : "#348252"}"/>
+    <ellipse cx="388" cy="168" rx="10" ry="6" fill="${night ? "#143626" : "#2a6c44"}"/>
   </g>
 
-  ${gsFlower(46, 168, "#f3a7c0")}${gsFlower(74, 178, "#ffe08a")}${gsFlower(112, 170, "#f4f4ff")}
-  ${gsFlower(168, 183, "#ffd0e0")}${gsFlower(236, 172, "#ffe08a")}${gsFlower(278, 182, "#f3a7c0")}
-  ${gsFlower(334, 169, "#f4f4ff")}${gsFlower(362, 180, "#ffe08a")}
+  <g opacity="${night ? ".55" : ".8"}">
+    <ellipse cx="86" cy="199" rx="10" ry="3.6" fill="#4a7a55"/>
+    <ellipse cx="84" cy="197.4" rx="6.6" ry="2.3" fill="#6d9a74" opacity=".7"/>
+    <ellipse cx="304" cy="204" rx="8" ry="3" fill="#477652" opacity=".85"/>
+    <path d="M120 188 h7 v4 h-7 Z" fill="#7b8a6b" opacity=".6"/>
+    <path d="M122 186 h3 v2 h-3 Z" fill="#93a184" opacity=".6"/>
+  </g>
 
   <g>
-    <ellipse cx="86" cy="190" rx="9" ry="3.4" fill="#4a7a55" opacity=".85"/>
-    <ellipse cx="84" cy="188.6" rx="6" ry="2.2" fill="#6d9a74" opacity=".7"/>
-    <ellipse cx="312" cy="196" rx="7" ry="2.8" fill="#477652" opacity=".8"/>
+    <path d="M252 196 q-2 -7 4 -7 q6 0 4 7 Z" fill="#c98a6a" opacity=".85"/>
+    <ellipse cx="256" cy="196" rx="3.4" ry="1.4" fill="#e6b596" opacity=".7"/>
+    <path d="M206 190 q3 -5 7 -1 q2 4 -3 4 Z" fill="#6c9a72" opacity=".8"/>
   </g>
-  ${gsBladeLayer(38, 0, 390, 202, 20, 32, 3.6, "#3d8c58", .85)}
-  ${gsBladeLayer(34, 0, 390, 204, 14, 24, 3.1, "#54a56a", .9)}
-  ${gsBladeLayer(30, 0, 390, 205, 9, 17, 2.5, "#74c681", .92)}
-  ${gsBladeLayer(16, 0, 390, 207, 22, 36, 4.0, "#8ad690", .55)}
+
+  ${gsFlower(46, 180, "#f3a7c0", 1.1)}${gsFlower(74, 190, "#ffe08a", 1)}${gsFlower(112, 182, "#f4f4ff", .9)}
+  ${gsFlower(168, 196, "#ffd0e0", 1.05)}${gsFlower(236, 184, "#ffe08a", .95)}${gsFlower(278, 195, "#f3a7c0", 1)}
+  ${gsFlower(334, 181, "#f4f4ff", 1.05)}${gsFlower(362, 192, "#ffe08a", .9)}
+  ${gsFlower(20, 196, "#f4f4ff", .8)}${gsFlower(140, 202, "#f3a7c0", .85)}
+
+  ${gsBladeLayer(46, -6, 396, 208, 22, 36, 3.8, night ? "#1f5a3a" : "#3d8c58", .85)}
+  ${gsBladeLayer(40, -10, 400, 210, 16, 27, 3.2, night ? "#2a6b46" : "#54a56a", .9)}
+  ${gsBladeLayer(32, -4, 394, 212, 10, 19, 2.6, night ? "#357a51" : "#74c681", .92)}
+  ${gsBladeLayer(20, -8, 398, 214, 26, 40, 4.2, night ? "#3f8a5c" : "#8ad690", .5)}
 
   <g fill="#ffe9a0" opacity="${fireOp}">
-    <circle class="gs-firefly" cx="64" cy="146" r="1.6"/>
-    <circle class="gs-firefly" cx="142" cy="158" r="2"/>
-    <circle class="gs-firefly" cx="226" cy="150" r="1.4"/>
-    <circle class="gs-firefly" cx="306" cy="160" r="1.8"/>
-    <circle class="gs-firefly" cx="368" cy="146" r="1.3"/>
+    <circle cx="64" cy="160" r="7" fill="url(#gsGlow)" opacity=".5"/>
+    <circle class="gs-firefly" cx="64" cy="160" r="1.7"/>
+    <circle cx="142" cy="176" r="9" fill="url(#gsGlow)" opacity=".45"/>
+    <circle class="gs-firefly" cx="142" cy="176" r="2"/>
+    <circle cx="226" cy="164" r="6" fill="url(#gsGlow)" opacity=".4"/>
+    <circle class="gs-firefly" cx="226" cy="164" r="1.4"/>
+    <circle cx="306" cy="180" r="7" fill="url(#gsGlow)" opacity=".45"/>
+    <circle class="gs-firefly" cx="306" cy="180" r="1.8"/>
+    <circle cx="368" cy="162" r="6" fill="url(#gsGlow)" opacity=".4"/>
+    <circle class="gs-firefly" cx="368" cy="162" r="1.3"/>
   </g>
   <g>
-    <rect class="gs-wind" x="-110" y="140" width="90" height="60" fill="url(#gsWind)"/>
-    <rect class="gs-wind w2" x="-110" y="140" width="90" height="60" fill="url(#gsWind)"/>
+    <rect class="gs-wind" x="-110" y="150" width="90" height="60" fill="url(#gsWind)"/>
+    <rect class="gs-wind w2" x="-110" y="150" width="90" height="60" fill="url(#gsWind)"/>
   </g>
-  <g fill="#eaffd8">
-    <circle class="gs-spore" cx="118" cy="168" r="1.1"/>
-    <circle class="gs-spore" cx="196" cy="172" r=".9"/>
-    <circle class="gs-spore" cx="264" cy="164" r="1.2"/>
-    <circle class="gs-spore" cx="330" cy="174" r=".8"/>
-    <circle class="gs-spore" cx="52" cy="176" r="1"/>
+  <g fill="#eaffd8" opacity="${night ? ".9" : ".55"}">
+    <circle class="gs-spore" cx="118" cy="176" r="1.1"/>
+    <circle class="gs-spore" cx="196" cy="182" r=".9"/>
+    <circle class="gs-spore" cx="264" cy="172" r="1.2"/>
+    <circle class="gs-spore" cx="330" cy="184" r=".8"/>
+    <circle class="gs-spore" cx="52" cy="186" r="1"/>
   </g>
 
-  ${night ? `<rect width="390" height="200" fill="#04101f" opacity=".26" pointer-events="none"/>` : ""}
-  <rect width="390" height="200" fill="url(#gsVig)" pointer-events="none"/>
+  ${night ? `<rect width="390" height="210" fill="#04101f" opacity=".24" pointer-events="none"/>` : ""}
+  <rect width="390" height="210" fill="url(#gsVig)" pointer-events="none"/>
 </svg>`;
 }
 
