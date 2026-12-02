@@ -3,7 +3,7 @@
  * 8 枚徽章沿用现有徽章形状（奖牌 + 绶带），按道馆主题配色与图腾区分。
  * 徽章页承载四天王入口与当前地区徽章记录。
  */
-import { regionOf } from "../journey/regions.js?v=761";
+import { regionOf } from "../journey/regions.js?v=762";
 
 const GLYPHS = {
   rock: `<path d="M5 16.5 L7.8 9.5 L13 7.2 L19 11 L17.2 17.2 L9.2 18.4 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.8 9.5 L12 14 L17.2 17.2 M12 14 L13 7.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,

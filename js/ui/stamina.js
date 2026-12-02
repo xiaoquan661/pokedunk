@@ -1,10 +1,10 @@
 /**
  * ui/stamina.js —— 体力条 / 体力面板 / 开赛扣体力（S121）
  */
-import { loadSave, writeSave } from "../storage.js?v=761";
-import { staminaInfo, staminaCostOf, spendStamina, grantAdStamina, STAMINA_AD_BONUS } from "../systems/stamina.js?v=761";
-import { watchRewardedAd } from "../platform/ads.js?v=761";
-import { ICON } from "./icons.js?v=761";
+import { loadSave, writeSave } from "../storage.js?v=762";
+import { staminaInfo, staminaCostOf, spendStamina, grantAdStamina, STAMINA_AD_BONUS } from "../systems/stamina.js?v=762";
+import { watchRewardedAd } from "../platform/ads.js?v=762";
+import { ICON } from "./icons.js?v=762";
 
 const STYLE = `
 .stamina-mini{width:min(322px,calc(100% - 26px))!important;height:auto!important;max-height:calc(100% - 26px)}
@@ -106,7 +106,7 @@ export function openStaminaPanel(save, { cost = 0, onRefill = null } = {}) {
           ? `广告体力 +${info.cur - info.max} · 降到上限以下后开始恢复`
           : info.cur >= info.max
             ? "体力已满 · 教练升级还会提高上限"
-            : `每 5 分钟恢复 1 点 · 下一点 ${fmtNext(info.nextIn)}`;
+            : `每 1 分钟恢复 1 点（10 分钟 10 点） · 下一点 ${fmtNext(info.nextIn)}`;
     }
     const costEl = body.querySelector("[data-st-cost]");
     if (costEl) {

@@ -10,10 +10,10 @@
  *   - 只完成一条时，另一只不会消失；等另一条完成后可继续领。
  *   - 传说直接进队伍；队伍满 10 只进仓库；重复折算 200 币。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=761";
-import { POKEMON_LIST } from "../../engine/readable/play-core.js?v=761";
-import { addMon } from "../storage.js?v=761";
-import { LEGENDARY_DEX } from "../systems/build.js?v=761";
+import { getPokemon } from "../../engine/data/pokemon.js?v=762";
+import { POKEMON_LIST } from "../../engine/readable/play-core.js?v=762";
+import { addMon } from "../storage.js?v=762";
+import { LEGENDARY_DEX } from "../systems/build.js?v=762";
 
 export const LEGEND_DUPE_COINS = 300;
 const DEXES = new Set(POKEMON_LIST.map((p) => p.dex));

@@ -6,7 +6,7 @@
  */
 export const STAMINA_BASE_MAX = 60;
 export const STAMINA_PER_LEVEL = 5;
-export const STAMINA_REGEN_MS = 5 * 60 * 1000; // 每 5 分钟恢复 1 点
+export const STAMINA_REGEN_MS = 60 * 1000; // 每 1 分钟恢复 1 点（10 分钟 10 点）
 export const STAMINA_AD_BONUS = 20;            // 满体力时看广告可存的溢出量
 
 const COST = {
