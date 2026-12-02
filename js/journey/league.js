@@ -5,13 +5,13 @@
  * 前 4 进季后赛：半决赛 1v4、2v3 → 总决赛。
  * 不影响徽章、四天王、地区冠军与主线存档。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=771";
-import { pickGymRoster } from "./gyms.js?v=771";
-import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=771";
-import { starterPower, starterIds } from "../systems/build.js?v=771";
-import { grantXp } from "../systems/xp.js?v=771";
-import { regionOf } from "./regions.js?v=771";
-import { loadSet } from "../ui/settings.js?v=771";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=772";
+import { pickGymRoster } from "./gyms.js?v=772";
+import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=772";
+import { starterPower, starterIds } from "../systems/build.js?v=772";
+import { grantXp } from "../systems/xp.js?v=772";
+import { regionOf } from "./regions.js?v=772";
+import { loadSet } from "../ui/settings.js?v=772";
 
 export const LEAGUE_ROUNDS = 9;
 const LEAGUE_V = 1;
