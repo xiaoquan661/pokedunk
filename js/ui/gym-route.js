@@ -3,25 +3,29 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=795";
-import { routePlanFor } from "../journey/route-plan.js?v=795";
-import { regionOf } from "../journey/regions.js?v=795";
-import { wildRoutePool } from "../journey/wild.js?v=795";
-import { buildMyRoster } from "../journey/match-screen.js?v=795";
-import { pickGymRoster } from "../journey/gyms.js?v=795";
-import { starterPower, starterIds } from "../systems/build.js?v=795";
-import { facilityState } from "../systems/badge-unlocks.js?v=795";
-import { starItemForRegion } from "../systems/stars.js?v=795";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=795";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=795";
-import { ICON } from "./icons.js?v=795";
-import { loadSave } from "../storage.js?v=795";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=796";
+import { routePlanFor } from "../journey/route-plan.js?v=796";
+import { regionOf } from "../journey/regions.js?v=796";
+import { wildRoutePool } from "../journey/wild.js?v=796";
+import { buildMyRoster } from "../journey/match-screen.js?v=796";
+import { pickGymRoster } from "../journey/gyms.js?v=796";
+import { starterPower, starterIds } from "../systems/build.js?v=796";
+import { facilityState } from "../systems/badge-unlocks.js?v=796";
+import { starItemForRegion } from "../systems/stars.js?v=796";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=796";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=796";
+import { ICON } from "./icons.js?v=796";
+import { loadSave } from "../storage.js?v=796";
 
 /* ---------------- 宝箱开箱动画 ---------------- */
 const CHEST_FX_CSS = `
 .chest-fx{position:fixed;inset:0;z-index:1300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;background:radial-gradient(circle at 50% 42%,rgba(26,20,9,.78),rgba(4,5,10,.94) 68%);backdrop-filter:blur(5px);opacity:0;transition:opacity .22s ease;overflow:hidden}
 .chest-fx.in{opacity:1}
 .chest-fx.out{opacity:0}
+.chest-fx-flash{position:fixed;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
+.chest-fx.opened .chest-fx-flash{animation:chestWhiteFlash .5s ease-out .02s both}
+.chest-fx-white{position:absolute;left:50%;top:43%;z-index:3;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#fff 0 42%,rgba(255,255,255,.96) 56%,rgba(255,255,255,.45) 68%,rgba(255,255,255,0) 76%);transform:translate(-50%,-50%) scale(.2);opacity:0;filter:blur(1px);pointer-events:none}
+.chest-fx.opened .chest-fx-white{animation:chestWhiteBurst .64s cubic-bezier(.15,.7,.3,1) both}
 .chest-fx-rays{position:absolute;left:50%;top:43%;width:300px;height:300px;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,rgba(255,214,90,.28) 0 7deg,transparent 7deg 30deg,rgba(255,214,90,.2) 30deg 37deg,transparent 37deg 60deg,rgba(255,214,90,.24) 60deg 67deg,transparent 67deg 90deg,rgba(255,214,90,.18) 90deg 97deg,transparent 97deg 120deg,rgba(255,214,90,.24) 120deg 127deg,transparent 127deg 150deg,rgba(255,214,90,.2) 150deg 157deg,transparent 157deg 180deg,rgba(255,214,90,.24) 180deg 187deg,transparent 187deg 210deg,rgba(255,214,90,.18) 210deg 217deg,transparent 217deg 240deg,rgba(255,214,90,.24) 240deg 247deg,transparent 247deg 270deg,rgba(255,214,90,.2) 270deg 277deg,transparent 277deg 300deg,rgba(255,214,90,.24) 300deg 307deg,transparent 307deg 330deg,rgba(255,214,90,.18) 330deg 337deg,transparent 337deg 360deg);border-radius:50%;filter:blur(2px);opacity:0;transform:translate(-50%,-50%) scale(.45)}
 .chest-fx.opened .chest-fx-rays{animation:chestRays 1.1s ease-out forwards,chestSpin 14s linear 1.1s infinite}
 .chest-fx-glow{position:absolute;left:50%;top:44%;width:150px;height:150px;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,rgba(255,238,170,.95),rgba(255,197,66,.5) 35%,transparent 68%);opacity:0;filter:blur(2px)}
@@ -37,7 +41,7 @@ const CHEST_FX_CSS = `
 .chest-spark{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:#ffe98a;box-shadow:0 0 8px #ffd54a;opacity:0}
 .chest-fx.opened .chest-spark{animation:chestSpark .9s ease-out var(--sd,0s) forwards}
 .chest-fx-title{position:relative;font:700 18px var(--sport,sans-serif);letter-spacing:.12em;color:var(--gold,#f5c542);text-shadow:0 2px 12px rgba(245,197,66,.45);opacity:0;transform:translateY(6px)}
-.chest-fx.opened .chest-fx-title{animation:chestIn .35s ease .35s forwards}
+.chest-fx.opened .chest-fx-title{animation:chestIn .35s ease .48s forwards}
 .chest-fx-rewards{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:320px}
 .chest-rw{display:flex;align-items:center;gap:7px;min-width:102px;padding:8px 10px;border:1px solid rgba(245,197,66,.3);border-radius:10px;background:linear-gradient(160deg,rgba(255,221,120,.13),rgba(0,0,0,.36));box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;transform:translateY(10px) scale(.94)}
 .chest-fx.opened .chest-rw{animation:chestIn .4s cubic-bezier(.2,1.3,.4,1) var(--rd,.6s) forwards}
@@ -50,6 +54,8 @@ const CHEST_FX_CSS = `
 @keyframes chestDrop{0%{opacity:0;transform:translateY(-22px) scale(.82)}100%{opacity:1;transform:none}}
 @keyframes chestLand{0%,100%{transform:none}35%{transform:translateY(-5px) scale(1.03)}70%{transform:translateY(1px) scale(.98)}}
 @keyframes chestBody{0%,100%{transform:none}30%{transform:translateX(2px)}60%{transform:translateX(-1px)}}
+@keyframes chestWhiteFlash{0%{opacity:0}16%{opacity:.94}42%{opacity:.3}100%{opacity:0}}
+@keyframes chestWhiteBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.02)}28%{opacity:1;transform:translate(-50%,-50%) scale(1.45)}100%{opacity:0;transform:translate(-50%,-50%) scale(7.2)}}
 @keyframes chestRays{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}35%{opacity:.9}100%{opacity:.42;transform:translate(-50%,-50%) scale(1) rotate(26deg)}}
 @keyframes chestSpin{to{transform:translate(-50%,-50%) scale(1) rotate(386deg)}}
 @keyframes chestBloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}45%{opacity:1;transform:translate(-50%,-50%) scale(1.45)}100%{opacity:.62;transform:translate(-50%,-50%) scale(1.05)}}
@@ -84,8 +90,10 @@ export function playChestOpen(reward = {}) {
     return `<span class="chest-spark" style="--dx:${(Math.cos(a) * dist).toFixed(1)}px;--dy:${(Math.sin(a) * dist - 14).toFixed(1)}px;--sd:${(i % 5) * 0.04}s"></span>`;
   }).join("");
   ov.innerHTML = `
+    <div class="chest-fx-flash"></div>
     <div class="chest-fx-rays"></div>
     <div class="chest-fx-glow"></div>
+    <div class="chest-fx-white"></div>
     <div class="chest-fx-stage">
       <svg class="chest-svg" viewBox="0 0 120 100" aria-hidden="true">
         <g class="chest-lid">
@@ -106,7 +114,7 @@ export function playChestOpen(reward = {}) {
     </div>
     <div class="chest-fx-title">宝箱开启</div>
     <div class="chest-fx-rewards">${cards.map((c, i) => `
-      <div class="chest-rw" style="--rd:${0.55 + i * 0.12}s">
+      <div class="chest-rw" style="--rd:${0.68 + i * 0.12}s">
         <i>${c.icon || ICON.chest}</i>
         <span><b>${esc(c.val)}</b><small>${esc(c.name)}</small></span>
       </div>`).join("")}
@@ -117,7 +125,7 @@ export function playChestOpen(reward = {}) {
   requestAnimationFrame(() => ov.classList.add("in"));
   setTimeout(() => {
     ov.classList.add("opened");
-    setTimeout(() => ov.classList.add("found"), 1050);
+    setTimeout(() => ov.classList.add("found"), 1200);
   }, 420);
 
   return new Promise((resolve) => {

@@ -5,21 +5,21 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=795";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=795";
-import { pickGymRoster } from "./gyms.js?v=795";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=795";
-import { leagueInfo, replayInfo } from "./season.js?v=795";
-import { REGIONS, regionOf } from "./regions.js?v=795";
-import { starterIds } from "../systems/build.js?v=795";
-import { loadSet } from "../ui/settings.js?v=795";
-import { grantXp } from "../systems/xp.js?v=795";
-import { bumpDaily } from "../ui/earn.js?v=795";
-import { ACHV } from "../systems/achv.js?v=795";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=795";
-import { facilityState } from "../systems/badge-unlocks.js?v=795";
-import { grantStarItem } from "../systems/stars.js?v=795";
-import { grantEvoItem } from "../systems/evo-items.js?v=795";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=796";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=796";
+import { pickGymRoster } from "./gyms.js?v=796";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=796";
+import { leagueInfo, replayInfo } from "./season.js?v=796";
+import { REGIONS, regionOf } from "./regions.js?v=796";
+import { starterIds } from "../systems/build.js?v=796";
+import { loadSet } from "../ui/settings.js?v=796";
+import { grantXp } from "../systems/xp.js?v=796";
+import { bumpDaily } from "../ui/earn.js?v=796";
+import { ACHV } from "../systems/achv.js?v=796";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=796";
+import { facilityState } from "../systems/badge-unlocks.js?v=796";
+import { grantStarItem } from "../systems/stars.js?v=796";
+import { grantEvoItem } from "../systems/evo-items.js?v=796";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
