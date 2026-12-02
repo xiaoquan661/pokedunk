@@ -6,21 +6,21 @@
  * S15：精灵 4→6 格，普通蛋 3 个/天、高级蛋 2 个/天；精灵按种族 OVR 分档 100/150/220/300/400；普通蛋 50/20min；高级蛋 160/2h/必稀有；
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=749";
-import { addMon, hasDex, writeSave } from "../storage.js?v=749";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=749";
-import { facilityState } from "./badge-unlocks.js?v=749";
-import { minAcquireLevel } from "./acquire.js?v=749";
-import { levelCapOf } from "../journey/regions.js?v=749";
-import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=749";
+import { getPokemon } from "../../engine/data/pokemon.js?v=750";
+import { addMon, hasDex, writeSave } from "../storage.js?v=750";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=750";
+import { facilityState } from "./badge-unlocks.js?v=750";
+import { minAcquireLevel } from "./acquire.js?v=750";
+import { levelCapOf } from "../journey/regions.js?v=750";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=750";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
 
-/** 蛋档位：传说独立判定；高级蛋必出稀有。S14：孵化时间与价格下调 */
+/** 蛋档位：传说独立判定；高级蛋未出传说时 32% 普通 / 68% 稀有（合计约 64% 稀有 / 30% 普通） */
 export const EGG_TIERS = {
   normal: { id: "normal", name: "普通蛋", price: 150, hatchMs: MIN20, legendOdds: 1, odds: { 普通: 70, 稀有: 30 } },
-  premium: { id: "premium", name: "高级蛋", price: 600, hatchMs: HOUR2, legendOdds: 6, odds: { 普通: 0, 稀有: 100 } },
+  premium: { id: "premium", name: "高级蛋", price: 600, hatchMs: HOUR2, legendOdds: 6, odds: { 普通: 32, 稀有: 68 } },
 };
 export const PRICES = { mon: 300, monMax: 1800, egg: 150, premiumEgg: 600, berry: 25, berryPremium: 150, ball: 100 };
 export const HATCH_MS = MIN20;
@@ -86,7 +86,7 @@ export function rollEggDex(save, tier) {
   const wantRare = Math.random() * 100 >= odds.普通;
   const want = wantRare ? "稀有" : "普通";
   let pool = base.filter((r) => rarityOf(r[0]) === want);
-  // 高级蛋承诺必出稀有：若未拥有的稀有已抽完，从全部稀有里撞车，不退化成普通
+  // 抽到稀有但未拥有的稀有已抽完时，从全部稀有里撞车，不退化成普通
   if (!pool.length && wantRare) pool = all.filter((r) => rarityOf(r[0]) === "稀有");
   if (!pool.length) pool = base.length ? base : [[25, "皮皮"]];
   return pool[Math.floor(Math.random() * pool.length)][0];

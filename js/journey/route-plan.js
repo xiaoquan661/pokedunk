@@ -3,7 +3,7 @@
  * 九地区共用 Lv.1–100 的重叠等级带；每馆路线目标推进 1–2 级。
  * 经验预算按等级曲线反推，再分配到野生 / 训练家 / 馆主。
  */
-import { xpToNext } from "../../engine/growth.js?v=749";
+import { xpToNext } from "../../engine/growth.js?v=750";
 
 /** 各地区 8 馆的路线入口等级；出口 = 入口 + 2，最后一馆收在地区等级上限 */
 const ENTRY_LEVELS_BY_REGION = {

@@ -4,7 +4,7 @@
  * 比赛内操作仍使用原有 rookie-guide，不在这里重复。
  * 状态：save.guide = { v: 1, step: 0, done: false }
  */
-import { loadSave, writeSave } from "../storage.js?v=749";
+import { loadSave, writeSave } from "../storage.js?v=750";
 
 const STEPS = [
   {
@@ -32,7 +32,7 @@ const STEPS = [
     screen: "home",
     target: '[data-nav-tab="shop"]',
     title: "每日商店",
-    text: "每日商店每天刷新精灵、宝可蛋和树果，记得每天来看。购买后用「孵蛋」入口孵化；普通蛋 20 分钟、高级蛋 2 小时，高级蛋必出稀有且传说率更高。",
+    text: "每日商店每天刷新精灵、宝可蛋和树果，记得每天来看。购买后用「孵蛋」入口孵化；普通蛋 20 分钟、高级蛋 2 小时，高级蛋稀有率和传说率都更高。",
     action: "下一步",
   },
   {
