@@ -3,7 +3,7 @@
  * 8 枚徽章沿用现有徽章形状（奖牌 + 绶带），按道馆主题配色与图腾区分。
  * 徽章页承载四天王入口与当前地区徽章记录。
  */
-import { regionOf } from "../journey/regions.js?v=786";
+import { regionOf } from "../journey/regions.js?v=788";
 
 const GLYPHS = {
   rock: `<path d="M5 16.5 L7.8 9.5 L13 7.2 L19 11 L17.2 17.2 L9.2 18.4 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.8 9.5 L12 14 L17.2 17.2 M12 14 L13 7.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
@@ -39,8 +39,20 @@ export const JOHTO_BADGES = [
   { badge: "Glacier", badgeCn: "冰河徽章", venueCn: "卡吉道馆", color: "#6ac8d8", color2: "#12303a", glyph: "water" },
   { badge: "Rising", badgeCn: "升龙徽章", venueCn: "烟墨道馆", color: "#7a5ad8", color2: "#241a3a", glyph: "fire" },
 ];
-export const ALL_BADGES = [...GYM_BADGES, ...JOHTO_BADGES];
-export const badgesForRegion = (regionId) => (regionId === "johto" ? JOHTO_BADGES : GYM_BADGES);
+/** 丰缘八枚徽章（S163） */
+export const HOENN_BADGES = [
+  { badge: "Stone", badgeCn: "岩石徽章", venueCn: "卡那兹道馆", color: "#b08a5a", color2: "#33261a", glyph: "rock" },
+  { badge: "Knuckle", badgeCn: "拳击徽章", venueCn: "武斗道馆", color: "#d0714a", color2: "#3a1e12", glyph: "soul" },
+  { badge: "Dynamo", badgeCn: "电力徽章", venueCn: "紫堇道馆", color: "#f2c522", color2: "#3a2f06", glyph: "thunder" },
+  { badge: "Heat", badgeCn: "烈焰徽章", venueCn: "釜炎道馆", color: "#e8622c", color2: "#3d160b", glyph: "fire" },
+  { badge: "Balance", badgeCn: "平衡徽章", venueCn: "橙华道馆", color: "#c9b58a", color2: "#3a2f1e", glyph: "rainbow" },
+  { badge: "Feather", badgeCn: "羽翼徽章", venueCn: "茵郁道馆", color: "#8fb3d9", color2: "#2a3550", glyph: "wing" },
+  { badge: "Mind", badgeCn: "心灵徽章", venueCn: "绿岭道馆", color: "#8a6ad8", color2: "#241a3a", glyph: "psychic" },
+  { badge: "Rain", badgeCn: "雨滴徽章", venueCn: "琉璃道馆", color: "#2bb3d6", color2: "#0b2c38", glyph: "water" },
+];
+export const ALL_BADGES = [...GYM_BADGES, ...JOHTO_BADGES, ...HOENN_BADGES];
+export const badgesForRegion = (regionId) =>
+  regionId === "johto" ? JOHTO_BADGES : regionId === "hoenn" ? HOENN_BADGES : GYM_BADGES;
 export const byBadge = (id) => ALL_BADGES.find((g) => g.badge === id) || GYM_BADGES[0];
 
 /** 徽章奖牌 SVG；earned=false 时降低饱和度 */

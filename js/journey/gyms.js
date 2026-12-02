@@ -2,7 +2,7 @@
  * journey/gyms.js —— 八馆 + 四天王配置（pokedunk-v2）
  * 从 match-screen.js 抽出，供主线与比赛屏共用。
  */
-import { LEAGUE_GYMS, buildPlayer, POKEMON_LIST } from "../../engine/readable/play-core.js?v=786";
+import { LEAGUE_GYMS, buildPlayer, POKEMON_LIST } from "../../engine/readable/play-core.js?v=788";
 
 const GYM_DEXES = {
   Rock: [95, 111, 74, 138, 247],
@@ -72,12 +72,26 @@ const JOHTO_ROSTERS = {
   8: [147, 148, 149, 230, 130],  // 迷你龙 / 哈克龙 / 快龙 / 刺龙王 / 暴鲤龙
   elite: [149, 230, 130, 248, 227], // 快龙 / 刺龙王 / 暴鲤龙 / 班基拉斯 / 盔甲鸟
 };
+/** 丰缘八馆 + 四天王阵容（原作代表阵容，S163） */
+const HOENN_ROSTERS = {
+  1: [74, 75, 299, 95, 111],       // 小拳石 / 隆隆石 / 朝北鼻 / 大岩蛇 / 独角犀牛
+  2: [66, 67, 296, 297, 307],      // 腕力 / 豪力 / 幕下力士 / 铁掌力士 / 冥想力士
+  3: [81, 82, 100, 101, 310],      // 小磁怪 / 三合一磁怪 / 霹雳电球 / 顽皮雷弹 / 雷电兽
+  4: [218, 219, 322, 323, 324],    // 熔岩虫 / 熔岩蜗牛 / 呆火驼 / 煤炭龟 / 喷火驼
+  5: [263, 264, 288, 289, 293],    // 蛇纹熊 / 直冲熊 / 过动猿 / 请假王 / 咕妞妞
+  6: [276, 277, 333, 334, 279],    // 傲骨燕 / 大王燕 / 青绵鸟 / 七夕青鸟 / 大嘴鸥
+  7: [337, 338, 344, 178, 282],    // 月石 / 太阳岩 / 念力土偶 / 天然鸟 / 沙奈朵
+  8: [340, 342, 230, 350, 364],    // 鲶鱼王 / 铁螯龙虾 / 刺龙王 / 美纳斯 / 海魔狮
+  elite: [359, 354, 362, 373, 376], // 阿勃梭鲁 / 诅咒娃娃 / 冰鬼护 / 暴飞龙 / 巨金怪
+};
 const GYM_BONUS_BY_REGION = {
   kanto: GYM_BONUS,
   // 城都目标 67 → 77，四天王 81；为丰缘及以后留出 78–99 的空间
   johto: { 1: 4, 2: 7, 3: 1, 4: -2, 5: -2, 6: 0, 7: 1, 8: 0, elite: -3 },
+  // 丰缘目标 75 → 86；馆主基础阵容偏低，用正向加成贴近目标
+  hoenn: { 1: 9, 2: 13, 3: 6, 4: 16, 5: 13, 6: 13, 7: 8, 8: 9, elite: 8 },
 };
-const GYM_ROSTERS_BY_REGION = { kanto: GYM_ROSTERS, johto: JOHTO_ROSTERS };
+const GYM_ROSTERS_BY_REGION = { kanto: GYM_ROSTERS, johto: JOHTO_ROSTERS, hoenn: HOENN_ROSTERS };
 
 const STAT_KEYS = ["spd", "sht", "ins", "pas", "def", "blk", "reb", "hnd"];
 
