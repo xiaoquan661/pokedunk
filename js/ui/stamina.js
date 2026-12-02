@@ -1,10 +1,10 @@
 /**
  * ui/stamina.js —— 体力条 / 体力面板 / 开赛扣体力（S121）
  */
-import { loadSave, writeSave } from "../storage.js?v=801";
-import { staminaInfo, staminaCostOf, spendStamina, grantAdStamina, STAMINA_AD_BONUS } from "../systems/stamina.js?v=801";
-import { watchRewardedAd } from "../platform/ads.js?v=801";
-import { ICON } from "./icons.js?v=801";
+import { loadSave, writeSave } from "../storage.js?v=802";
+import { staminaInfo, staminaCostOf, spendStamina, grantAdStamina, STAMINA_AD_BONUS } from "../systems/stamina.js?v=802";
+import { watchRewardedAd } from "../platform/ads.js?v=802";
+import { ICON } from "./icons.js?v=802";
 
 const STYLE = `
 .stamina-mini{width:min(322px,calc(100% - 26px))!important;height:auto!important;max-height:calc(100% - 26px)}

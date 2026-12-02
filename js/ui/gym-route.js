@@ -3,19 +3,19 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=801";
-import { routePlanFor } from "../journey/route-plan.js?v=801";
-import { regionOf } from "../journey/regions.js?v=801";
-import { wildRoutePool } from "../journey/wild.js?v=801";
-import { buildMyRoster } from "../journey/match-screen.js?v=801";
-import { pickGymRoster } from "../journey/gyms.js?v=801";
-import { starterPower, starterIds } from "../systems/build.js?v=801";
-import { facilityState } from "../systems/badge-unlocks.js?v=801";
-import { starItemForRegion } from "../systems/stars.js?v=801";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=801";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=801";
-import { ICON } from "./icons.js?v=801";
-import { loadSave } from "../storage.js?v=801";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=802";
+import { routePlanFor } from "../journey/route-plan.js?v=802";
+import { regionOf } from "../journey/regions.js?v=802";
+import { wildRoutePool } from "../journey/wild.js?v=802";
+import { buildMyRoster } from "../journey/match-screen.js?v=802";
+import { pickGymRoster } from "../journey/gyms.js?v=802";
+import { starterPower, starterIds } from "../systems/build.js?v=802";
+import { facilityState } from "../systems/badge-unlocks.js?v=802";
+import { starItemForRegion } from "../systems/stars.js?v=802";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=802";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=802";
+import { ICON } from "./icons.js?v=802";
+import { loadSave } from "../storage.js?v=802";
 
 /* ---------------- 宝箱开箱动画 ---------------- */
 const CHEST_FX_CSS = `
@@ -123,22 +123,36 @@ export function playChestOpen(reward = {}) {
 
   document.body.appendChild(ov);
   requestAnimationFrame(() => ov.classList.add("in"));
-  setTimeout(() => {
-    ov.classList.add("opened");
-    setTimeout(() => ov.classList.add("found"), 1200);
-  }, 420);
+  const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const started = Date.now();
+  const timers = [];
+  const showNow = () => {
+    timers.forEach(clearTimeout);
+    ov.classList.add("opened", "found");
+  };
+  if (reduced) {
+    showNow();
+  } else {
+    timers.push(setTimeout(() => {
+      ov.classList.add("opened");
+      timers.push(setTimeout(() => ov.classList.add("found"), 1000));
+    }, 380));
+  }
 
   return new Promise((resolve) => {
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
+      timers.forEach(clearTimeout);
       ov.classList.add("out");
       ov.classList.remove("in");
       setTimeout(() => { ov.remove(); resolve(); }, 230);
     };
     ov.addEventListener("click", () => {
-      if (ov.classList.contains("found")) finish();
+      if (ov.classList.contains("found")) { finish(); return; }
+      // 动画播放中允许点击快进，避免过长的遮罩无响应窗口
+      if (Date.now() - started > 300) showNow();
     });
   });
 }

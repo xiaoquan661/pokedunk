@@ -4,15 +4,15 @@
  * 固定 5 人首发 + 3 套阵容切换 → 一键布阵/仓库管理。
  * 调动规则走 storage.moveMon：每套阵容最多 5 人。
  */
-import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=801";
-import { moveMon, writeSave, loadSave } from "../storage.js?v=801";
-import { openDetail } from "./detail.js?v=801";
-import { ICON } from "./icons.js?v=801";
+import { getPokemon, POSITION_ORDER, TYPE_COLORS } from "../../engine/readable/play-core.js?v=802";
+import { moveMon, writeSave, loadSave } from "../storage.js?v=802";
+import { openDetail } from "./detail.js?v=802";
+import { ICON } from "./icons.js?v=802";
 import {
   autoLineup as buildAutoLineup, mainOVR, monPower, bondMultipliers,
   activeBonds, ensureLineupSlots, ensureSquads, recommendedPositions, rarityOf, RARITY_COLOR,
   assignStarterSlot, starterIds, syncActiveSquad, switchSquad, SQUAD_COUNT, isOnGrass,
-} from "../systems/build.js?v=801";
+} from "../systems/build.js?v=802";
 
 const POS_CN = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
 /** 中文名（引擎 getPokemon().name 可能仍是英文，页面其它地方依赖 zh 观察器） */
@@ -35,6 +35,7 @@ const BOND_EFFECT = {
 const PLUS_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const REFRESH_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const BOX_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 8l8 4 8-4M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const GRIP_SVG = `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="5" cy="4" r="1.25" fill="currentColor"/><circle cx="11" cy="4" r="1.25" fill="currentColor"/><circle cx="5" cy="8" r="1.25" fill="currentColor"/><circle cx="11" cy="8" r="1.25" fill="currentColor"/><circle cx="5" cy="12" r="1.25" fill="currentColor"/><circle cx="11" cy="12" r="1.25" fill="currentColor"/></svg>`;
 
 /** 空仓库插画 */
 const EMPTY_BOX_SVG = `<svg viewBox="0 0 120 120" class="empty-svg" aria-hidden="true">
@@ -69,6 +70,7 @@ function slotCard(pos, id, per) {
   const rarity = rarityOf(m.dex);
   return `<div class="lineup-slot" data-slot="${pos}">
     <button class="slot-card" data-open="${id}" data-drag="${id}" data-drag-from="start" style="--tc:${color}">
+      <span class="slot-grip" data-drag-handle aria-hidden="true">${GRIP_SVG}</span>
       ${(m.train?.free || 0) + (m.train?.bank || 0) > 0 ? `<span class="slot-train">训练 +${(m.train.free || 0) + (m.train.bank || 0)}</span>` : ""}
       <span class="slot-img"><img src="./sprites/${m.dex}.png" alt="" draggable="false"></span>
       <span class="slot-name">${b.name}</span>
@@ -115,7 +117,9 @@ export function renderTeam(page, save) {
         .lineup-row{display:flex;justify-content:center;gap:9px;margin-bottom:8px}
         .lineup-slot{width:31.5%;max-width:118px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s}
         .lineup-slot.empty{opacity:.9}
-        .slot-card{position:relative;width:100%;min-height:180px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:15px 5px 8px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc,#888) 12%,var(--r-paper-3,#161616)) 0%,var(--r-paper,#060606) 78%);border:2px solid var(--tc,#2a3170);border-radius:14px;color:var(--r-ink,#fff);cursor:pointer;touch-action:none;box-shadow:0 0 12px color-mix(in srgb,var(--tc) 40%,transparent),inset 0 0 18px rgba(0,0,0,.45);overflow:hidden}
+        .slot-card{position:relative;width:100%;min-height:180px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:15px 5px 8px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc,#888) 12%,var(--r-paper-3,#161616)) 0%,var(--r-paper,#060606) 78%);border:2px solid var(--tc,#2a3170);border-radius:14px;color:var(--r-ink,#fff);cursor:pointer;touch-action:pan-y;box-shadow:0 0 12px color-mix(in srgb,var(--tc) 40%,transparent),inset 0 0 18px rgba(0,0,0,.45);overflow:hidden}
+        .slot-grip{position:absolute;top:4px;left:4px;width:24px;height:24px;display:grid;place-items:center;border-radius:7px;background:rgba(0,0,0,.3);color:rgba(255,255,255,.62);touch-action:none;z-index:2}
+        .slot-grip:active{background:rgba(184,230,60,.22);color:#b8e63c}
         /* 精灵底不再有淡色光晕，立绘整体放大 50% */
         .slot-img{display:grid;place-items:center;width:96px;height:96px;background:none}
         .slot-img img{width:84px;height:84px;image-rendering:pixelated;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
@@ -131,7 +135,7 @@ export function renderTeam(page, save) {
         .slot-empty small{font-size:10px}
         .lineup-slot.drop-hot{transform:scale(1.04)}
         .lineup-slot.drop-hot .slot-card,.lineup-slot.drop-hot .slot-empty{outline:2px solid var(--gold);box-shadow:0 0 24px rgba(245,197,66,.35)}
-        .bench-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 5px 7px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc,#888) 10%,var(--r-paper-3,#161616)),var(--r-paper,#060606) 78%);border:2px solid var(--tc,#2a3170);border-radius:10px;color:var(--r-ink,#fff);cursor:pointer;touch-action:none;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 35%,transparent)}
+        .bench-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 5px 7px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc,#888) 10%,var(--r-paper-3,#161616)),var(--r-paper,#060606) 78%);border:2px solid var(--tc,#2a3170);border-radius:10px;color:var(--r-ink,#fff);cursor:pointer;touch-action:pan-y;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 35%,transparent)}
         .bench-card img{width:46px;height:46px;image-rendering:pixelated;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
         .bench-card .sc-ovr{font:700 12px var(--sport,sans-serif);color:var(--tc)}
         .bench-card .bc-name{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -182,7 +186,7 @@ export function renderTeam(page, save) {
           ? active.map((b) => `<div class="bond-item"><div class="bi-top"><span class="bi-name">${b.name}</span><span class="bi-eff">${BOND_EFFECT[b.id] || ""}</span></div><small>${b.desc} · ${b.progress}</small></div>`).join("")
           : `<p class="bond-empty">当前没有羁绊生效。首发 5 人满足条件后会自动获得加成，条件可在「设置 → 说明 → 队伍羁绊」查看。</p>`}
       </div>
-      <p class="team-drag-hint">拖动首发卡可换位 · 点阵容标签切换三套配置 · 仓库换人请点下方按钮</p>
+      <p class="team-drag-hint">拖动首发卡左上角把手可换位 · 点阵容标签切换三套配置 · 仓库换人请点下方按钮</p>
 
       <div style="display:flex;gap:10px;margin-top:14px">
         <button class="pk-btn-gold" data-auto style="flex:1;padding:12px">${REFRESH_SVG} 一键布阵</button>
@@ -216,7 +220,7 @@ export function renderTeam(page, save) {
       return;
     }
     const op = e.target.closest("[data-open]");
-    if (op) {
+    if (op && !e.target.closest("[data-drag-handle]")) {
       const id = Number(op.dataset.open);
       const s = current();
       // 详情页会自行读档写盘（训练/道具/位置）——返回时取最新档，避免旧对象覆盖
@@ -317,6 +321,8 @@ function bindTeamDrag(page) {
   };
 
   const onUp = (e) => {
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
     if (!drag) return;
     if (drag.active) {
       const target = targetAt(e.clientX, e.clientY);
@@ -336,17 +342,14 @@ function bindTeamDrag(page) {
     stopAutoScroll();
     cleanup();
     drag = null;
-    if (!page.isConnected) {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-    }
   };
 
   page.addEventListener("pointerdown", (e) => {
     if (page.__view !== "team") return;
     const card = e.target.closest("[data-drag]");
     if (!card) return;
+    // 触屏从左上角把手开始拖动；卡片其余区域保留纵向滚动
+    if (e.pointerType !== "mouse" && !e.target.closest("[data-drag-handle]")) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     drag = {
       id: Number(card.dataset.drag),
@@ -355,10 +358,10 @@ function bindTeamDrag(page) {
       x: e.clientX, y: e.clientY,
       active: false, card,
     };
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   });
   page.addEventListener("pointermove", onMove, { passive: false });
-  window.addEventListener("pointerup", onUp);
-  window.addEventListener("pointercancel", onUp);
 }
 
 /** 仓库管理视图：卡片可看详情；有空位直接调入，满员则选择一名队员换出 */

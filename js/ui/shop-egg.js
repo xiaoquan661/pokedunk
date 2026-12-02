@@ -3,15 +3,15 @@
  * 布局移植旧 journey-ui 的 shopView/eggView 设计（卡片网格+价格胶囊+状态按钮），
  * 数据层走新 systems/shop.js 与 systems/egg.js。
  */
-import { loadSave, writeSave } from "../storage.js?v=801";
-import { shopList, shopBuy, shopAdClaim, PRICES, EGG_TIERS, BERRY_XP, shopAdRefresh, shopAdRefreshLeft, shopFreeRefresh, shopFreeRefreshLeft, shopCoinRefresh, COIN_REFRESH_PRICE } from "../systems/shop.js?v=801";
-import { eggList, eggHatch, eggStart, eggSpeedUp, eggAdInstant, eggBuySlot, eggAdSlot, eggItemSpeedUp, HATCH_ITEM, EGG_SLOT_PRICE } from "../systems/egg.js?v=801";
-import { rarityOf, RARITY_COLOR, ensureLineupSlots } from "../systems/build.js?v=801";
-import { watchRewardedAd } from "../platform/ads.js?v=801";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=801";
-import { playHatch, playAcquire } from "./anim.js?v=801";
-import { minAcquireLevel, syncAcquireLevel } from "../systems/acquire.js?v=801";
-import { ICON, coinInline } from "./icons.js?v=801";
+import { loadSave, writeSave } from "../storage.js?v=802";
+import { shopList, shopBuy, shopAdClaim, PRICES, EGG_TIERS, BERRY_XP, shopAdRefresh, shopAdRefreshLeft, shopFreeRefresh, shopFreeRefreshLeft, shopCoinRefresh, COIN_REFRESH_PRICE } from "../systems/shop.js?v=802";
+import { eggList, eggHatch, eggStart, eggSpeedUp, eggAdInstant, eggBuySlot, eggAdSlot, eggItemSpeedUp, HATCH_ITEM, EGG_SLOT_PRICE } from "../systems/egg.js?v=802";
+import { rarityOf, RARITY_COLOR, ensureLineupSlots } from "../systems/build.js?v=802";
+import { watchRewardedAd } from "../platform/ads.js?v=802";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=802";
+import { playHatch, playAcquire } from "./anim.js?v=802";
+import { minAcquireLevel, syncAcquireLevel } from "../systems/acquire.js?v=802";
+import { ICON, coinInline } from "./icons.js?v=802";
 
 const AD_EGG_INSTANT_MAX = 2;
 const monName = (dex) => {
@@ -240,15 +240,16 @@ function eggSlotHtml(e, i, hatchCount = 0) {
     </div>`;
   }
   const ready = e.ready || e.leftMs <= 0;
-  return `<div class="egg-slot ${ready ? "ready" : "hatching"}">
+  const total = EGG_TIERS[e.tier]?.hatchMs || EGG_TIERS.normal.hatchMs;
+  return `<div class="egg-slot ${ready ? "ready" : "hatching"}" data-egg-index="${i}" data-egg-end="${Date.now() + e.leftMs}" data-egg-total="${total}">
     <div class="egg-orb">${EGG_ART}</div>
     <small class="egg-tier">${tierName(e.tier)}</small>
     <b class="egg-state">${ready ? "可以孵化！" : "孵化中…"}</b>
     ${ready
       ? `<span class="egg-ready-hint">蛋壳在轻轻晃动</span>
          <button class="pk-btn-gold egg-hatch" data-hatch="${i}">孵 化</button>`
-      : `<span class="egg-left">${fmtMs(e.leftMs)}</span>
-         <div class="egg-bar"><i style="width:${Math.round((e.progress || 0) * 100)}%"></i></div>
+      : `<span class="egg-left" data-egg-left>${fmtMs(e.leftMs)}</span>
+         <div class="egg-bar"><i data-egg-bar style="width:${Math.round((e.progress || 0) * 100)}%"></i></div>
          ${hatchCount > 0 ? `<button class="egg-ad" data-hatchitem="${i}">用加速券 -50%（×${hatchCount}）</button>` : ""}
          <button class="egg-ad" data-adspeed="${i}">看广告 -4 小时</button>
          <button class="egg-ad" data-adinstant="${i}"${adLeft("egg_instant", AD_EGG_INSTANT_MAX) <= 0 ? " disabled" : ""}>看广告立即孵出（今日 ${adLeft("egg_instant", AD_EGG_INSTANT_MAX)}/${AD_EGG_INSTANT_MAX}）</button>`}
@@ -344,6 +345,24 @@ export function renderEgg(root) {
         renderEgg(root);
         return;
       }
+      const hatch = e.target.closest("[data-hatch]");
+      if (hatch && !hatch.disabled) {
+        const fresh = loadSave() || save;
+        const r = eggHatch(fresh, Number(hatch.dataset.hatch));
+        if (!r.ok) return toast(r.error === "还没孵好" ? `还没孵好（剩 ${fmtMs(r.leftMs)}）` : "无法开启：" + r.error);
+        const legend = !!r.legend;
+        const rarity = rarityOf(r.dex);
+        const title = r.recruited
+          ? legend ? `传说降临 · ${monName(r.dex)}` : `恭喜！${monName(r.dex)} 加入了${r.placed === "box" ? "仓库" : "队伍"}`
+          : legend ? `传说再临 · ${monName(r.dex)}` : `撞车 · ${monName(r.dex)} 已折算`;
+        const sub = r.recruited
+          ? legend
+            ? `传说精灵加入了${r.placed === "box" ? "仓库" : "队伍"} · 图鉴${r.first ? "首次点亮" : "记录 +1"}`
+            : `Lv.${r.level} · ${rarity} · 图鉴` + (r.first ? " · 首次点亮" : " · 记录 +1")
+          : `${rarity} · 已拥有该精灵 · 转化为篮球币 +${r.coin}`;
+        playHatch({ dex: r.dex, title, sub, dup: !r.recruited, legend }, () => renderEgg(root));
+        return;
+      }
       const hi = e.target.closest("[data-hatchitem]");
       if (hi && !hi.disabled) {
         const fresh = loadSave() || save;
@@ -390,28 +409,23 @@ export function renderEgg(root) {
     });
   }
 
-  root.querySelectorAll("[data-hatch]").forEach((b) =>
-    b.addEventListener("click", () => {
-      const r = eggHatch(save, Number(b.dataset.hatch));
-      if (!r.ok) return toast(r.error === "还没孵好" ? `还没孵好（剩 ${fmtMs(r.leftMs)}）` : "无法开启：" + r.error);
-      const legend = !!r.legend;
-      const rarity = rarityOf(r.dex);
-      const title = r.recruited
-        ? legend ? `传说降临 · ${monName(r.dex)}` : `恭喜！${monName(r.dex)} 加入了${r.placed === "box" ? "仓库" : "队伍"}`
-        : legend ? `传说再临 · ${monName(r.dex)}` : `撞车 · ${monName(r.dex)} 已折算`;
-      const sub = r.recruited
-        ? legend
-          ? `传说精灵加入了${r.placed === "box" ? "仓库" : "队伍"} · 图鉴${r.first ? "首次点亮" : "记录 +1"}`
-          : `Lv.${r.level} · ${rarity} · 图鉴` + (r.first ? " · 首次点亮" : " · 记录 +1")
-        : `${rarity} · 已拥有该精灵 · 转化为篮球币 +${r.coin}`;
-      playHatch({ dex: r.dex, title, sub, dup: !r.recruited, legend }, () => renderEgg(root));
-    })
-  );
-
   if (data.slots.some((e) => e && e.leftMs > 0)) {
     root.__eggTimer = setInterval(() => {
       if (!root.isConnected) { clearInterval(root.__eggTimer); root.__eggTimer = null; return; }
-      renderEgg(root);
+      const now = Date.now();
+      let refresh = false;
+      root.querySelectorAll("[data-egg-index]").forEach((node) => {
+        const end = Number(node.dataset.eggEnd) || 0;
+        const total = Number(node.dataset.eggTotal) || 1;
+        const left = Math.max(0, end - now);
+        if (left <= 0) { refresh = true; return; }
+        const leftEl = node.querySelector("[data-egg-left]");
+        if (leftEl) leftEl.textContent = fmtMs(left);
+        const bar = node.querySelector("[data-egg-bar]");
+        if (bar) bar.style.width = `${Math.max(0, Math.min(100, Math.round((1 - left / total) * 100)))}%`;
+      });
+      // 只在有蛋刚孵好时整页刷新一次；其余时间只改倒计时文本，避免每秒重建 DOM
+      if (refresh) renderEgg(root);
     }, 1000);
   }
 }

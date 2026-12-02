@@ -31,17 +31,17 @@
  *   moveMon(save, id, to)       → 调动（team⇄box，校验边界）
  *   resetSave()                 → 重开（覆盖确认由 UI 负责，这里只管清键）
  */
-import { getPokemon } from "../engine/data/pokemon.js?v=801";
-import { EVOLUTIONS } from "../engine/data/evolutions.js?v=801";
-import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=801";
-import { calcOVR } from "../engine/readable/play-core.js?v=801";
-import { ensureSeason } from "./journey/season.js?v=801";
-import { ensureMainline } from "./journey/regions.js?v=801";
-import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=801";
-import { ensureMonBuild, ensureLineupSlots, ensureSquads, syncActiveSquad, isOnGrass, LEGENDARY_DEX } from "./systems/build.js?v=801";
-import { minAcquireLevel } from "./systems/acquire.js?v=801";
-import { minStarForLevel } from "./systems/stars.js?v=801";
-import { ensureNickname } from "./systems/profile.js?v=801";
+import { getPokemon } from "../engine/data/pokemon.js?v=802";
+import { EVOLUTIONS } from "../engine/data/evolutions.js?v=802";
+import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=802";
+import { calcOVR } from "../engine/readable/play-core.js?v=802";
+import { ensureSeason } from "./journey/season.js?v=802";
+import { ensureMainline } from "./journey/regions.js?v=802";
+import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=802";
+import { ensureMonBuild, ensureLineupSlots, ensureSquads, syncActiveSquad, isOnGrass, LEGENDARY_DEX } from "./systems/build.js?v=802";
+import { minAcquireLevel } from "./systems/acquire.js?v=802";
+import { minStarForLevel } from "./systems/stars.js?v=802";
+import { ensureNickname } from "./systems/profile.js?v=802";
 
 export const SAVE_KEY = "pokedunk.save.v1";
 export const BACKUP_KEY = "pokedunk.save.bak";
@@ -67,13 +67,25 @@ export function validateSave(s) {
   );
 }
 
-/** 读档：无档/损坏 → null */
+/** 读档：无档/损坏 → null；主档损坏时自动尝试备份档并回写主档 */
 export function loadSave() {
+  const read = (key) => {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      return validateSave(s) ? s : null;
+    } catch {
+      return null;
+    }
+  };
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw);
-    if (!validateSave(s)) return null;
+    let s = read(SAVE_KEY);
+    if (!s) {
+      s = read(BACKUP_KEY);
+      if (s) try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch {}
+    }
+    if (!s) return null;
     // 归一化：压缩蛋槽空洞（历史 bug 可能把蛋写进 unlockedSlots 之外的索引，孵蛋页看不到）
     if (s.eggs && Array.isArray(s.eggs.slots)) s.eggs.slots = s.eggs.slots.filter(Boolean);
     if (s.eggs) s.eggs.stock ||= [];
