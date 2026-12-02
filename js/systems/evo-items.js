@@ -6,8 +6,8 @@
  *   - 日之石/金属膜/王者之证/龙之鳞/升级数据：城都起可用
  * 道具本身是进化门槛；目标形态仍受当前地区等级上限约束。
  */
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=790";
-import { itemCount } from "./build.js?v=790";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=791";
+import { itemCount } from "./build.js?v=791";
 
 export const EVO_ITEM_MIN_BADGES = 4;
 
@@ -132,6 +132,25 @@ export function evoOptionsFor(mon, save, cap = 99) {
       reason: mon.level < ev.level ? `需要 Lv.${ev.level}` : mon.level > cap ? "已超过当前地区上限" : "",
     };
   });
+}
+
+/** 按当前地区/徽章从可购买池随机抽一个进化道具（不扣币，用于掉落） */
+export function randomEvoItem(save, rng = Math.random) {
+  const regionNo = Number(save?.journey?.regionNo) || 1;
+  const badges = (save?.journey?.season?.badges || []).filter((b) => b !== "champion").length;
+  const pool = evoItemsForRegion(regionNo, badges);
+  if (!pool.length) return null;
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+/** 发放 n 个随机进化道具；返回 {id,name,n} 或 null */
+export function grantEvoItem(save, n = 1, rng = Math.random) {
+  const it = randomEvoItem(save, rng);
+  if (!it) return null;
+  save.bag ||= {};
+  save.bag.items ||= {};
+  save.bag.items[it.id] = (save.bag.items[it.id] || 0) + n;
+  return { id: it.id, name: it.name, n };
 }
 
 /** 消耗一个进化道具；失败返回 false 且不扣 */

@@ -6,19 +6,20 @@
  *   - 四天王胜利：额外 +400 币；地区冠军额外 +400 币
  * XP：胜 12+分差，按关卡 5.0/7.0/8.0 缩放；负 25（模拟失败 0）；模拟 ×0.8。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=790";
-import { writeSave, markSeen } from "../storage.js?v=790";
-import { ACHV } from "../systems/achv.js?v=790";
-import { bumpDaily } from "../ui/earn.js?v=790";
-import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=790";
-import { activeBonds, starterIds, ITEM_TYPES } from "../systems/build.js?v=790";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=790";
-import { offerLegendReward } from "./legend.js?v=790";
-import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=790";
-import { ensureCareerStats } from "../systems/career.js?v=790";
-import { starCapOf, grantStarItem } from "../systems/stars.js?v=790";
-import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=790";
-import { routePlanFor } from "./route-plan.js?v=790";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=791";
+import { writeSave, markSeen } from "../storage.js?v=791";
+import { ACHV } from "../systems/achv.js?v=791";
+import { bumpDaily } from "../ui/earn.js?v=791";
+import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=791";
+import { activeBonds, starterIds, ITEM_TYPES } from "../systems/build.js?v=791";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=791";
+import { offerLegendReward } from "./legend.js?v=791";
+import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=791";
+import { ensureCareerStats } from "../systems/career.js?v=791";
+import { starCapOf, grantStarItem } from "../systems/stars.js?v=791";
+import { grantEvoItem } from "../systems/evo-items.js?v=791";
+import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=791";
+import { routePlanFor } from "./route-plan.js?v=791";
 
 // S13：道馆战收益上调，避免“打一场不如看一条广告”；四天王同步提高
 const KIND_COIN = { league: 0.7, replay: 0.1, playoff: 1.5, final: 2.0, elite: 3.0 };
@@ -150,10 +151,12 @@ export function settleMatchResult(save, engine, gym, quit = false, simulated = f
     : recordResult(save, info, { won, myScore, oppScore, sim: simulated });
   // 徽章设施永久解锁（2/3/4/5/6/7/8 枚）
   try { ensureBadgeUnlocks(save); } catch {}
+  let evoDrop = null;
   if (advance.champion) {
     coins += 400;
     save.coins += 400; // 地区冠军奖励
     grantStarItem(save, Number(save.journey?.regionNo) || 1, 3);
+    evoDrop = grantEvoItem(save, 1);
   }
   const legendReward = advance.legendTrack ? offerLegendReward(save, seasonNo, advance.legendTrack) : null;
   // 四天王首通奖励（每地区一次）：金币 + 高级树果 + 孵蛋加速券
@@ -247,6 +250,7 @@ export function settleMatchResult(save, engine, gym, quit = false, simulated = f
     itemName: itemGained ? ITEM_TYPES[itemGained].name : null,
     itemDrop,
     berryDrop,
+    evoDrop,
   };
 }
 

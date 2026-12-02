@@ -5,13 +5,14 @@
  * 前 4 进季后赛：半决赛 1v4、2v3 → 总决赛。
  * 不影响徽章、四天王、地区冠军与主线存档。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=790";
-import { pickGymRoster } from "./gyms.js?v=790";
-import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=790";
-import { starterPower, starterIds, bestFivePower } from "../systems/build.js?v=790";
-import { grantXp } from "../systems/xp.js?v=790";
-import { regionOf } from "./regions.js?v=790";
-import { loadSet } from "../ui/settings.js?v=790";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=791";
+import { pickGymRoster } from "./gyms.js?v=791";
+import { buildMyRoster, simulateHeadless } from "./match-screen.js?v=791";
+import { starterPower, starterIds, bestFivePower } from "../systems/build.js?v=791";
+import { grantXp } from "../systems/xp.js?v=791";
+import { grantEvoItem } from "../systems/evo-items.js?v=791";
+import { regionOf } from "./regions.js?v=791";
+import { loadSet } from "../ui/settings.js?v=791";
 
 export const LEAGUE_ROUNDS = 9;
 const LEAGUE_V = 1;
@@ -472,8 +473,10 @@ function finishRewards(save, s) {
   s.rewardGiven = true;
   s.runs = (s.runs || 0) + 1;
   save.coins = (save.coins || 0) + coins;
+  const evoDrop = place === "champion" ? grantEvoItem(save, 1) : null;
+  if (evoDrop) extras.push(`进化道具：${evoDrop.name} ×1`);
   s.lastReward = {
-    place, placeCn: PLACE_CN[place], coins, first,
+    place, placeCn: PLACE_CN[place], coins, first, evoDrop,
     text: `${PLACE_CN[place]} · 篮球币 +${coins}${extras.length ? " · " + extras.join(" · ") : ""}`,
   };
 }

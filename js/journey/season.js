@@ -9,10 +9,11 @@
  *   contracts, contractWins, contractDry, playerStats, ovrBase, awards, mvp }
  * 旧档的 schedule / rounds / table / playoffs / byeRound / round 在读取时清理。
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=790";
-import { pickGymRoster } from "./gyms.js?v=790";
-import { starterPower as buildStarterPower } from "../systems/build.js?v=790";
-import { REGIONS, ensureMainline, regionOf } from "./regions.js?v=790";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=791";
+import { pickGymRoster } from "./gyms.js?v=791";
+import { starterPower as buildStarterPower } from "../systems/build.js?v=791";
+import { grantEvoItem } from "../systems/evo-items.js?v=791";
+import { REGIONS, ensureMainline, regionOf } from "./regions.js?v=791";
 
 const MAINLINE_V = 4;
 const LEGACY_KEYS = ["schedule", "scheduleSeason", "rounds", "table", "playoffs", "byeRound", "round"];
@@ -156,9 +157,10 @@ export function grantFourKingsReward(save) {
   save.bag.berryPremium = (save.bag.berryPremium || 0) + FOUR_KINGS_REWARD.berryPremium;
   save.bag.items ||= {};
   save.bag.items.hatch = (save.bag.items.hatch || 0) + FOUR_KINGS_REWARD.hatch;
+  const evoDrop = grantEvoItem(save, 1);
   s.fourKings.rewardGiven = true;
   s.fourKings.rewardClaimed = true;
-  return { ...FOUR_KINGS_REWARD };
+  return { ...FOUR_KINGS_REWARD, evoDrop };
 }
 
 export function fourKingsInfo(save) {

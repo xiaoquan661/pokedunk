@@ -5,20 +5,21 @@
  * 前四关不推进主线，馆主战给徽章并解锁下一个道馆。
  * 存档：save.journey.route = { key, step }
  */
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=790";
-import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=790";
-import { pickGymRoster } from "./gyms.js?v=790";
-import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=790";
-import { leagueInfo, replayInfo } from "./season.js?v=790";
-import { REGIONS, regionOf } from "./regions.js?v=790";
-import { starterIds } from "../systems/build.js?v=790";
-import { loadSet } from "../ui/settings.js?v=790";
-import { grantXp } from "../systems/xp.js?v=790";
-import { bumpDaily } from "../ui/earn.js?v=790";
-import { ACHV } from "../systems/achv.js?v=790";
-import { routePlanFor, routeWildBand } from "./route-plan.js?v=790";
-import { facilityState } from "../systems/badge-unlocks.js?v=790";
-import { grantStarItem } from "../systems/stars.js?v=790";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=791";
+import { buildMyRoster, buildWildMatch } from "./match-screen.js?v=791";
+import { pickGymRoster } from "./gyms.js?v=791";
+import { WILD_ROUTES, pickWildOpponent, recordWildResult } from "./wild.js?v=791";
+import { leagueInfo, replayInfo } from "./season.js?v=791";
+import { REGIONS, regionOf } from "./regions.js?v=791";
+import { starterIds } from "../systems/build.js?v=791";
+import { loadSet } from "../ui/settings.js?v=791";
+import { grantXp } from "../systems/xp.js?v=791";
+import { bumpDaily } from "../ui/earn.js?v=791";
+import { ACHV } from "../systems/achv.js?v=791";
+import { routePlanFor, routeWildBand } from "./route-plan.js?v=791";
+import { facilityState } from "../systems/badge-unlocks.js?v=791";
+import { grantStarItem } from "../systems/stars.js?v=791";
+import { grantEvoItem } from "../systems/evo-items.js?v=791";
 
 export const ROUTE_STEPS = [
   { id: "wild1", kind: "wild", name: "野生宝可梦", desc: "1v1 · 打赢可收服" },
@@ -251,11 +252,14 @@ export function claimRouteRest(save, { double = false } = {}) {
   save.bag.berryNormal = (save.bag.berryNormal || 0) + mult;
   save.coins = (save.coins || 0) + baseCoins * mult;
   const starDrop = grantStarItem(save, st.info.regionNo || st.reg?.no || save.journey?.regionNo || 1, mult);
+  // 35% 掉进化道具；看广告双倍时同掉 2 个
+  const evoDrop = Math.random() < 0.35 ? grantEvoItem(save, mult) : null;
   advance(save, st.step);
   return {
     berry: mult,
     coins: baseCoins * mult,
     star: starDrop,
+    evo: evoDrop,
     step: st.step,
     replay: !!st.replay,
     double: !!double,
