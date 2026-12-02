@@ -1,25 +1,26 @@
 /**
  * ui/train.js —— 精灵 Tab 的草地与培养强化（S16 / S112）
- *   草地：SVG 草坪场景，拥有的精灵可直接拖上草地挂机（2 经验/分钟，无上限）；拖出草地即收回
- *   培养强化：给精灵分配训练点（自由点 / 返还点 / 购买点）+ 一键推荐 + 广告 +5 + 重置
+ *   草地：SVG 草坪场景，拥有的精灵可直接拖上草地挂机（2 经验/分钟，最多存 2 天）；拖出草地即收回
+ *   培养强化：给精灵分配训练点（自由点 / 返还点 / 购买点）+ 一键推荐 + 广告 +10（单只上限 60）+ 重置
  * 两个功能已拆成精灵 Tab 下的独立二级页，不再共用页内分段 Tab。
  */
-import { loadSave, writeSave } from "../storage.js?v=744";
-import { gameAudio } from "../platform/audio.js?v=744";
+import { loadSave, writeSave } from "../storage.js?v=747";
+import { gameAudio } from "../platform/audio.js?v=747";
 import { watchRewardedAd } from "../platform/ads.js";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=744";
-import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=744";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=747";
+import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=747";
 import {
-  STAT_KEYS, STAT_ZH, growthStats, mainOVR, trainCaps, trainPrice, trainStat, resetTrain,
+  STAT_KEYS, STAT_ZH, growthStats, monPower, trainCaps, trainPrice, trainStat, resetTrain,
   ITEM_TYPES, itemCount, useItem,
-} from "../systems/build.js?v=744";
+} from "../systems/build.js?v=747";
 import {
   grassState, grassCandidates, placeOnGrass, collectGrass, removeFromGrass, isStarter,
-} from "../systems/grass.js?v=744";
-import { openDetail } from "./detail.js?v=744";
+} from "../systems/grass.js?v=747";
+import { openDetail } from "./detail.js?v=747";
 
 const AD_TRAIN_MAX = 3;
 const AD_TRAIN_POINTS = 10;
+const AD_TRAIN_CAP = 60; // S134：单只精灵累计广告点上限
 const POS_CN = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
 
 const CSS = `
@@ -446,7 +447,7 @@ export function renderTrain(page, save, mode = "grass") {
     const filled = slots.filter((s) => !s.empty).length;
     const pool = grassCandidates(save);
     return `
-      <div class="dsec">训练草地 <small>2 经验/分钟 · 无上限</small></div>
+      <div class="dsec">训练草地 <small>2 经验/分钟 · 最多存 2 天</small></div>
       <div class="gs-field">
         ${grassSvg()}
         ${slots.map((g) => {
@@ -672,7 +673,12 @@ export function renderTrain(page, save, mode = "grass") {
     const blocked = caps.points >= caps.totalCap || (freeLeft <= 0 && (tr.paid || 0) >= caps.paidCap);
     const assigned = save.assign?.[ui.selMon] || b.pos;
     const vals = growthStats(m);
-    const ovr = Math.round(mainOVR(m));
+    const ovr = monPower(m, assigned);
+    const adEarned = tr.adEarned || 0;
+    const adRemain = Math.max(0, AD_TRAIN_CAP - adEarned);
+    const adToday = adLeft("train_point", AD_TRAIN_MAX);
+    const adFull = adRemain < AD_TRAIN_POINTS;
+    const adBlocked = adToday <= 0 || adFull;
     const rec = Object.entries(POSITION_WEIGHTS[assigned] || POSITION_WEIGHTS.PG)
       .sort((a, b2) => b2[1] - a[1]).slice(0, 3).map(([k]) => STAT_ZH[k]).join(" · ");
     return `
@@ -719,7 +725,7 @@ export function renderTrain(page, save, mode = "grass") {
       </div>
       <div class="tn-acts">
         <button class="gold" data-recommend ${blocked ? "disabled" : ""}>按推荐分配（${freeLeft} 点可用）</button>
-        <button data-ad ${adLeft("train_point", AD_TRAIN_MAX) <= 0 ? "disabled" : ""}>看广告 +${AD_TRAIN_POINTS} 点（${adLeft("train_point", AD_TRAIN_MAX)}/${AD_TRAIN_MAX}）</button>
+        <button data-ad ${adBlocked ? "disabled" : ""}>看广告 +${AD_TRAIN_POINTS} 点（今日 ${adToday}/${AD_TRAIN_MAX} · 该只 ${adEarned}/${AD_TRAIN_CAP}）</button>
         <button data-reset ${tr.points ? "" : "disabled"}>重置训练（返还 80%）</button>
         <button data-open-detail>打开完整详情</button>
       </div>`;
@@ -730,7 +736,7 @@ export function renderTrain(page, save, mode = "grass") {
     const grass = ui.tab === "grass";
     page.innerHTML = `
       <div class="page-head"><h2>${grass ? "草地" : "培养强化"}</h2><span class="count">${team.length + save.box.length} 只</span></div>
-      <p class="page-sub">${grass ? "把精灵放上草地挂机升级 · 2 经验/分钟" : "训练加点与药剂强化"}</p>
+      <p class="page-sub">${grass ? "把精灵放上草地挂机升级 · 2 经验/分钟 · 最多存 2 天" : "训练加点与药剂强化"}</p>
       ${grass ? drawGrass() : drawTrain()}
     `;
   }
@@ -847,20 +853,31 @@ export function renderTrain(page, save, mode = "grass") {
       }
       const adBtn = e.target.closest("[data-ad]");
       if (adBtn && ui.selMon != null) {
+        const pre = (loadSave() || save).mons?.[ui.selMon];
+        if (!pre) return;
+        if ((pre.train?.adEarned || 0) + AD_TRAIN_POINTS > AD_TRAIN_CAP) {
+          return toast(`该精灵广告训练点已达上限（${AD_TRAIN_CAP}）`);
+        }
         adBtn.disabled = true;
         adBtn.textContent = "广告中…";
         watchRewardedAd("train_point").then((ad) => {
           if (!ad.ok) return toast(ad.message || "广告暂不可用");
-          if (!adUse("train_point", AD_TRAIN_MAX)) return toast("今日广告训练点已用完");
           const fresh = loadSave() || save;
           const mon = fresh.mons[ui.selMon];
           if (!mon) return;
-          mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0 };
+          const earned = mon.train?.adEarned || 0;
+          if (earned + AD_TRAIN_POINTS > AD_TRAIN_CAP) {
+            draw();
+            return toast(`该精灵广告训练点已达上限（${AD_TRAIN_CAP}）`);
+          }
+          if (!adUse("train_point", AD_TRAIN_MAX)) return toast("今日广告训练点已用完");
+          mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0, adEarned: 0 };
+          mon.train.adEarned = earned + AD_TRAIN_POINTS;
           mon.train.free = (mon.train.free || 0) + AD_TRAIN_POINTS;
           mon.train.freeEarned = (mon.train.freeEarned || 0) + AD_TRAIN_POINTS;
           writeSave(fresh);
           gameAudio.play("coin");
-          toast(`广告奖励：自由训练点 +${AD_TRAIN_POINTS}`);
+          toast(`广告奖励：自由训练点 +${AD_TRAIN_POINTS}（该只 ${mon.train.adEarned}/${AD_TRAIN_CAP}）`);
           draw();
         });
         return;

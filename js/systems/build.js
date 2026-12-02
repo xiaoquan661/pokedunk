@@ -5,9 +5,9 @@
  * 位置：推荐位置 pos + 适配度 fit + 越位倍率 0.90~1.00；save.assign 存实际位置
  * 羁绊：首发 5 人，最多 3 条（通用/属性/防守/进攻/经济 各取 1）
  */
-import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=744";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=744";
-import { facilityState } from "./badge-unlocks.js?v=744";
+import { getPokemon, calcOVR, calcArchetype, POSITION_WEIGHTS, POSITION_ORDER } from "../../engine/readable/play-core.js?v=747";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=747";
+import { facilityState } from "./badge-unlocks.js?v=747";
 export { POSITION_ORDER };
 
 export const STAT_KEYS = ["spd", "sht", "ins", "pas", "def", "blk", "reb", "hnd"];
@@ -42,6 +42,7 @@ const tidy = (mon) => {
   mon.train.bank ||= 0;
   mon.train.free ||= 0;
   mon.train.freeEarned ||= 0;
+  mon.train.adEarned ||= 0;
   // 旧存档：此前的训练点全部视为已购买，保证价格曲线连续
   if (mon.train.paid == null) mon.train.paid = mon.train.points || 0;
   mon.item ||= { points: 0, stats: {}, used: {} };
@@ -54,7 +55,8 @@ export { tidy as ensureMonBuild };
 /** 成长值 = 种族值 + 等级 bonus + 训练 + 道具（每项 0..99） */
 export function growthStats(mon) {
   tidy(mon);
-  const base = getPokemon(mon.dex).r;
+  // 传说获得时可能写入受限的 base 快照；其余精灵直接用种族值
+  const base = mon.base || getPokemon(mon.dex).r;
   const out = {};
   for (const k of STAT_KEYS) {
     out[k] = clamp99((base[k] || 0) + (mon.bonus?.[k] || 0) + (mon.train.stats[k] || 0) + (mon.item.stats[k] || 0));
@@ -107,8 +109,8 @@ export function versatility(mon) {
 }
 
 /* ---------------- 训练 ---------------- */
-export const TRAIN_COST_BASE = 30;
-export const TRAIN_COST_STEP = 10;
+export const TRAIN_COST_BASE = 50;
+export const TRAIN_COST_STEP = 15;
 export function trainPrice(mon) {
   tidy(mon);
   return TRAIN_COST_BASE + TRAIN_COST_STEP * (mon.train.paid || 0);
@@ -489,6 +491,27 @@ export function substituteStarterToBench(save, starterId, benchId = null) {
   }
   syncStarterOrder(save);
   return { ok: true, in: benchId, out: starterId, pos };
+}
+
+/**
+ * 进化后位置修正：新形态推荐位变了且当前槽位适配明显变差（<97%）时，
+ * 自动换到新推荐位；该位置已有首发时两人互换，避免详情页涨、实战反而降。
+ */
+export function reassignAfterEvolution(save, monId) {
+  ensureLineupSlots(save);
+  const mon = save.mons?.[monId];
+  if (!mon || !save.assign?.[monId]) return { moved: false };
+  const from = save.assign[monId];
+  const to = mon.pos;
+  if (!to || to === from) return { moved: false };
+  const fromPower = monPower(mon, from);
+  const toPower = monPower(mon, to);
+  if (fromPower >= toPower) return { moved: false, fromPower, toPower };
+  const other = save.team.find((id) => id !== monId && save.mons[id] && save.assign?.[id] === to);
+  save.assign[monId] = to;
+  if (other) save.assign[other] = from;
+  syncStarterOrder(save);
+  return { moved: true, from, to, swapped: other || null };
 }
 
 /* ---------------- 战力与自动排阵 ---------------- */

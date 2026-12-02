@@ -6,41 +6,29 @@
  *   - 四天王胜利：额外 +400 币；地区冠军额外 +400 币
  * XP：胜 12+分差，按关卡 5.0/7.0/8.0 缩放；负 25（模拟失败 0）；模拟 ×0.8。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=744";
-import { rollGrowth } from "../../engine/growth.js?v=744";
-import { writeSave, markSeen } from "../storage.js?v=744";
-import { ACHV } from "../systems/achv.js?v=744";
-import { bumpDaily } from "../ui/earn.js?v=744";
-import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=744";
-import { activeBonds, starterIds, ITEM_TYPES, growthZh } from "../systems/build.js?v=744";
-import { offerLegendReward } from "./legend.js?v=744";
-import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=744";
-import { ensureCareerStats } from "../systems/career.js?v=744";
-import { levelCapOf } from "./regions.js?v=744";
-import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=744";
-import { routePlanFor } from "./route-plan.js?v=744";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=747";
+import { writeSave, markSeen } from "../storage.js?v=747";
+import { ACHV } from "../systems/achv.js?v=747";
+import { bumpDaily } from "../ui/earn.js?v=747";
+import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=747";
+import { activeBonds, starterIds, ITEM_TYPES } from "../systems/build.js?v=747";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=747";
+import { offerLegendReward } from "./legend.js?v=747";
+import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=747";
+import { ensureCareerStats } from "../systems/career.js?v=747";
+import { levelCapOf } from "./regions.js?v=747";
+import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=747";
+import { routePlanFor } from "./route-plan.js?v=747";
 
 // S13：道馆战收益上调，避免“打一场不如看一条广告”；四天王同步提高
 const KIND_COIN = { league: 0.7, replay: 0.1, playoff: 1.5, final: 2.0, elite: 3.0 };
 const KIND_XP = { league: 10.0, replay: 5.0, playoff: 13.0, final: 15.0, elite: 15.0 };
-
-/** 把多级成长合并成“速度 +2、投篮 +1” */
-function growthLine(list) {
-  const cnt = {};
-  for (const g of list) {
-    const m = String(growthZh(g)).match(/^\+\d+\s+(.+)$/);
-    const k = m ? m[1] : String(g);
-    cnt[k] = (cnt[k] || 0) + 1;
-  }
-  return Object.entries(cnt).map(([k, v]) => `${k}+${v}`).join("、");
-}
 
 /** 单个个体吃 XP：以“一只精灵”为单位结算，多级合并成一条播报/一个动画 */
 function grantXp(save, monId, mon, amount, anims) {
   const events = [];
   if (!amount) return events;
   const fromLevel = mon.level;
-  const growthAll = [];
   const cap = levelCapOf(save);
   mon.xp += amount;
   while (mon.xp >= xpToNext(mon.level)) {
@@ -50,16 +38,15 @@ function grantXp(save, monId, mon, amount, anims) {
     }
     mon.xp -= xpToNext(mon.level);
     mon.level++;
-    growthAll.push(...rollGrowth({ dex: mon.dex, bonus: mon.bonus }, Math.random).map(growthZh));
-    mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0 };
-    mon.train.free = (mon.train.free || 0) + 1;
-    mon.train.freeEarned = (mon.train.freeEarned || 0) + 1;
+    mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0, adEarned: 0 };
+    mon.train.free = (mon.train.free || 0) + FREE_POINTS_PER_LEVEL;
+    mon.train.freeEarned = (mon.train.freeEarned || 0) + FREE_POINTS_PER_LEVEL;
   }
   if (mon.level > fromLevel) {
     const levels = mon.level - fromLevel;
-    const gtxt = growthLine(growthAll);
-    events.push(`${getPokemon(mon.dex).name} 升了 ${levels} 级（Lv.${fromLevel} → Lv.${mon.level}）${gtxt ? ` · ${gtxt}` : ""}`);
-    if (anims) anims.push({ type: "levelup", monId, dex: mon.dex, fromLevel, toLevel: mon.level, levels, growth: growthAll });
+    const points = levels * FREE_POINTS_PER_LEVEL;
+    events.push(`${getPokemon(mon.dex).name} 升了 ${levels} 级（Lv.${fromLevel} → Lv.${mon.level}）· 自由训练点 +${points}`);
+    if (anims) anims.push({ type: "levelup", monId, dex: mon.dex, fromLevel, toLevel: mon.level, levels, points, growth: [] });
   }
   return events;
 }

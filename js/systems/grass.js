@@ -2,16 +2,16 @@
  * systems/grass.js —— 训练草地挂机（S16）
  * 规则：
  *   - 3 个位置，拥有的精灵都可以拖上草地；首发精灵会先确认，再自动退出首发
- *   - 每只 2 经验/分钟，离线照算，没有累计上限
+ *   - 每只 2 经验/分钟，离线照算，但最多累计 2 天
  *   - 上线时自动结算离线收益并弹窗汇报；页面上可随时手动领取
  * 存档：save.grass = { slots: [null | { monId, dex, lastTs, bankXp }], seenAt }
  */
-import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=744";
-import { grantXp } from "./xp.js?v=744";
-import { xpToNext } from "../../engine/growth.js?v=744";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=744";
-import { starterIds, ensureLineupSlots } from "./build.js?v=744";
-import { levelCapOf } from "../journey/regions.js?v=744";
+import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=747";
+import { grantXp } from "./xp.js?v=747";
+import { xpToNext } from "../../engine/growth.js?v=747";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=747";
+import { starterIds, ensureLineupSlots } from "./build.js?v=747";
+import { levelCapOf } from "../journey/regions.js?v=747";
 
 export { GRASS_SLOTS };
 
@@ -23,17 +23,20 @@ export function ensureGrass(save) {
   return save.grass;
 }
 
-/** 单格尚未领取的经验：不设上限，离线多久都持续累积 */
+/** 单格尚未领取的经验：最多累计 GRASS_CAP_MS（2 天） */
 export function pendingXp(slot, now = Date.now()) {
   if (!slot) return 0;
   const start = slot.lastTs || now;
   if (now <= start) return 0;
-  return Math.floor(((now - start) / 60000) * GRASS_RATE);
+  const elapsed = Math.min(now - start, GRASS_CAP_MS);
+  return Math.floor((elapsed / 60000) * GRASS_RATE);
 }
 
-/** 兼容旧调用；草地当前无累计上限，始终返回 false */
-export function isFull() {
-  return false;
+/** 是否已攒满 2 天 */
+export function isFull(slot, now = Date.now()) {
+  if (!slot) return false;
+  const start = slot.lastTs || now;
+  return now - start >= GRASS_CAP_MS;
 }
 
 /** 草地总览（UI 用） */

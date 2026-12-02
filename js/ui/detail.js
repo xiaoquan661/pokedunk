@@ -5,21 +5,21 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=744";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=747";
 import {
-  STAT_KEYS, growthStats, mainOVR, versatility, rarityOf, RARITY_COLOR, posMult,
-  growthZh, recommendedPositions,
-} from "../systems/build.js?v=744";
-import { rollGrowth } from "../../engine/growth.js?v=744";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=744";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=744";
-import { BERRY_XP } from "../systems/shop.js?v=744";
-import { bumpDaily } from "./earn.js?v=744";
-import { playEvolve } from "./anim.js?v=744";
-import { ICON } from "./icons.js?v=744";
-import { levelCapOf } from "../journey/regions.js?v=744";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=744";
-import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=744";
+  STAT_KEYS, growthStats, monPower, versatility, rarityOf, RARITY_COLOR, posMult,
+  recommendedPositions, reassignAfterEvolution,
+} from "../systems/build.js?v=747";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=747";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=747";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=747";
+import { BERRY_XP } from "../systems/shop.js?v=747";
+import { bumpDaily } from "./earn.js?v=747";
+import { playEvolve } from "./anim.js?v=747";
+import { ICON } from "./icons.js?v=747";
+import { levelCapOf } from "../journey/regions.js?v=747";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=747";
+import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=747";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
@@ -157,7 +157,8 @@ export function openDetail(dexNo, monId = null, onClose = null) {
   const vals = mon ? growthStats(mon) : Object.fromEntries(STAT_KEYS.map((k) => [k, base.r[k] || 0]));
   const assigned = mon ? save.assign?.[monId] || mon.pos : base.pos;
   const rec = mon ? recommendedPositions(mon) : [base.pos];
-  const ovr = mon ? mainOVR(mon) : calcOVR(base.pos, base.r);
+  // 与实战同口径：按实际槽位计算，避免“详情页 OVR 涨、比赛反而降”
+  const ovr = mon ? monPower(mon, assigned) : calcOVR(base.pos, base.r);
   const vers = mon ? versatility(mon) : ovr;
   const rarity = rarityOf(dexNo);
   const arch = calcArchetype(assigned, vals, calcOVR(assigned, vals));
@@ -250,15 +251,19 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       const r = recordEvolution(save, monId, targetDex);
       if (!r.ok) return toast("进化失败：" + r.error);
       if (opt.item) consumeEvoItem(save, opt.item);
+      const moved = reassignAfterEvolution(save, monId);
       writeSave(save);
       ov.remove();
       const newDex = r.newDex;
       const newName = monName(newDex);
       const done = () => openDetail(newDex, monId, onClose);
+      const posNote = moved.moved
+        ? ` · 已自动调整到${POS_ZH[moved.to] || moved.to}`
+        : " · 位置已随形态更新";
       playEvolve({
         oldDex, newDex,
         title: `进化！${oldName} → ${newName}`,
-        sub: `Lv.${mon.level}${opt.item ? ` · 消耗${opt.itemName}` : ""} · ${merged?.merged ? "与已有同种融合，训练点已返还" : "位置已随形态更新"}`,
+        sub: `Lv.${mon.level}${opt.item ? ` · 消耗${opt.itemName}` : ""} · ${merged?.merged ? "与已有同种融合，训练点已返还" : posNote}`,
         changes: [],
         onSkipAll: done,
       }, done);
@@ -282,18 +287,16 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       bumpDaily("feed");
       mon.xp += BERRY_XP[tier];
       const fromLevel = mon.level;
-      const growthAll = [];
       while (mon.xp >= xpToNext(mon.level) && mon.level < cap) {
         mon.xp -= xpToNext(mon.level);
         mon.level++;
-        growthAll.push(...rollGrowth({ dex: mon.dex, bonus: mon.bonus }, Math.random).map(growthZh));
-        mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0 };
-        mon.train.free = (mon.train.free || 0) + 1;
-        mon.train.freeEarned = (mon.train.freeEarned || 0) + 1;
+        mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0, adEarned: 0 };
+        mon.train.free = (mon.train.free || 0) + FREE_POINTS_PER_LEVEL;
+        mon.train.freeEarned = (mon.train.freeEarned || 0) + FREE_POINTS_PER_LEVEL;
       }
       const levels = mon.level - fromLevel;
       const anims = levels > 0
-        ? [{ type: "levelup", dex: mon.dex, fromLevel, toLevel: mon.level, levels, growth: growthAll }]
+        ? [{ type: "levelup", dex: mon.dex, fromLevel, toLevel: mon.level, levels, points: levels * FREE_POINTS_PER_LEVEL, growth: [] }]
         : [];
       writeSave(save);
       ov.remove();
@@ -303,17 +306,11 @@ export function openDetail(dexNo, monId = null, onClose = null) {
         const a = anims.shift();
         if (!a) return finishAll();
         if (a.type === "evolve") {
-          playEvolve({ oldDex: a.oldDex, newDex: a.newDex, title: `进化！${a.oldName} → ${a.newName}`, sub: `Lv.${a.level} · ${a.merged ? "与已有同种融合，训练点已返还" : "等级保持不变，位置已随形态更新"}`, changes: a.growth.map((g) => ({ k: "随机成长", v: g })), onSkipAll: finishAll }, playQueue);
+          playEvolve({ oldDex: a.oldDex, newDex: a.newDex, title: `进化！${a.oldName} → ${a.newName}`, sub: `Lv.${a.level} · ${a.merged ? "与已有同种融合，训练点已返还" : "等级保持不变，位置已随形态更新"}`, changes: (a.growth || []).map((g) => ({ k: "等级成长", v: g })), onSkipAll: finishAll }, playQueue);
         } else {
-          const cnt = {};
-          (a.growth || []).forEach((g) => {
-            const m = String(g).match(/^\+\d+\s+(.+)$/);
-            const k = m ? m[1] : String(g);
-            cnt[k] = (cnt[k] || 0) + 1;
-          });
-          const changes = Object.entries(cnt).map(([k, v]) => ({ k, v: `+${v}` }));
+          const changes = a.points ? [{ k: "自由训练点", v: `+${a.points}` }] : [];
           const title = a.levels > 1 ? `升级！Lv.${a.fromLevel} → Lv.${a.toLevel}` : `升级！Lv.${a.toLevel}`;
-          playEvolve({ oldDex: a.dex, title, sub: `升了 ${a.levels} 级 · 经验已入账`, changes, onSkipAll: finishAll }, playQueue);
+          playEvolve({ oldDex: a.dex, title, sub: `升了 ${a.levels} 级 · 自由训练点 +${a.points || 0}`, changes, onSkipAll: finishAll }, playQueue);
         }
       };
       if (anims.length) playQueue();

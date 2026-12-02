@@ -8,6 +8,9 @@ import { weightsOf } from "./data/positions.js";
 /** 升到下一级所需 XP（S18 再次下调：15 + 6×等级差） */
 export const xpToNext = (level) => 15 + 6 * (level - 1);
 
+/** S134：升级不再随机加属性，改为每级 2 点自由训练点，由玩家手动分配 */
+export const FREE_POINTS_PER_LEVEL = 2;
+
 /**
  * 升级随机加点：
  * 每级掷 1 次——按位置权重+0.04 平滑项抽样一项属性，

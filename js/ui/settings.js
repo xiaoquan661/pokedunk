@@ -6,11 +6,11 @@
  * - 声音：音乐/音效/解说开关（v2 当前静音适配器，存偏好待接音频）
  * - 存档：重置本机偏好（不影响生涯存档）
  */
-import { gameAudio } from "../platform/audio.js?v=744";
-import { resetSave } from "../storage.js?v=744";
-import { BONDS } from "../systems/build.js?v=744";
-import { EGG_TIERS } from "../systems/shop.js?v=744";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=744";
+import { gameAudio } from "../platform/audio.js?v=747";
+import { resetSave } from "../storage.js?v=747";
+import { BONDS } from "../systems/build.js?v=747";
+import { EGG_TIERS } from "../systems/shop.js?v=747";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=747";
 
 const SET_KEY = "pokedunk.settings";
 
@@ -156,13 +156,13 @@ function tabGuide() {
       <div class="pj-guide-row"><b>每日商店</b><span>3 只未拥有精灵；第 2 格 55% 稀有；非新手每日至少 1 只稀有</span><small>低 OVR 出现权重更高（&lt;50:5 / &lt;60:4 / &lt;70:3 / &lt;80:2 / &lt;90:1 / ≥90:0.5）；价格按 OVR 分档。</small></div>
       <div class="pj-guide-row"><b>路线野生</b><span>对手等级在路线区间内均匀随机；70% 优先未拥有，再从 OVR 最接近的 10 只中均匀抽 1</span><small>同种已拥有时首通折算 25 币 + 普通树果 ×1；再战只发经验，不重复折算。</small></div>
       <div class="pj-guide-row"><b>每日挑战分</b><span>挑战分 = 得分 + 三分×w1 + 扣篮×w2 + 抢断×w3 + 盖帽×w4 + 篮板×w5 + 胜利 10</span><small>w1~w5 由当日规则决定，7 套权重每天轮换；只记当日最高分，排行榜同步记录当天最高分。</small></div>
-      <div class="pj-guide-row"><b>升级与训练</b><span>升到下一级所需 XP = 15 + 6×(当前等级−1)；每级随机 1 项属性 +1、自由训练点 +1</span><small>满级 99；训练点重置返还 80%，不退币；购买训练点上限 40 点。</small></div>
+      <div class="pj-guide-row"><b>升级与训练</b><span>升到下一级所需 XP = 15 + 6×(当前等级−1)；每级自由训练点 +2</span><small>满级 99；训练点重置返还 80%，不退币；购买训练点上限 50 点。</small></div>
       <div class="pj-guide-row"><b>签到与传说保底</b><span>七日签到第 1 天必得稀有，第 3/7 天必得传说</span><small>每日挑战 90/120 分、地区冠军/四天王传说重复时折算 300 币；已集齐或队伍满时按系统兜底。</small></div>
     </div>
     <div class="pj-flbl" style="margin:14px 0 0">养成与广告</div>
     <div class="pj-block">
-      <div class="pj-guide-row"><b>等级成长</b><span>每升 1 级：随机属性 +1，自由训练点 +1</span><small>满级共 98 点随机成长 + 98 点自由训练；自由点由你决定加到哪一项。</small></div>
-      <div class="pj-guide-row"><b>训练</b><span>自由点升级赠送；购买点最多 40 点</span><small>购买价 30 + 10×已购买点数，买满 40 点共 9,000 币；自由点、返还点优先使用且不扣币；重置返还 80% 训练点，不退币。</small></div>
+      <div class="pj-guide-row"><b>等级成长</b><span>每升 1 级：自由训练点 +2，不再随机加属性</span><small>满级共 196 点自由训练；每一点都由你决定加到哪一项。</small></div>
+      <div class="pj-guide-row"><b>训练</b><span>自由点升级赠送；购买点最多 50 点</span><small>购买价 50 + 15×已购买点数，买满 40 点共 13,700 币；自由点、返还点优先使用且不扣币；重置返还 80% 训练点，不退币。</small></div>
       <div class="pj-guide-row"><b>树果</b><span>普通 +50 XP / 高级 +800 XP</span><small>普通 25 币不限购；高级 150 币、每日 3 个；可喂队伍或仓库精灵，Lv.99 不可使用。</small></div>
       <div class="pj-guide-row"><b>广告每日次数</b><span>金币 +200（每日 10 次）· 训练 +10 自由点（3 次）· 孵蛋加速 4 小时（3 次）· 立即孵出（2 次）· 败局复活（1 次）· 赛后金币 ×3（2 次）</span><small>高级蛋领取、商店刷新、广告孵蛋槽、离线双倍、教练应援、体力补满另计。</small></div>
       <div class="pj-guide-row"><b>败局复活</b><span>看广告撤销本场失败并重打</span><small>恢复赛前存档，本场不计战绩、不推进主线；每日 1 次，模拟和中途退出不可用。</small></div>

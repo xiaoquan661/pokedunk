@@ -31,15 +31,16 @@
  *   moveMon(save, id, to)       → 调动（team⇄box，校验边界）
  *   resetSave()                 → 重开（覆盖确认由 UI 负责，这里只管清键）
  */
-import { getPokemon } from "../engine/data/pokemon.js?v=744";
-import { EVOLUTIONS } from "../engine/data/evolutions.js?v=744";
-import { rollGrowth } from "../engine/growth.js?v=744";
-import { ensureSeason } from "./journey/season.js?v=744";
-import { ensureMainline } from "./journey/regions.js?v=744";
-import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=744";
-import { ensureMonBuild, ensureLineupSlots } from "./systems/build.js?v=744";
-import { minAcquireLevel } from "./systems/acquire.js?v=744";
-import { ensureNickname } from "./systems/profile.js?v=744";
+import { getPokemon } from "../engine/data/pokemon.js?v=747";
+import { EVOLUTIONS } from "../engine/data/evolutions.js?v=747";
+import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=747";
+import { calcOVR } from "../engine/readable/play-core.js?v=747";
+import { ensureSeason } from "./journey/season.js?v=747";
+import { ensureMainline } from "./journey/regions.js?v=747";
+import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=747";
+import { ensureMonBuild, ensureLineupSlots, LEGENDARY_DEX } from "./systems/build.js?v=747";
+import { minAcquireLevel } from "./systems/acquire.js?v=747";
+import { ensureNickname } from "./systems/profile.js?v=747";
 
 export const SAVE_KEY = "pokedunk.save.v1";
 export const BACKUP_KEY = "pokedunk.save.bak";
@@ -219,6 +220,24 @@ export function uniqueDexError(save, dex) {
  *   同种唯一校验 → 队空(<10)入队 : 入仓库 → 图鉴点亮 → 返回 { id, isNewDex, movedTo }
  * opts: { level=1, xp=0, bonus={}, from="shop"|"egg"|"capture"|"starter" }
  */
+/** 传说获得时的基础属性上限：按推荐位置 OVR 压到 85，避免 Lv1 直接 95+ 崩坏难度 */
+const LEGEND_BASE_OVR_CAP = 85;
+function legendBaseFor(dex, base) {
+  if (!LEGENDARY_DEX.has(Number(dex))) return null;
+  const pos = base.pos || "SF";
+  if (calcOVR(pos, base.r) <= LEGEND_BASE_OVR_CAP) return null;
+  let lo = 0.4, hi = 1;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    const s = {};
+    for (const k of Object.keys(base.r)) s[k] = Math.max(1, Math.round(base.r[k] * mid));
+    if (calcOVR(pos, s) <= LEGEND_BASE_OVR_CAP) lo = mid; else hi = mid;
+  }
+  const out = {};
+  for (const k of Object.keys(base.r)) out[k] = Math.max(1, Math.round(base.r[k] * lo));
+  return out;
+}
+
 export function addMon(save, dex, opts = {}) {
   const err = uniqueDexError(save, dex);
   if (err) return { ok: false, error: err };
@@ -236,13 +255,14 @@ export function addMon(save, dex, opts = {}) {
     train: { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0 },
     item: { points: 0, stats: {}, used: {} },
   };
-  // 补发从 Lv1 到到手等级的随机成长与自由训练点，
-  // 否则直接获得的进化形态会“等级高但属性没长”。
+  // 传说获得时写入受限的 base 快照，其他精灵保持种族值
+  const capped = legendBaseFor(dex, base);
+  if (capped) save.mons[id].base = capped;
+  // 补发从 Lv1 到到手等级的自由训练点；升级不再随机加属性
   const mon = save.mons[id];
   for (let lv = 1; lv < level; lv++) {
-    rollGrowth({ dex, bonus: mon.bonus }, Math.random);
-    mon.train.free += 1;
-    mon.train.freeEarned += 1;
+    mon.train.free += FREE_POINTS_PER_LEVEL;
+    mon.train.freeEarned += FREE_POINTS_PER_LEVEL;
   }
 
   const movedTo = save.team.length < 10 ? (save.team.push(id), "team") : (save.box.push(id), "box");
@@ -352,6 +372,7 @@ export function recordEvolution(save, monId, newDex) {
   }
   const oldDex = mon.dex;
   mon.dex = newDex;
+  delete mon.base; // 形态变了，旧的基础属性快照作废
   mon.pos = getPokemon(newDex).pos; // 进化换位置
   if (!save.dex[newDex]) save.dex[newDex] = Date.now();
   return { ok: true, oldDex, newDex };
