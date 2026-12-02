@@ -2,8 +2,8 @@
  * ui/achv-ui.js —— 成就面板 UI（pokedunk-v2，移植自旧 achievements-ui.js）
  * 主界面成就入口 → 面板：总进度条 + 生涯/单场两页签 + 卡片流。
  */
-import { ACHV } from "../systems/achv.js?v=755";
-import { ICON } from "./icons.js?v=755";
+import { ACHV } from "../systems/achv.js?v=757";
+import { ICON } from "./icons.js?v=757";
 
 // 成就解锁提示统一走 #pk-toast，外观随主题
 
@@ -106,6 +106,8 @@ export function openAchievements(opts = {}) {
     wrap.className = "pj-scrim page-modal";
     wrap.style.cssText = "position:fixed;inset:0;z-index:900;background:rgba(5,8,16,.72);display:grid;place-items:center;padding:10px";
   }
+  // 打开面板先全量重算，避免旧档/直接载入的存档显示 0/50 直到打一场才刷新
+  ACHV.refresh();
   const list = ACHV.list();
   const done = list.filter((x) => x.unlocked).length;
   const pct = list.length ? Math.round((done / list.length) * 100) : 0;

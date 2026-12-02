@@ -3,17 +3,17 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=755";
-import { routePlanFor } from "../journey/route-plan.js?v=755";
-import { regionOf } from "../journey/regions.js?v=755";
-import { wildRoutePool } from "../journey/wild.js?v=755";
-import { buildMyRoster } from "../journey/match-screen.js?v=755";
-import { pickGymRoster } from "../journey/gyms.js?v=755";
-import { starterPower, starterIds } from "../systems/build.js?v=755";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=755";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=755";
-import { ICON } from "./icons.js?v=755";
-import { loadSave } from "../storage.js?v=755";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=757";
+import { routePlanFor } from "../journey/route-plan.js?v=757";
+import { regionOf } from "../journey/regions.js?v=757";
+import { wildRoutePool } from "../journey/wild.js?v=757";
+import { buildMyRoster } from "../journey/match-screen.js?v=757";
+import { pickGymRoster } from "../journey/gyms.js?v=757";
+import { starterPower, starterIds } from "../systems/build.js?v=757";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=757";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=757";
+import { ICON } from "./icons.js?v=757";
+import { loadSave } from "../storage.js?v=757";
 
 const TYPE_ZH = { Normal: "一般", Fire: "火", Water: "水", Electric: "电", Grass: "草", Ice: "冰", Fighting: "格斗", Poison: "毒", Ground: "地面", Flying: "飞行", Psychic: "超能力", Bug: "虫", Rock: "岩石", Ghost: "幽灵", Dragon: "龙", Dark: "恶", Steel: "钢", Fairy: "妖精" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "C" };

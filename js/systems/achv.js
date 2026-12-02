@@ -3,9 +3,9 @@
  * 存档：pokedunk.achv.v1（{成就id: 解锁时间戳}）。
  * 判定源：v2 生涯存档（stats/journey/mons/dex）+ 启动全量评估；比赛类成就由 settle 结算后调 evaluateMatch。
  */
-import { getPokemon } from "../../engine/readable/play-core.js?v=755";
-import { writeSave } from "../storage.js?v=755";
-import { rollEggDex } from "./shop.js?v=755";
+import { getPokemon } from "../../engine/readable/play-core.js?v=757";
+import { writeSave } from "../storage.js?v=757";
+import { rollEggDex } from "./shop.js?v=757";
 
 const KEY = "pokedunk.achv.v1";
 const SAVE_KEY = "pokedunk.save.v1";
@@ -256,6 +256,8 @@ const matchDefs = [
 ];
 
 function evaluateAll(save) {
+  save ||= readSave();
+  if (!save) return;
   syncStore(save);
   for (const def of defs) {
     try { if (def.check(save)) unlock(def.id, def); } catch {}
@@ -269,7 +271,7 @@ function evaluateMatch(save, result) {
   evaluateAll(save);
 }
 
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=755";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=757";
 
 export const ACHV = {
   list: (save) => {
