@@ -6,13 +6,13 @@
  * S15：精灵 4→6 格，普通蛋 3 个/天、高级蛋 2 个/天；精灵按种族 OVR 分档 100/150/220/300/400；普通蛋 50/20min；高级蛋 160/2h/必稀有；
  *            撞车返还商店价 50%（普通 35 / 高级 110）；传说撞车 200。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=748";
-import { addMon, hasDex, writeSave } from "../storage.js?v=748";
-import { rarityOf, LEGENDARY_DEX } from "./build.js?v=748";
-import { facilityState } from "./badge-unlocks.js?v=748";
-import { minAcquireLevel } from "./acquire.js?v=748";
-import { levelCapOf } from "../journey/regions.js?v=748";
-import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=748";
+import { getPokemon } from "../../engine/data/pokemon.js?v=749";
+import { addMon, hasDex, writeSave } from "../storage.js?v=749";
+import { rarityOf, LEGENDARY_DEX } from "./build.js?v=749";
+import { facilityState } from "./badge-unlocks.js?v=749";
+import { minAcquireLevel } from "./acquire.js?v=749";
+import { levelCapOf } from "../journey/regions.js?v=749";
+import { EVO_ITEMS, evoItemsForRegion } from "./evo-items.js?v=749";
 
 const MIN20 = 20 * 60 * 1000;
 const HOUR2 = 2 * 60 * 60 * 1000;
@@ -22,7 +22,7 @@ export const EGG_TIERS = {
   normal: { id: "normal", name: "普通蛋", price: 150, hatchMs: MIN20, legendOdds: 1, odds: { 普通: 70, 稀有: 30 } },
   premium: { id: "premium", name: "高级蛋", price: 600, hatchMs: HOUR2, legendOdds: 6, odds: { 普通: 0, 稀有: 100 } },
 };
-export const PRICES = { mon: 300, monMax: 1800, egg: 150, premiumEgg: 600, berry: 25, berryPremium: 150, ball: 40 };
+export const PRICES = { mon: 300, monMax: 1800, egg: 150, premiumEgg: 600, berry: 25, berryPremium: 150, ball: 100 };
 export const HATCH_MS = MIN20;
 export const EGG_SLOTS = 1;
 export const DUPE_REFUND = 40;
