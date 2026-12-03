@@ -4,17 +4,17 @@
  * 核心循环：选路线 → 和野生精灵打一场 1v1 篮球 → 赢了可由玩家决定是否用精灵球收服。
  * 不推进主线、不计生涯战绩；野球场独立入口已关闭，路线野生为主入口。
  */
-import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=806";
-import { STAT_KEYS, LEGENDARY_DEX, isOnGrass, ownedMonIds } from "../systems/build.js?v=806";
-import { addMon, hasDex } from "../storage.js?v=806";
-import { grantXp } from "../systems/xp.js?v=806";
-import { bumpDaily } from "../ui/earn.js?v=806";
-import { ACHV } from "../systems/achv.js?v=806";
-import { bumpRepMission } from "../systems/reputation.js?v=806";
-import { facilityState } from "../systems/badge-unlocks.js?v=806";
-import { regionOf, levelCapOf } from "./regions.js?v=806";
-import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=806";
-import { minAcquireLevel } from "../systems/acquire.js?v=806";
+import { POKEMON_LIST, getPokemon, buildPlayer } from "../../engine/readable/play-core.js?v=807";
+import { STAT_KEYS, LEGENDARY_DEX, isOnGrass, ownedMonIds } from "../systems/build.js?v=807";
+import { addMon, hasDex } from "../storage.js?v=807";
+import { grantXp } from "../systems/xp.js?v=807";
+import { bumpDaily } from "../ui/earn.js?v=807";
+import { ACHV } from "../systems/achv.js?v=807";
+import { bumpRepMission } from "../systems/reputation.js?v=807";
+import { facilityState } from "../systems/badge-unlocks.js?v=807";
+import { regionOf, levelCapOf } from "./regions.js?v=807";
+import { GYM_TARGETS_BY_REGION } from "./gyms.js?v=807";
+import { minAcquireLevel } from "../systems/acquire.js?v=807";
 
 export const WILD_ATTEMPTS = 3;
 export const WILD_AD_ATTEMPTS = 1;

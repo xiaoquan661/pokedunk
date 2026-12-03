@@ -4,11 +4,11 @@
  *   真时制（startTs + HATCH_MS）；dex 购买时已定，孵化只揭示；
  *   撞车（同种唯一）折币 DUPE_REFUND；出蛋走 addMon 统一落库。
  */
-import { getPokemon } from "../../engine/data/pokemon.js?v=806";
-import { addMon, writeSave } from "../storage.js?v=806";
-import { HATCH_MS, EGG_SLOTS, DUPE_REFUND, DUPE_REFUND_PREMIUM, DUPE_REFUND_LEGEND, EGG_TIERS, eggDexForStock } from "./shop.js?v=806";
-import { LEGENDARY_DEX } from "./build.js?v=806";
-import { syncAcquireLevel } from "./acquire.js?v=806";
+import { getPokemon } from "../../engine/data/pokemon.js?v=807";
+import { addMon, writeSave } from "../storage.js?v=807";
+import { HATCH_MS, EGG_SLOTS, DUPE_REFUND, DUPE_REFUND_PREMIUM, DUPE_REFUND_LEGEND, EGG_TIERS, eggDexForStock } from "./shop.js?v=807";
+import { LEGENDARY_DEX } from "./build.js?v=807";
+import { syncAcquireLevel } from "./acquire.js?v=807";
 
 const hatchMsOf = (tier) => (EGG_TIERS[tier] || EGG_TIERS.normal).hatchMs;
 /** 孵蛋加速券：背包道具 id（战斗掉落） */

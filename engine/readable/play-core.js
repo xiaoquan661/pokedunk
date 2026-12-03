@@ -2036,14 +2036,18 @@ class MatchEngine {
       ((this.phase = "final"), this.events.push({ kind: "final" }));
       return;
     }
-    const s =
-        this.quarter === Math.ceil(this.quarters / 2)
+    const inOT = this.quarter > this.quarters;
+    const otNo = this.quarter - this.quarters;
+    const s = inOT
+        ? (otNo === 1 ? "加时赛结束" : "第 ".concat(otNo, " 次加时结束"))
+        : this.quarter === Math.ceil(this.quarters / 2)
           ? "中场休息"
           : this.quarter >= this.quarters
             ? "常规时间结束"
             : "第 ".concat(this.quarter, " 节结束"),
-      n =
-        this.quarter >= this.quarters
+      n = inOT
+        ? "仍未分胜负！进入下一次加时"
+        : this.quarter >= this.quarters
           ? "比分战平！进入加时"
           : "".concat(AB(this.teams[0]), " ").concat(e, " - ").concat(t, " ").concat(AB(this.teams[1]));
     (this.events.push({ kind: "quarter", label: s, sub: n }),
