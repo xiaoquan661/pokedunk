@@ -6,11 +6,11 @@
  * - 声音：音乐/音效/解说开关（v2 当前静音适配器，存偏好待接音频）
  * - 存档：重置本机偏好（不影响生涯存档）
  */
-import { gameAudio } from "../platform/audio.js?v=804";
-import { resetSave } from "../storage.js?v=804";
-import { BONDS } from "../systems/build.js?v=804";
-import { EGG_TIERS } from "../systems/shop.js?v=804";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=804";
+import { gameAudio } from "../platform/audio.js?v=805";
+import { resetSave } from "../storage.js?v=805";
+import { BONDS } from "../systems/build.js?v=805";
+import { EGG_TIERS } from "../systems/shop.js?v=805";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=805";
 
 const SET_KEY = "pokedunk.settings";
 
@@ -175,8 +175,40 @@ function tabGuide() {
     <p class="pj-mut">更多规则以球队页、训练页和主线页的实际说明为准</p>`;
 }
 function tabSave() {
-  return '<div class="pj-block"><div class="pj-flbl">危险区</div><div class="pj-fdesc">清空难度/时长等本机偏好（不影响生涯存档）</div><button class="pj-btn red" id="pj-set-reset">重置本机设置</button></div>' +
-    '<div class="pj-block"><div class="pj-flbl">生涯存档</div><div class="pj-fdesc">单机自动存档（浏览器本地）。清除后从选择本命伙伴重新开始，队伍、精灵、徽章与主线进度都会清空，不可恢复。</div><button class="pj-btn red" id="pj-set-wipe">清除生涯存档</button></div>';
+  return '<div class="pj-block"><div class="pj-flbl">云存档</div><div class="pj-fdesc">Lamps 内自动同步：本地即时保存，云端 2 秒防抖上传；换设备启动时若云端较新会自动恢复。</div><div class="pj-fdesc" data-cloud-state>检测中…</div><button class="pj-btn" id="pj-cloud-sync" type="button">立即上传</button></div>' +
+    '<div class="pj-block"><div class="pj-flbl">危险区</div><div class="pj-fdesc">清空难度/时长等本机偏好（不影响生涯存档）</div><button class="pj-btn red" id="pj-set-reset">重置本机设置</button></div>' +
+    '<div class="pj-block"><div class="pj-flbl">生涯存档</div><div class="pj-fdesc">本机与 Lamps 云端自动存档。清除后从选择本命伙伴重新开始，队伍、精灵、徽章与主线进度都会清空，不可恢复。</div><button class="pj-btn red" id="pj-set-wipe">清除生涯存档</button></div>';
+}
+
+function refreshCloudBlock(wrap) {
+  const state = wrap.querySelector("[data-cloud-state]");
+  const btn = wrap.querySelector("#pj-cloud-sync");
+  if (!state) return;
+  const api = window.PokedunkCloudSave;
+  if (!api) {
+    state.textContent = "云存档模块未加载；进度仍保存在本机。";
+    if (btn) btn.disabled = true;
+    return;
+  }
+  const s = api.status();
+  if (!s.available) {
+    state.textContent = "当前为本地存档；在 Lamps 内打开时会自动同步到云端。";
+    if (btn) { btn.disabled = true; btn.textContent = "仅 Lamps 可用"; }
+    return;
+  }
+  if (btn) { btn.disabled = false; btn.textContent = "立即上传"; }
+  if (!s.ready) {
+    state.textContent = "正在检查云端存档…";
+    return;
+  }
+  if (s.syncing) {
+    state.textContent = "正在上传云端…";
+    if (btn) { btn.disabled = true; btn.textContent = "同步中…"; }
+    return;
+  }
+  if (s.error) state.textContent = `云存档异常：${s.error}；进度仍保存在本机。`;
+  else if (s.lastSync) state.textContent = `已连接云端 · 上次同步 ${new Date(s.lastSync).toLocaleString()}`;
+  else state.textContent = "已连接云端 · 点击立即上传";
 }
 
 const CSS =
@@ -264,6 +296,7 @@ function renderBody(panel) {
     : curTab === "sound" ? tabSound()
     : curTab === "guide" ? tabGuide()
     : tabSave();
+  if (curTab === "save") refreshCloudBlock(panel);
 }
 
 function ensureSettingsCss() {
@@ -336,6 +369,16 @@ export function openSettings() {
       renderBody(wrap);
       return;
     }
+    // 云存档：立即上传一次
+    const cloudBtn = e.target.closest("#pj-cloud-sync");
+    if (cloudBtn) {
+      const api = window.PokedunkCloudSave;
+      if (!api) return;
+      cloudBtn.disabled = true;
+      cloudBtn.textContent = "同步中…";
+      Promise.resolve(api.syncNow()).then(() => refreshCloudBlock(wrap)).catch(() => refreshCloudBlock(wrap));
+      return;
+    }
     // 清除生涯存档：二次确认后回选伙伴开局
     const wipe = e.target.closest("#pj-set-wipe");
     if (wipe) {
@@ -346,7 +389,13 @@ export function openSettings() {
         return;
       }
       resetSave();
-      location.reload();
+      const cloud = window.PokedunkCloudSave;
+      if (cloud && cloud.available()) {
+        // 先上传一份不含存档的进度，避免下次启动又从云端恢复旧档
+        Promise.resolve(cloud.syncNow()).finally(() => location.reload());
+      } else {
+        location.reload();
+      }
     }
   });
   wrap.addEventListener("input", (e) => {

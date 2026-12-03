@@ -6,12 +6,12 @@
  *   - 上线时自动结算离线收益并弹窗汇报；页面上可随时手动领取
  * 存档：save.grass = { slots: [null | { monId, dex, lastTs, bankXp }], seenAt }
  */
-import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=804";
-import { grantXp } from "./xp.js?v=804";
-import { xpToNext } from "../../engine/growth.js?v=804";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=804";
-import { starterIds, ensureLineupSlots, syncActiveSquad, ownedMonIds } from "./build.js?v=804";
-import { starCapOf } from "./stars.js?v=804";
+import { GRASS_RATE, GRASS_CAP_MS, GRASS_SLOTS } from "./grass-config.js?v=805";
+import { grantXp } from "./xp.js?v=805";
+import { xpToNext } from "../../engine/growth.js?v=805";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=805";
+import { starterIds, ensureLineupSlots, syncActiveSquad, ownedMonIds } from "./build.js?v=805";
+import { starCapOf } from "./stars.js?v=805";
 
 export { GRASS_SLOTS };
 
