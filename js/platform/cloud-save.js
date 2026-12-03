@@ -40,6 +40,14 @@
     try { return global.parent !== global; } catch (e) { return false; }
   }
 
+  function hasLampsSdkUa() {
+    try {
+      return String((global.navigator && global.navigator.userAgent) || "").indexOf("LampsSDK") !== -1;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function platform() {
     return global.LampsPlatform &&
       typeof global.LampsPlatform.saveGameProgress === "function" &&
@@ -49,7 +57,9 @@
   }
 
   function available() {
-    return inIframe() && !!platform();
+    // 安卓 Lamps WebView 可能是顶层页面（不在 iframe 内），但 UA 带 LampsSDK；
+    // 网页端则仍在 iframe 中由父页面提供 LampsPlatform。
+    return !!platform() && (hasLampsSdkUa() || inIframe());
   }
 
   function now() { return Date.now(); }
@@ -94,11 +104,12 @@
     return Promise.resolve()
       .then(function () { return platform().saveGameProgress(payload); })
       .then(function (res) {
-        if (res && res.ok) {
+        // 平台约定：成功写入时 data 为 { _id, action }；data 为 null 表示未写入
+        if (res && res.ok && res.data) {
           setLastSync(payload.savedAt);
           return { ok: true, savedAt: payload.savedAt };
         }
-        lastError = (res && res.message) || "云端同步失败";
+        lastError = (res && res.message) || "云端未写入";
         return { ok: false, message: lastError };
       })
       .catch(function (err) {
@@ -216,6 +227,7 @@
         error: lastError,
       };
     },
+    markDirty: scheduleFlush,
     syncNow: function () {
       // 等待开机恢复结束，避免手动上传把旧的空档覆盖到云端
       return restorePromise.then(function () {
