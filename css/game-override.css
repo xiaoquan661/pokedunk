@@ -322,10 +322,9 @@ html[data-ui-theme="retro"] .game.has-touch .touch .tb[data-b="shoot"]{border-co
 
 /* 开局选择本命时的训练师昵称（S53） */
 .starter-nick{display:flex;align-items:center;gap:8px;width:100%;max-width:360px;margin:0 auto;padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(0,0,0,.5);color:#c9c9c9;font-size:11px;box-sizing:border-box}
-.starter-nick input{flex:1;min-width:0;padding:0;border:0;background:transparent;color:#fff;font:700 15px var(--sport,sans-serif);letter-spacing:.02em;outline:none}
-.starter-nick input::placeholder{color:rgba(255,255,255,.35)}
-.starter-nick input:focus{color:var(--r-green,#b8e63c)}
-.starter-nick button{flex:0 0 auto;border:1px solid rgba(184,230,60,.6);border-radius:4px;background:rgba(184,230,60,.14);color:var(--r-green,#b8e63c);font:700 11px var(--sport,sans-serif);padding:5px 12px}
+.starter-nick .nick-value{flex:1;min-width:0;color:#fff;font:700 15px var(--sport,sans-serif);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.starter-nick button{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(184,230,60,.6);border-radius:4px;background:rgba(184,230,60,.14);color:var(--r-green,#b8e63c);font:700 11px var(--sport,sans-serif);padding:5px 10px}
+.starter-nick button svg{width:13px;height:13px}
 
 /* ================= 底部 5 Tab 主壳（v3 UI） ================= */
 .screen-menu.tab-shell{height:100%;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,rgba(42,47,85,.55),transparent 62%),var(--r-paper,#060606)}

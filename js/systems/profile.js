@@ -1,6 +1,6 @@
 /**
  * systems/profile.js —— 玩家昵称（2026-11-25 · S52 / S101）
- * 昵称即教练名，在开局选择初始精灵时输入或随机生成，确认后不可修改。
+ * 昵称即教练名，在开局选择初始精灵时由骰子随机生成，不可手输，确认后不可修改。
  * 存档位置：save.coach.name（save.coach.nick 仅作旧档回退）
  */
 const PREFIX = ["街头", "闪电", "篮板", "三分", "火锅", "快攻", "王牌", "传奇", "疾风", "铁壁", "灌篮", "妙传", "空接", "抢断", "全场", "压哨"];
@@ -24,16 +24,6 @@ export function ensureNickname(save) {
   }
   // 新档：昵称与教练名保持一致（历史档若两者不同，以教练名为准显示）
   return false;
-}
-
-/** 清理玩家输入的昵称：移除标签字符与控制符、压缩空白、限制长度 */
-export function sanitizeNickname(raw) {
-  return String(raw ?? "")
-    .replace(/[<>&"'`]/g, "")
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, MAX_LEN);
 }
 
 export function nicknameOf(save, fallback = "训练师") {
