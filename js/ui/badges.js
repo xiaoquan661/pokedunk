@@ -3,7 +3,7 @@
  * 8 枚徽章沿用现有徽章形状（奖牌 + 绶带），按道馆主题配色与图腾区分。
  * 徽章页承载四天王入口与当前地区徽章记录。
  */
-import { regionOf } from "../journey/regions.js?v=810";
+import { regionOf } from "../journey/regions.js?v=811";
 
 const GLYPHS = {
   rock: `<path d="M5 16.5 L7.8 9.5 L13 7.2 L19 11 L17.2 17.2 L9.2 18.4 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.8 9.5 L12 14 L17.2 17.2 M12 14 L13 7.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
@@ -50,9 +50,20 @@ export const HOENN_BADGES = [
   { badge: "Mind", badgeCn: "心灵徽章", venueCn: "绿岭道馆", color: "#8a6ad8", color2: "#241a3a", glyph: "psychic" },
   { badge: "Rain", badgeCn: "雨滴徽章", venueCn: "琉璃道馆", color: "#2bb3d6", color2: "#0b2c38", glyph: "water" },
 ];
-export const ALL_BADGES = [...GYM_BADGES, ...JOHTO_BADGES, ...HOENN_BADGES];
+/** 神奥八枚徽章（S177） */
+export const SINNOH_BADGES = [
+  { badge: "Coal", badgeCn: "煤炭徽章", venueCn: "黑金道馆", color: "#b08a5a", color2: "#33261a", glyph: "rock" },
+  { badge: "Forest", badgeCn: "森林徽章", venueCn: "百代道馆", color: "#5cb85c", color2: "#13301a", glyph: "rainbow" },
+  { badge: "Cobble", badgeCn: "石砾徽章", venueCn: "帷幕道馆", color: "#d0714a", color2: "#3a1e12", glyph: "rock" },
+  { badge: "Fen", badgeCn: "沼泽徽章", venueCn: "野原道馆", color: "#2bb3d6", color2: "#0b2c38", glyph: "water" },
+  { badge: "Relic", badgeCn: "遗迹徽章", venueCn: "家缘道馆", color: "#8a6ad8", color2: "#241a3a", glyph: "soul" },
+  { badge: "Mine", badgeCn: "矿山徽章", venueCn: "水脉道馆", color: "#9aa8b3", color2: "#1f2a35", glyph: "earth" },
+  { badge: "Icicle", badgeCn: "冰柱徽章", venueCn: "雪峰道馆", color: "#6ac8d8", color2: "#12303a", glyph: "water" },
+  { badge: "Beacon", badgeCn: "灯塔徽章", venueCn: "滨海道馆", color: "#f2c522", color2: "#3a2f06", glyph: "thunder" },
+];
+export const ALL_BADGES = [...GYM_BADGES, ...JOHTO_BADGES, ...HOENN_BADGES, ...SINNOH_BADGES];
 export const badgesForRegion = (regionId) =>
-  regionId === "johto" ? JOHTO_BADGES : regionId === "hoenn" ? HOENN_BADGES : GYM_BADGES;
+  regionId === "johto" ? JOHTO_BADGES : regionId === "hoenn" ? HOENN_BADGES : regionId === "sinnoh" ? SINNOH_BADGES : GYM_BADGES;
 export const byBadge = (id) => ALL_BADGES.find((g) => g.badge === id) || GYM_BADGES[0];
 
 /** 徽章奖牌 SVG；earned=false 时降低饱和度 */

@@ -2,7 +2,7 @@
  * journey/gyms.js —— 八馆 + 四天王配置（pokedunk-v2）
  * 从 match-screen.js 抽出，供主线与比赛屏共用。
  */
-import { LEAGUE_GYMS, buildPlayer, POKEMON_LIST } from "../../engine/readable/play-core.js?v=810";
+import { LEAGUE_GYMS, buildPlayer, POKEMON_LIST } from "../../engine/readable/play-core.js?v=811";
 
 const GYM_DEXES = {
   Rock: [95, 111, 74, 138, 247],
@@ -84,14 +84,28 @@ const HOENN_ROSTERS = {
   8: [340, 342, 230, 350, 364],    // 鲶鱼王 / 铁螯龙虾 / 刺龙王 / 美纳斯 / 海魔狮
   elite: [359, 354, 362, 373, 376], // 阿勃梭鲁 / 诅咒娃娃 / 冰鬼护 / 暴飞龙 / 巨金怪
 };
+/** 神奥八馆 + 四天王阵容（S177） */
+const SINNOH_ROSTERS = {
+  1: [408, 409, 464, 476, 438],
+  2: [389, 465, 470, 421, 455],
+  3: [448, 454, 475, 453, 447],
+  4: [419, 395, 456, 457, 458],
+  5: [429, 426, 477, 478, 425],
+  6: [437, 462, 436, 411, 410],
+  7: [473, 460, 471, 459, 461],
+  8: [405, 466, 424, 417, 404],
+  elite: [482, 450, 452, 467, 430],
+};
 const GYM_BONUS_BY_REGION = {
   kanto: GYM_BONUS,
   // 城都目标 67 → 77，四天王 81；为丰缘及以后留出 78–99 的空间
   johto: { 1: 4, 2: 7, 3: 1, 4: -2, 5: -2, 6: 0, 7: 1, 8: 0, elite: -3 },
   // 丰缘目标 75 → 86；馆主基础阵容偏低，用正向加成贴近目标
   hoenn: { 1: 9, 2: 13, 3: 6, 4: 16, 5: 13, 6: 13, 7: 8, 8: 9, elite: 8 },
+  // 神奥目标 81 → 90；低种族幼体较多，用更高加成拉到目标 OVR
+  sinnoh: { 1: 11, 2: 6, 3: 13, 4: 15, 5: 12, 6: 20, 7: 14, 8: 15, elite: 12 },
 };
-const GYM_ROSTERS_BY_REGION = { kanto: GYM_ROSTERS, johto: JOHTO_ROSTERS, hoenn: HOENN_ROSTERS };
+const GYM_ROSTERS_BY_REGION = { kanto: GYM_ROSTERS, johto: JOHTO_ROSTERS, hoenn: HOENN_ROSTERS, sinnoh: SINNOH_ROSTERS };
 
 const STAT_KEYS = ["spd", "sht", "ins", "pas", "def", "blk", "reb", "hnd"];
 

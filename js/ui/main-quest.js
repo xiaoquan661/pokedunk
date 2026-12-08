@@ -3,16 +3,16 @@
  * 视觉结构：当前目标大卡 → 8 馆节点轴 → 接下来 → 底部固定操作栏。
  * 目标：玩家不滚动也能回答「我在哪 / 下一步做什么 / 奖励是什么」。
  */
-import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=810";
-import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=810";
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=810";
-import { wildRoutePool } from "../journey/wild.js?v=810";
-import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=810";
-import { loadSave, writeSave } from "../storage.js?v=810";
-import { starterPower } from "../systems/build.js?v=810";
-import { leagueSummary } from "../journey/league.js?v=810";
-import { badgesForRegion, badgeMedal } from "./badges.js?v=810";
-import { ICON } from "./icons.js?v=810";
+import { ensureSeason, leagueInfo, fourKingsInfo, fourKingsRewardPending, startNextSeason } from "../journey/season.js?v=811";
+import { regionOf, capInfo, badgeUnlockText, nextRegionOf } from "../journey/regions.js?v=811";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=811";
+import { wildRoutePool } from "../journey/wild.js?v=811";
+import { LEAGUE_GYMS } from "../../engine/readable/play-core.js?v=811";
+import { loadSave, writeSave } from "../storage.js?v=811";
+import { starterPower } from "../systems/build.js?v=811";
+import { leagueSummary } from "../journey/league.js?v=811";
+import { badgesForRegion, badgeMedal } from "./badges.js?v=811";
+import { ICON } from "./icons.js?v=811";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -196,7 +196,7 @@ export function openMainQuest(save, opts = {}) {
       hero = `<section class="mq-hero elite" style="--gc:#e05a5a;--gc2:#3a0c14">
         <div class="mq-hero-kicker"><span>当前目标</span><em>8/8 徽章</em></div>
         <div class="mq-hero-row">
-          <div class="mq-hero-info"><b>四天王挑战</b><small>关都 · 最终试炼 · 胜利即为地区冠军</small></div>
+          <div class="mq-hero-info"><b>四天王挑战</b><small>${reg.name} · 最终试炼 · 胜利即为地区冠军</small></div>
           <div class="mq-hero-emblem">★</div>
         </div>
         <div class="mq-power">
@@ -205,7 +205,7 @@ export function openMainQuest(save, opts = {}) {
           <span>建议 <b>${fk.targetPower}</b></span>
         </div>
         ${weak ? `<p class="mq-warn">战力偏低约 ${fk.targetPower - myPower} 点，建议先整备阵容</p>` : ""}
-        <div class="mq-nextstep"><small>下一步</small><b>击败四天王</b><span>通关后获得首通奖励并成为关都冠军</span></div>
+        <div class="mq-nextstep"><small>下一步</small><b>击败四天王</b><span>通关后获得首通奖励并成为${reg.name}冠军</span></div>
         ${rewardsPending ? `<div class="mq-hero-reward">首通奖励待领取</div>` : ""}
       </section>`;
     } else {
