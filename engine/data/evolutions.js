@@ -80,6 +80,7 @@ export const EVOLUTIONS = {
   129: { level: 3, to: [130] },
   133: { level: 4, to: [134, 135, 136, 196, 197, 470] },
   137: { level: 4, to: [233] },
+  233: { level: 4, to: [474] },
   138: { level: 5, to: [139] },
   140: { level: 5, to: [141] },
   147: { level: 4, to: [148] },

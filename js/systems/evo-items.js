@@ -6,10 +6,11 @@
  *   - 日之石/金属膜/王者之证/龙之鳞/升级数据：城都起可用
  * 道具本身是进化门槛；目标形态仍受当前地区等级上限约束。
  */
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=808";
-import { itemCount } from "./build.js?v=808";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=809";
+import { itemCount } from "./build.js?v=809";
 
 export const EVO_ITEM_MIN_BADGES = 4;
+const REGION_NAMES = ["关都", "城都", "丰缘", "神奥", "合众", "卡洛斯", "阿罗拉", "伽勒尔", "帕底亚"];
 
 export const EVO_ITEMS = {
   stoneThunder: {
@@ -68,6 +69,50 @@ export const EVO_ITEMS = {
     name: "深海鳞片", price: 1000, minRegion: 3, color: "#d87aa8",
     desc: "让珍珠贝进化为樱花鱼。",
   },
+  stoneShiny: {
+    name: "光之石", price: 1200, minRegion: 4, color: "#f6e27a",
+    desc: "让毒蔷薇进化为罗丝雷朵，或让波克基古进化为波克基斯。",
+  },
+  stoneDusk: {
+    name: "暗之石", price: 1200, minRegion: 4, color: "#6a5a8a",
+    desc: "让黑暗鸦进化为乌鸦头头，或让梦妖进化为梦妖魔。",
+  },
+  iceStone: {
+    name: "冰之石", price: 1200, minRegion: 4, color: "#8ad8f0",
+    desc: "让伊布进化为冰伊布。",
+  },
+  protector: {
+    name: "护具", price: 1200, minRegion: 4, color: "#8a8f98",
+    desc: "让钻角犀兽进化为超铁暴龙。",
+  },
+  electirizer: {
+    name: "电力增幅器", price: 1200, minRegion: 4, color: "#f2c94c",
+    desc: "让电击兽进化为电击魔兽。",
+  },
+  magmarizer: {
+    name: "熔岩增幅器", price: 1200, minRegion: 4, color: "#e86a3a",
+    desc: "让鸭嘴火兽进化为鸭嘴炎兽。",
+  },
+  dubiousDisc: {
+    name: "可疑补丁", price: 1200, minRegion: 4, color: "#7a6ad8",
+    desc: "让多边兽2型进化为多边兽Z。",
+  },
+  reaperCloth: {
+    name: "灵界之布", price: 1200, minRegion: 4, color: "#6a5a8a",
+    desc: "让彷徨夜灵进化为夜黑魔人。",
+  },
+  razorClaw: {
+    name: "锐利之爪", price: 1000, minRegion: 4, color: "#c0c8d0",
+    desc: "让狃拉进化为玛狃拉。",
+  },
+  razorFang: {
+    name: "锐利之牙", price: 1000, minRegion: 4, color: "#b8a078",
+    desc: "让天蝎进化为天蝎王。",
+  },
+  ovalStone: {
+    name: "圆圆石", price: 900, minRegion: 4, color: "#f0d8a8",
+    desc: "让好运蛋进化为吉利蛋。",
+  },
 };
 
 /** from dex → { to dex: item id } */
@@ -83,19 +128,34 @@ export const EVO_ITEM_RULES = {
   61: { 62: "stoneWater", 186: "kingsRock" },
   70: { 71: "stoneLeaf" },
   79: { 199: "kingsRock" },
+  82: { 462: "stoneThunder" },
   90: { 91: "stoneWater" },
   95: { 208: "metalCoat" },
   102: { 103: "stoneLeaf" },
+  112: { 464: "protector" },
   117: { 230: "dragonScale" },
   120: { 121: "stoneWater" },
   123: { 212: "metalCoat" },
-  133: { 134: "stoneWater", 135: "stoneThunder", 136: "stoneFire" },
+  125: { 466: "electirizer" },
+  126: { 467: "magmarizer" },
+  133: { 134: "stoneWater", 135: "stoneThunder", 136: "stoneFire", 470: "stoneLeaf", 471: "iceStone" },
   137: { 233: "upgrade" },
+  176: { 468: "stoneShiny" },
   191: { 192: "stoneSun" },
+  198: { 430: "stoneDusk" },
+  200: { 429: "stoneDusk" },
+  207: { 472: "razorFang" },
+  215: { 461: "razorClaw" },
+  233: { 474: "dubiousDisc" },
   274: { 275: "stoneLeaf" },
   281: { 475: "dawnStone" },
+  299: { 476: "stoneThunder" },
+  315: { 407: "stoneShiny" },
   349: { 350: "prismScale" },
+  356: { 477: "reaperCloth" },
+  361: { 478: "dawnStone" },
   366: { 367: "deepSeaTooth", 368: "deepSeaScale" },
+  440: { 113: "ovalStone" },
 };
 
 export const evoItemFor = (fromDex, toDex) => EVO_ITEM_RULES[fromDex]?.[toDex] || null;
@@ -123,7 +183,7 @@ export function evoOptionsFor(mon, save, cap = 99) {
       return {
         to, item, itemName: it?.name || item, minRegion: it?.minRegion || 1,
         ready: regionOk && badgeOk && itemCount(save, item) > 0 && mon.level <= cap,
-        reason: !regionOk ? "该形态要在城都地区解锁" : !badgeOk ? `需要 ${EVO_ITEM_MIN_BADGES} 枚徽章` : itemCount(save, item) <= 0 ? `缺少${it?.name || "道具"}` : mon.level > cap ? "已超过当前地区上限" : "",
+        reason: !regionOk ? `该形态要在${REGION_NAMES[(it?.minRegion || 1) - 1] || "后续地区"}解锁` : !badgeOk ? `需要 ${EVO_ITEM_MIN_BADGES} 枚徽章` : itemCount(save, item) <= 0 ? `缺少${it?.name || "道具"}` : mon.level > cap ? "已超过当前地区上限" : "",
       };
     }
     return {
