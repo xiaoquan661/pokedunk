@@ -4,19 +4,19 @@
  *   培养强化：给精灵分配训练点（自由点 / 返还点 / 购买点）+ 一键推荐 + 广告 +10（单只上限 60）+ 重置
  * 两个功能已拆成精灵 Tab 下的独立二级页，不再共用页内分段 Tab。
  */
-import { loadSave, writeSave } from "../storage.js?v=809";
-import { gameAudio } from "../platform/audio.js?v=809";
-import { watchRewardedAd } from "../platform/ads.js?v=809";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=809";
-import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=809";
+import { loadSave, writeSave } from "../storage.js?v=810";
+import { gameAudio } from "../platform/audio.js?v=810";
+import { watchRewardedAd } from "../platform/ads.js?v=810";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=810";
+import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=810";
 import {
   STAT_KEYS, STAT_ZH, growthStats, monPower, trainCaps, trainPrice, trainStat, resetTrain,
   ITEM_TYPES, itemCount, useItem, ownedMonIds,
-} from "../systems/build.js?v=809";
+} from "../systems/build.js?v=810";
 import {
   grassState, grassCandidates, placeOnGrass, collectGrass, removeFromGrass, isStarter,
-} from "../systems/grass.js?v=809";
-import { openDetail } from "./detail.js?v=809";
+} from "../systems/grass.js?v=810";
+import { openDetail } from "./detail.js?v=810";
 
 const AD_TRAIN_MAX = 3;
 const AD_TRAIN_POINTS = 10;

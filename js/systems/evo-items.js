@@ -6,8 +6,8 @@
  *   - 日之石/金属膜/王者之证/龙之鳞/升级数据：城都起可用
  * 道具本身是进化门槛；目标形态仍受当前地区等级上限约束。
  */
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=809";
-import { itemCount } from "./build.js?v=809";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=810";
+import { itemCount } from "./build.js?v=810";
 
 export const EVO_ITEM_MIN_BADGES = 4;
 const REGION_NAMES = ["关都", "城都", "丰缘", "神奥", "合众", "卡洛斯", "阿罗拉", "伽勒尔", "帕底亚"];
@@ -70,47 +70,47 @@ export const EVO_ITEMS = {
     desc: "让珍珠贝进化为樱花鱼。",
   },
   stoneShiny: {
-    name: "光之石", price: 1200, minRegion: 4, color: "#f6e27a",
+    name: "光之石", price: 1200, minRegion: 4, minBadges: 0, color: "#f6e27a",
     desc: "让毒蔷薇进化为罗丝雷朵，或让波克基古进化为波克基斯。",
   },
   stoneDusk: {
-    name: "暗之石", price: 1200, minRegion: 4, color: "#6a5a8a",
+    name: "暗之石", price: 1200, minRegion: 4, minBadges: 0, color: "#6a5a8a",
     desc: "让黑暗鸦进化为乌鸦头头，或让梦妖进化为梦妖魔。",
   },
   iceStone: {
-    name: "冰之石", price: 1200, minRegion: 4, color: "#8ad8f0",
+    name: "冰之石", price: 1200, minRegion: 4, minBadges: 0, color: "#8ad8f0",
     desc: "让伊布进化为冰伊布。",
   },
   protector: {
-    name: "护具", price: 1200, minRegion: 4, color: "#8a8f98",
+    name: "护具", price: 1200, minRegion: 4, minBadges: 0, color: "#8a8f98",
     desc: "让钻角犀兽进化为超铁暴龙。",
   },
   electirizer: {
-    name: "电力增幅器", price: 1200, minRegion: 4, color: "#f2c94c",
+    name: "电力增幅器", price: 1200, minRegion: 4, minBadges: 0, color: "#f2c94c",
     desc: "让电击兽进化为电击魔兽。",
   },
   magmarizer: {
-    name: "熔岩增幅器", price: 1200, minRegion: 4, color: "#e86a3a",
+    name: "熔岩增幅器", price: 1200, minRegion: 4, minBadges: 0, color: "#e86a3a",
     desc: "让鸭嘴火兽进化为鸭嘴炎兽。",
   },
   dubiousDisc: {
-    name: "可疑补丁", price: 1200, minRegion: 4, color: "#7a6ad8",
+    name: "可疑补丁", price: 1200, minRegion: 4, minBadges: 0, color: "#7a6ad8",
     desc: "让多边兽2型进化为多边兽Z。",
   },
   reaperCloth: {
-    name: "灵界之布", price: 1200, minRegion: 4, color: "#6a5a8a",
+    name: "灵界之布", price: 1200, minRegion: 4, minBadges: 0, color: "#6a5a8a",
     desc: "让彷徨夜灵进化为夜黑魔人。",
   },
   razorClaw: {
-    name: "锐利之爪", price: 1000, minRegion: 4, color: "#c0c8d0",
+    name: "锐利之爪", price: 1000, minRegion: 4, minBadges: 0, color: "#c0c8d0",
     desc: "让狃拉进化为玛狃拉。",
   },
   razorFang: {
-    name: "锐利之牙", price: 1000, minRegion: 4, color: "#b8a078",
+    name: "锐利之牙", price: 1000, minRegion: 4, minBadges: 0, color: "#b8a078",
     desc: "让天蝎进化为天蝎王。",
   },
   ovalStone: {
-    name: "圆圆石", price: 900, minRegion: 4, color: "#f0d8a8",
+    name: "圆圆石", price: 900, minRegion: 4, minBadges: 0, color: "#f0d8a8",
     desc: "让好运蛋进化为吉利蛋。",
   },
 };
@@ -160,10 +160,13 @@ export const EVO_ITEM_RULES = {
 
 export const evoItemFor = (fromDex, toDex) => EVO_ITEM_RULES[fromDex]?.[toDex] || null;
 
+/** 道具所需徽章：神奥新道具进入神奥地区即可获取，不再额外卡 4 徽章 */
+const badgesNeededFor = (it) => it?.minBadges ?? EVO_ITEM_MIN_BADGES;
+
 /** 当前地区/徽章数可购买/持有的进化道具 */
 export function evoItemsForRegion(regionNo = 1, badges = 0) {
   return Object.entries(EVO_ITEMS)
-    .filter(([, it]) => it.minRegion <= regionNo && badges >= EVO_ITEM_MIN_BADGES)
+    .filter(([, it]) => it.minRegion <= regionNo && badges >= badgesNeededFor(it))
     .map(([id, it]) => ({ id, ...it }));
 }
 
@@ -179,11 +182,12 @@ export function evoOptionsFor(mon, save, cap = 99) {
     if (item) {
       const it = EVO_ITEMS[item];
       const regionOk = (it?.minRegion || 1) <= regionNo;
-      const badgeOk = badges >= EVO_ITEM_MIN_BADGES;
+      const needBadges = badgesNeededFor(it);
+      const badgeOk = badges >= needBadges;
       return {
         to, item, itemName: it?.name || item, minRegion: it?.minRegion || 1,
         ready: regionOk && badgeOk && itemCount(save, item) > 0 && mon.level <= cap,
-        reason: !regionOk ? `该形态要在${REGION_NAMES[(it?.minRegion || 1) - 1] || "后续地区"}解锁` : !badgeOk ? `需要 ${EVO_ITEM_MIN_BADGES} 枚徽章` : itemCount(save, item) <= 0 ? `缺少${it?.name || "道具"}` : mon.level > cap ? "已超过当前地区上限" : "",
+        reason: !regionOk ? `该形态要在${REGION_NAMES[(it?.minRegion || 1) - 1] || "后续地区"}解锁` : !badgeOk ? `需要 ${needBadges} 枚徽章` : itemCount(save, item) <= 0 ? `缺少${it?.name || "道具"}` : mon.level > cap ? "已超过当前地区上限" : "",
       };
     }
     return {

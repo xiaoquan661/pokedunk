@@ -7,19 +7,19 @@
  *   - 1v1 篮球（2 节 × 60 秒，无换人）
  *   - 赢了野生精灵加入；输了只给 XP
  */
-import { loadSave, writeSave } from "../storage.js?v=809";
-import { getPokemon } from "../../engine/readable/play-core.js?v=809";
-import { mainOVR } from "../systems/build.js?v=809";
+import { loadSave, writeSave } from "../storage.js?v=810";
+import { getPokemon } from "../../engine/readable/play-core.js?v=810";
+import { mainOVR } from "../systems/build.js?v=810";
 import {
   wildRoutesFor, wildEnsure, wildLeft, wildMax, wildUseAttempt, wildGrantAdAttempt,
   wildRouteUnlocked, wildEligibleMons, pickWildOpponent, recordWildResult, badgeCount,
-} from "../journey/wild.js?v=809";
-import { buildWildMatch, mountMatch } from "../journey/match-screen.js?v=809";
-import { gameAudio } from "../platform/audio.js?v=809";
-import { watchRewardedAd } from "../platform/ads.js?v=809";
-import { playAcquire } from "./anim.js?v=809";
-import { addRep, bumpRepMission } from "../systems/reputation.js?v=809";
-import { payStaminaOrPrompt } from "./stamina.js?v=809";
+} from "../journey/wild.js?v=810";
+import { buildWildMatch, mountMatch } from "../journey/match-screen.js?v=810";
+import { gameAudio } from "../platform/audio.js?v=810";
+import { watchRewardedAd } from "../platform/ads.js?v=810";
+import { playAcquire } from "./anim.js?v=810";
+import { addRep, bumpRepMission } from "../systems/reputation.js?v=810";
+import { payStaminaOrPrompt } from "./stamina.js?v=810";
 
 const el = (html) => {
   const t = document.createElement("template");
