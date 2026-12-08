@@ -1,11 +1,12 @@
 /**
- * 精灵注册表（291 条）——翻译自 play 包 Ba（基础表）/ ra（明星覆盖表）/ ia（补充表），
+ * 精灵注册表（504 条）——翻译自 play 包 Ba（基础表）/ ra（明星覆盖表）/ ia（补充表），
  * 数据逐字照抄；构建函数（calcArchetype/sizeFactor/buildEntry/getPokemon/buildPlayer）逻辑逐行等价。
  * 表项格式: [dex, name, types[], pos, spd, sht, ins, pas, def, blk, reb, hnd]
  */
 import { calcOVR } from "./positions.js";
 import { SPECIAL_MOVES } from "./specials-data.js";
 import { HOENN_BASE, HOENN_HW } from "./hoenn.js";
+import { SINNOH_BASE, SINNOH_HW } from "./sinnoh.js";
 
 /* 明星覆盖表（ra）：同名 dex 以本表为准 */
 const STAR_ROSTER = [
@@ -724,8 +725,8 @@ function buildEntry([dex, name, types, pos, spd, sht, ins, pas, def, blk, reb, h
 }
 
 /* 注册表组装（翻译自 $e/Ua，逐行等价）：明星覆盖优先，其余取基础表，按 dex 升序 */
-BASE_ROSTER.push(...HOENN_BASE);
-Object.assign(HEIGHT_WEIGHT, HOENN_HW);
+BASE_ROSTER.push(...HOENN_BASE, ...SINNOH_BASE);
+Object.assign(HEIGHT_WEIGHT, HOENN_HW, SINNOH_HW);
 const starSet = new Set(STAR_ROSTER.map((e) => e[0]));
 export const POKEMON_LIST = [...STAR_ROSTER, ...BASE_ROSTER.filter((e) => !starSet.has(e[0]))]
   .sort((a, b) => a[0] - b[0])

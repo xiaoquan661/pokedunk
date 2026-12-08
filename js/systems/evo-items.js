@@ -6,8 +6,8 @@
  *   - 日之石/金属膜/王者之证/龙之鳞/升级数据：城都起可用
  * 道具本身是进化门槛；目标形态仍受当前地区等级上限约束。
  */
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=807";
-import { itemCount } from "./build.js?v=807";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=808";
+import { itemCount } from "./build.js?v=808";
 
 export const EVO_ITEM_MIN_BADGES = 4;
 
