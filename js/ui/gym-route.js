@@ -3,19 +3,19 @@
  * 沿用赛前对阵版式：双方战力、预计胜率、对手首发、系别克制、我方阵容。
  * 路线 5 关压成一条横向进度条，当前关对局放在首屏。
  */
-import { routeState, routeForVenue } from "../journey/gym-route.js?v=813";
-import { routePlanFor } from "../journey/route-plan.js?v=813";
-import { regionOf } from "../journey/regions.js?v=813";
-import { wildRoutePool } from "../journey/wild.js?v=813";
-import { buildMyRoster } from "../journey/match-screen.js?v=813";
-import { pickGymRoster } from "../journey/gyms.js?v=813";
-import { starterPower, starterIds } from "../systems/build.js?v=813";
-import { facilityState } from "../systems/badge-unlocks.js?v=813";
-import { starItemForRegion } from "../systems/stars.js?v=813";
-import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=813";
-import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=813";
-import { ICON } from "./icons.js?v=813";
-import { loadSave } from "../storage.js?v=813";
+import { routeState, routeForVenue } from "../journey/gym-route.js?v=814";
+import { routePlanFor } from "../journey/route-plan.js?v=814";
+import { regionOf } from "../journey/regions.js?v=814";
+import { wildRoutePool } from "../journey/wild.js?v=814";
+import { buildMyRoster } from "../journey/match-screen.js?v=814";
+import { pickGymRoster } from "../journey/gyms.js?v=814";
+import { starterPower, starterIds } from "../systems/build.js?v=814";
+import { facilityState } from "../systems/badge-unlocks.js?v=814";
+import { starItemForRegion } from "../systems/stars.js?v=814";
+import { TYPE_CHART, TYPE_COLORS } from "../../engine/readable/play-core.js?v=814";
+import { GYM_BADGES, badgesForRegion, badgeMedal } from "./badges.js?v=814";
+import { ICON } from "./icons.js?v=814";
+import { loadSave } from "../storage.js?v=814";
 
 /* ---------------- 宝箱开箱动画 ---------------- */
 const CHEST_FX_CSS = `
@@ -421,11 +421,11 @@ export function openGymRoute(save, opts = {}) {
     const doneCount = st.steps.filter((s) => s.done).length;
     const gymTotal = reg.gyms?.length || 8;
     const venueNo = Number(st.info.venue) + 1;
-    const hasArt = reg.id === "kanto" || reg.id === "johto" || reg.id === "hoenn" || reg.id === "sinnoh";
+    const hasArt = reg.id === "kanto" || reg.id === "johto" || reg.id === "hoenn" || reg.id === "sinnoh" || reg.id === "unova";
     const gymArt = hasArt ? {
       gym: `./assets/adventure/gym-${reg.id}-${venueNo}.webp`,
       leader: `./assets/adventure/leader-${reg.id}-${venueNo}.png`,
-      badges: reg.id === "kanto" ? "./assets/adventure/badge-kanto-1.png" : reg.id === "johto" ? "./assets/adventure/badge-johto-1.svg" : reg.id === "sinnoh" ? "./assets/adventure/badge-sinnoh-1.png" : "",
+      badges: reg.id === "kanto" ? "./assets/adventure/badge-kanto-1.png" : reg.id === "johto" ? "./assets/adventure/badge-johto-1.svg" : reg.id === "sinnoh" ? "./assets/adventure/badge-sinnoh-1.png" : reg.id === "unova" ? "./assets/adventure/badge-unova-1.png" : "",
     } : null;
 
     body.innerHTML = `

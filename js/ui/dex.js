@@ -1,17 +1,17 @@
 /**
  * dex.js —— 图鉴页（pokedunk-v2）
  * 基于旧 pokedunk dex-ui.js 设计，按用户定稿简化：
- *   - 不做地区页签（已收录的 504 只全部平铺，再按地区章节筛选）
+ *   - 不做地区页签（已收录的 651 只全部平铺，再按地区章节筛选）
  *   - 筛选：全部 / 已获得 / 按系别（18 属性 chips，属性色，取引擎 getPokemon(types[0])）
  * 数据源 = 新存档 save.dex；快照 dex-data.js 提供中文名/位置/综合。
  */
-import { loadSave, writeSave } from "../storage.js?v=813";
-import { gameAudio } from "../platform/audio.js?v=813";
-import { getPokemon } from "../../engine/readable/play-core.js?v=813";
-import { rarityOf, RARITY_COLOR } from "../systems/build.js?v=813";
-import { openDetail } from "./detail.js?v=813";
-import { typeRewardRows, claimTypeReward } from "../systems/milestones.js?v=813";
-import { claimChapterReward, DEX_CHAPTER_REWARDS } from "../systems/dex-chapters.js?v=813";
+import { loadSave, writeSave } from "../storage.js?v=814";
+import { gameAudio } from "../platform/audio.js?v=814";
+import { getPokemon } from "../../engine/readable/play-core.js?v=814";
+import { rarityOf, RARITY_COLOR } from "../systems/build.js?v=814";
+import { openDetail } from "./detail.js?v=814";
+import { typeRewardRows, claimTypeReward } from "../systems/milestones.js?v=814";
+import { claimChapterReward, DEX_CHAPTER_REWARDS } from "../systems/dex-chapters.js?v=814";
 
 const ROWS = (window.__PJ_DEX_ROWS || []).slice().sort((a, b) => Number(a[0]) - Number(b[0]));
 let curFilter = "all"; // "all" | "own" | "Type:Fire" ...
@@ -121,7 +121,7 @@ function dexRegionRows(save, owned) {
     const list = ROWS.filter((row) => Number(row[0]) >= r.from && Number(row[0]) <= r.to);
     const total = list.length;
     const got = list.filter((row) => owned[row[0]]).length;
-    const hasContent = i < 4;
+    const hasContent = i < 5;
     return {
       ...r, no: i + 1, total, got,
       pct: total ? Math.round((got / total) * 100) : 0,

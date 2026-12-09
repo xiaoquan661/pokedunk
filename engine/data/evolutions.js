@@ -134,9 +134,12 @@ export function evolutionOf(dex) {
 
 import { HOENN_EVOS } from "./hoenn.js";
 import { SINNOH_EVOS } from "./sinnoh.js";
+import { UNOVA_EVOS } from "./unova.js";
 Object.assign(EVOLUTIONS, HOENN_EVOS);
-for (const [key, ev] of Object.entries(SINNOH_EVOS)) {
-  const cur = EVOLUTIONS[key];
-  if (cur) cur.to = [...new Set([...cur.to, ...ev.to])];
-  else EVOLUTIONS[key] = ev;
+for (const table of [SINNOH_EVOS, UNOVA_EVOS]) {
+  for (const [key, ev] of Object.entries(table)) {
+    const cur = EVOLUTIONS[key];
+    if (cur) cur.to = [...new Set([...cur.to, ...ev.to])];
+    else EVOLUTIONS[key] = ev;
+  }
 }

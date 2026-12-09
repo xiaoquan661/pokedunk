@@ -3,7 +3,7 @@
  * 8 枚徽章沿用现有徽章形状（奖牌 + 绶带），按道馆主题配色与图腾区分。
  * 徽章页承载四天王入口与当前地区徽章记录。
  */
-import { regionOf } from "../journey/regions.js?v=813";
+import { regionOf } from "../journey/regions.js?v=814";
 
 const GLYPHS = {
   rock: `<path d="M5 16.5 L7.8 9.5 L13 7.2 L19 11 L17.2 17.2 L9.2 18.4 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.8 9.5 L12 14 L17.2 17.2 M12 14 L13 7.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
@@ -61,9 +61,20 @@ export const SINNOH_BADGES = [
   { badge: "Icicle", badgeCn: "冰柱徽章", venueCn: "雪峰道馆", color: "#6ac8d8", color2: "#12303a", glyph: "water" },
   { badge: "Beacon", badgeCn: "灯塔徽章", venueCn: "滨海道馆", color: "#f2c522", color2: "#3a2f06", glyph: "thunder" },
 ];
-export const ALL_BADGES = [...GYM_BADGES, ...JOHTO_BADGES, ...HOENN_BADGES, ...SINNOH_BADGES];
+/** 合众八枚徽章（S178） */
+export const UNOVA_BADGES = [
+  { badge: "Trio", badgeCn: "三曜徽章", venueCn: "三曜道馆", color: "#5cb85c", color2: "#13301a", glyph: "rainbow" },
+  { badge: "Basic", badgeCn: "基础徽章", venueCn: "七宝道馆", color: "#c9b58a", color2: "#3a2f1e", glyph: "earth" },
+  { badge: "Insect", badgeCn: "昆虫徽章", venueCn: "飞云道馆", color: "#8fbf4a", color2: "#1f3512", glyph: "soul" },
+  { badge: "Bolt", badgeCn: "伏特徽章", venueCn: "雷文道馆", color: "#f2c522", color2: "#3a2f06", glyph: "thunder" },
+  { badge: "Quake", badgeCn: "震动徽章", venueCn: "帆巴道馆", color: "#b08a5a", color2: "#33261a", glyph: "earth" },
+  { badge: "Jet", badgeCn: "喷射徽章", venueCn: "吹寄道馆", color: "#8fb3d9", color2: "#2a3550", glyph: "wing" },
+  { badge: "Freeze", badgeCn: "冰封徽章", venueCn: "雪花道馆", color: "#6ac8d8", color2: "#12303a", glyph: "water" },
+  { badge: "Legend", badgeCn: "传说徽章", venueCn: "双龙道馆", color: "#7a5ad8", color2: "#241a3a", glyph: "fire" },
+];
+export const ALL_BADGES = [...GYM_BADGES, ...JOHTO_BADGES, ...HOENN_BADGES, ...SINNOH_BADGES, ...UNOVA_BADGES];
 export const badgesForRegion = (regionId) =>
-  regionId === "johto" ? JOHTO_BADGES : regionId === "hoenn" ? HOENN_BADGES : regionId === "sinnoh" ? SINNOH_BADGES : GYM_BADGES;
+  regionId === "johto" ? JOHTO_BADGES : regionId === "hoenn" ? HOENN_BADGES : regionId === "sinnoh" ? SINNOH_BADGES : regionId === "unova" ? UNOVA_BADGES : GYM_BADGES;
 export const byBadge = (id) => ALL_BADGES.find((g) => g.badge === id) || GYM_BADGES[0];
 
 /** 徽章奖牌 SVG；earned=false 时降低饱和度 */
