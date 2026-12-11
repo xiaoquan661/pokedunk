@@ -5,13 +5,13 @@
  *   - 筛选：全部 / 已获得 / 按系别（18 属性 chips，属性色，取引擎 getPokemon(types[0])）
  * 数据源 = 新存档 save.dex；快照 dex-data.js 提供中文名/位置/综合。
  */
-import { loadSave, writeSave } from "../storage.js?v=814";
-import { gameAudio } from "../platform/audio.js?v=814";
-import { getPokemon } from "../../engine/readable/play-core.js?v=814";
-import { rarityOf, RARITY_COLOR } from "../systems/build.js?v=814";
-import { openDetail } from "./detail.js?v=814";
-import { typeRewardRows, claimTypeReward } from "../systems/milestones.js?v=814";
-import { claimChapterReward, DEX_CHAPTER_REWARDS } from "../systems/dex-chapters.js?v=814";
+import { loadSave, writeSave } from "../storage.js?v=816";
+import { gameAudio } from "../platform/audio.js?v=816";
+import { getPokemon } from "../../engine/readable/play-core.js?v=816";
+import { rarityOf, RARITY_COLOR } from "../systems/build.js?v=816";
+import { openDetail } from "./detail.js?v=816";
+import { typeRewardRows, claimTypeReward } from "../systems/milestones.js?v=816";
+import { claimChapterReward, DEX_CHAPTER_REWARDS } from "../systems/dex-chapters.js?v=816";
 
 const ROWS = (window.__PJ_DEX_ROWS || []).slice().sort((a, b) => Number(a[0]) - Number(b[0]));
 let curFilter = "all"; // "all" | "own" | "Type:Fire" ...

@@ -3,12 +3,13 @@
  * 格子展示持有物品（树果/精灵蛋），点击格子 → 进入物品详情页（大图+描述+数量）。
  * 使用入口不在背包：树果投喂走精灵详情页（detail.js），孵蛋走孵蛋页。
  */
-import { getPokemon, xpToNext } from "../../engine/readable/play-core.js?v=814";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=814";
-import { writeSave } from "../storage.js?v=814";
-import { ICON } from "./icons.js?v=814";
-import { starCapOf } from "../systems/stars.js?v=814";
-import { EVO_ITEMS } from "../systems/evo-items.js?v=814";
+import { getPokemon, xpToNext } from "../../engine/readable/play-core.js?v=816";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=816";
+import { writeSave } from "../storage.js?v=816";
+import { trainHeadroom } from "../systems/build.js?v=816";
+import { ICON } from "./icons.js?v=816";
+import { starCapOf } from "../systems/stars.js?v=816";
+import { EVO_ITEMS } from "../systems/evo-items.js?v=816";
 
 const BERRY_XP = 50;
 
@@ -36,9 +37,13 @@ function grantXp(save, monId, mon, amount) {
     mon.xp -= xpToNext(mon.level);
     mon.level++;
     mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0, adEarned: 0 };
-    mon.train.free = (mon.train.free || 0) + FREE_POINTS_PER_LEVEL;
-    mon.train.freeEarned = (mon.train.freeEarned || 0) + FREE_POINTS_PER_LEVEL;
-    events.push(`${getPokemon(mon.dex).name} 升到 Lv.${mon.level}（自由训练点 +${FREE_POINTS_PER_LEVEL}）`);
+    const unspent = (mon.train.free || 0) + (mon.train.bank || 0);
+    const award = Math.min(FREE_POINTS_PER_LEVEL, Math.max(0, trainHeadroom(mon) - unspent));
+    mon.train.free = (mon.train.free || 0) + award;
+    mon.train.freeEarned = (mon.train.freeEarned || 0) + award;
+    events.push(award > 0
+      ? `${getPokemon(mon.dex).name} 升到 Lv.${mon.level}（自由训练点 +${award}）`
+      : `${getPokemon(mon.dex).name} 升到 Lv.${mon.level}（能力接近上限，未发自由点）`);
     // 进化改为玩家在详情页手动触发
   }
   return events;

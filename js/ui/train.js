@@ -4,19 +4,19 @@
  *   培养强化：给精灵分配训练点（自由点 / 返还点 / 购买点）+ 一键推荐 + 广告 +10（单只上限 60）+ 重置
  * 两个功能已拆成精灵 Tab 下的独立二级页，不再共用页内分段 Tab。
  */
-import { loadSave, writeSave } from "../storage.js?v=814";
-import { gameAudio } from "../platform/audio.js?v=814";
-import { watchRewardedAd } from "../platform/ads.js?v=814";
-import { adLeft, adUse } from "../platform/ad-caps.js?v=814";
-import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=814";
+import { loadSave, writeSave } from "../storage.js?v=816";
+import { gameAudio } from "../platform/audio.js?v=816";
+import { watchRewardedAd } from "../platform/ads.js?v=816";
+import { adLeft, adUse } from "../platform/ad-caps.js?v=816";
+import { getPokemon, POSITION_WEIGHTS } from "../../engine/readable/play-core.js?v=816";
 import {
-  STAT_KEYS, STAT_ZH, growthStats, monPower, trainCaps, trainPrice, trainStat, resetTrain,
+  STAT_KEYS, STAT_ZH, growthStats, monPower, trainCaps, trainHeadroom, trainPrice, trainStat, resetTrain,
   ITEM_TYPES, itemCount, useItem, ownedMonIds,
-} from "../systems/build.js?v=814";
+} from "../systems/build.js?v=816";
 import {
   grassState, grassCandidates, placeOnGrass, collectGrass, removeFromGrass, isStarter,
-} from "../systems/grass.js?v=814";
-import { openDetail } from "./detail.js?v=814";
+} from "../systems/grass.js?v=816";
+import { openDetail } from "./detail.js?v=816";
 
 const AD_TRAIN_MAX = 3;
 const AD_TRAIN_POINTS = 10;
@@ -751,8 +751,10 @@ export function renderTrain(page, save, mode = "grass") {
     const b = getPokemon(m.dex);
     const caps = trainCaps(m, save);
     const tr = m.train || {};
-    const freeLeft = (tr.bank || 0) + (tr.free || 0);
-    const blocked = caps.points >= caps.totalCap || (freeLeft <= 0 && (tr.paid || 0) >= caps.paidCap);
+    // 八项全满时多余的返还/自由点暂时加不上去，不能显示成“可加点”
+    const freeLeft = caps.usableFree;
+    const stuckFree = Math.max(0, (tr.bank || 0) + (tr.free || 0) - freeLeft);
+    const blocked = caps.headroom <= 0 || caps.points >= caps.totalCap || (freeLeft <= 0 && (tr.paid || 0) >= caps.paidCap);
     const assigned = save.assign?.[ui.selMon] || b.pos;
     const vals = growthStats(m);
     const ovr = monPower(m, assigned);
@@ -760,7 +762,7 @@ export function renderTrain(page, save, mode = "grass") {
     const adRemain = Math.max(0, AD_TRAIN_CAP - adEarned);
     const adToday = adLeft("train_point", AD_TRAIN_MAX);
     const adFull = adRemain < AD_TRAIN_POINTS;
-    const adBlocked = adToday <= 0 || adFull;
+    const adBlocked = adToday <= 0 || adFull || caps.headroom <= 0;
     const rec = Object.entries(POSITION_WEIGHTS[assigned] || POSITION_WEIGHTS.PG)
       .sort((a, b2) => b2[1] - a[1]).slice(0, 3).map(([k]) => STAT_ZH[k]).join(" · ");
     return `
@@ -770,7 +772,7 @@ export function renderTrain(page, save, mode = "grass") {
       </div>
       ${picker}
       <div class="tn-card">
-        <i class="tc-pts${freeLeft > 0 ? "" : " none"}">可加点 ${freeLeft}</i>
+        <i class="tc-pts${freeLeft > 0 ? "" : " none"}">可加点 ${freeLeft}${stuckFree > 0 ? `（另有 ${stuckFree} 点待腾位）` : ""}</i>
         <img src="./sprites/${m.dex}.png" alt="">
         <span class="tc-info">
           <b>${monName(m.dex)}</b>
@@ -782,6 +784,8 @@ export function renderTrain(page, save, mode = "grass") {
         <span>自由 <b>${tr.free || 0}</b></span><span>返还 <b>${tr.bank || 0}</b></span>
         <span>购买 <b>${tr.paid || 0}/${caps.paidCap}</b></span><span>下一点 <b>${trainPrice(m)}</b> 币</span>
       </div>
+      ${stuckFree > 0 ? `<p class="page-sub">八项能力已满 99，还剩 ${stuckFree} 点暂时加不上；重置训练腾出空间后即可继续使用。</p>` : ""}
+      ${(tr.ovfComp || 0) > 0 ? `<p class="page-sub">溢出的 ${tr.ovfComp} 点已按每点 100 篮球币折算到账。</p>` : ""}
       <div class="tn-stats">
         ${STAT_KEYS.map((k) => {
           const v = vals[k] || 0;
@@ -905,6 +909,7 @@ export function renderTrain(page, save, mode = "grass") {
           .sort((a, b2) => b2[1] - a[1]).map(([k]) => k);
         let used = 0;
         const freeLeft = () => (mon.train?.free || 0) + (mon.train?.bank || 0);
+        if (trainHeadroom(mon) <= 0) return toast("八项能力已满 99，先重置训练腾出空间");
         for (const k of order) {
           while (freeLeft() > 0 && growthStats(mon)[k] < 99) {
             // 只用自由/返还点，绝不触发扣币
@@ -937,6 +942,10 @@ export function renderTrain(page, save, mode = "grass") {
       if (adBtn && ui.selMon != null) {
         const pre = (loadSave() || save).mons?.[ui.selMon];
         if (!pre) return;
+        const preUnspent = (pre.train?.free || 0) + (pre.train?.bank || 0);
+        if (trainHeadroom(pre) - preUnspent < AD_TRAIN_POINTS) {
+          return toast("剩余可加空间不足，先重置训练腾出空间再看广告");
+        }
         if ((pre.train?.adEarned || 0) + AD_TRAIN_POINTS > AD_TRAIN_CAP) {
           return toast(`该精灵广告训练点已达上限（${AD_TRAIN_CAP}）`);
         }
@@ -951,6 +960,11 @@ export function renderTrain(page, save, mode = "grass") {
           if (earned + AD_TRAIN_POINTS > AD_TRAIN_CAP) {
             draw();
             return toast(`该精灵广告训练点已达上限（${AD_TRAIN_CAP}）`);
+          }
+          const postUnspent = (mon.train?.free || 0) + (mon.train?.bank || 0);
+          if (trainHeadroom(mon) - postUnspent < AD_TRAIN_POINTS) {
+            draw();
+            return toast("剩余可加空间不足，本次广告奖励未发放");
           }
           if (!adUse("train_point", AD_TRAIN_MAX)) return toast("今日广告训练点已用完");
           mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0, adEarned: 0 };

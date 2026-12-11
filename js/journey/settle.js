@@ -6,20 +6,20 @@
  *   - 四天王胜利：额外 +400 币；地区冠军额外 +400 币
  * XP：胜 12+分差，按关卡 5.0/7.0/8.0 缩放；负 25（模拟失败 0）；模拟 ×0.8。
  */
-import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=814";
-import { writeSave, markSeen } from "../storage.js?v=814";
-import { ACHV } from "../systems/achv.js?v=814";
-import { bumpDaily } from "../ui/earn.js?v=814";
-import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=814";
-import { activeBonds, starterIds, ITEM_TYPES } from "../systems/build.js?v=814";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=814";
-import { offerLegendReward } from "./legend.js?v=814";
-import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=814";
-import { ensureCareerStats } from "../systems/career.js?v=814";
-import { starCapOf, grantStarItem } from "../systems/stars.js?v=814";
-import { grantEvoItem } from "../systems/evo-items.js?v=814";
-import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=814";
-import { routePlanFor } from "./route-plan.js?v=814";
+import { xpToNext, getPokemon } from "../../engine/readable/play-core.js?v=816";
+import { writeSave, markSeen } from "../storage.js?v=816";
+import { ACHV } from "../systems/achv.js?v=816";
+import { bumpDaily } from "../ui/earn.js?v=816";
+import { currentMatchInfo, recordResult, grantFourKingsReward } from "./season.js?v=816";
+import { activeBonds, starterIds, ITEM_TYPES, trainHeadroom } from "../systems/build.js?v=816";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=816";
+import { offerLegendReward } from "./legend.js?v=816";
+import { recordSeasonStats, ensureOvrBase, computeSeasonAwards } from "../systems/awards.js?v=816";
+import { ensureCareerStats } from "../systems/career.js?v=816";
+import { starCapOf, grantStarItem } from "../systems/stars.js?v=816";
+import { grantEvoItem } from "../systems/evo-items.js?v=816";
+import { ensureBadgeUnlocks } from "../systems/badge-unlocks.js?v=816";
+import { routePlanFor } from "./route-plan.js?v=816";
 
 // S13：道馆战收益上调，避免“打一场不如看一条广告”；四天王同步提高
 const KIND_COIN = { league: 0.7, replay: 0.1, playoff: 1.5, final: 2.0, elite: 3.0 };
@@ -31,6 +31,7 @@ function grantXp(save, monId, mon, amount, anims) {
   if (!amount) return events;
   const fromLevel = mon.level;
   const cap = starCapOf(mon);
+  let awarded = 0;
   mon.xp += amount;
   while (mon.xp >= xpToNext(mon.level)) {
     if (mon.level >= cap) {
@@ -40,13 +41,18 @@ function grantXp(save, monId, mon, amount, anims) {
     mon.xp -= xpToNext(mon.level);
     mon.level++;
     mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0, adEarned: 0 };
-    mon.train.free = (mon.train.free || 0) + FREE_POINTS_PER_LEVEL;
-    mon.train.freeEarned = (mon.train.freeEarned || 0) + FREE_POINTS_PER_LEVEL;
+    // 只发放还能实际加到属性上的点，避免八项 99 后继续堆积死点
+    const unspent = (mon.train.free || 0) + (mon.train.bank || 0);
+    const award = Math.min(FREE_POINTS_PER_LEVEL, Math.max(0, trainHeadroom(mon) - unspent));
+    mon.train.free = (mon.train.free || 0) + award;
+    mon.train.freeEarned = (mon.train.freeEarned || 0) + award;
+    awarded += award;
   }
   if (mon.level > fromLevel) {
     const levels = mon.level - fromLevel;
-    const points = levels * FREE_POINTS_PER_LEVEL;
-    events.push(`${getPokemon(mon.dex).name} 升了 ${levels} 级（Lv.${fromLevel} → Lv.${mon.level}）· 自由训练点 +${points}`);
+    const points = awarded;
+    const pointText = points > 0 ? ` · 自由训练点 +${points}` : " · 能力接近上限，未再发放自由点";
+    events.push(`${getPokemon(mon.dex).name} 升了 ${levels} 级（Lv.${fromLevel} → Lv.${mon.level}）${pointText}`);
     if (anims) anims.push({ type: "levelup", monId, dex: mon.dex, fromLevel, toLevel: mon.level, levels, points, growth: [] });
   }
   return events;

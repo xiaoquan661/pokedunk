@@ -5,21 +5,21 @@
  * 数据源：引擎注册表（getPokemon/calcOVR/POSITION_WEIGHTS）+ 新存档个体。
  * 图鉴页点击未结缘精灵也可看（剪影详情：无个体数据，只显示基础信息）。
  */
-import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=814";
+import { getPokemon, calcOVR, calcArchetype, STAT_LABELS, SPECIAL_MOVES, SPECIAL_EFFECTS, xpToNext } from "../../engine/readable/play-core.js?v=816";
 import {
   STAT_KEYS, growthStats, monPower, versatility, rarityOf, RARITY_COLOR, posMult,
-  recommendedPositions, reassignAfterEvolution,
-} from "../systems/build.js?v=814";
-import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=814";
-import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=814";
-import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=814";
-import { BERRY_XP } from "../systems/shop.js?v=814";
-import { bumpDaily } from "./earn.js?v=814";
-import { playEvolve } from "./anim.js?v=814";
-import { ICON } from "./icons.js?v=814";
-import { starCapOf, starUpInfo, starUp } from "../systems/stars.js?v=814";
-import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=814";
-import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=814";
+  recommendedPositions, reassignAfterEvolution, trainHeadroom,
+} from "../systems/build.js?v=816";
+import { FREE_POINTS_PER_LEVEL } from "../../engine/growth.js?v=816";
+import { loadSave, writeSave, moveMon, recordEvolution } from "../storage.js?v=816";
+import { mergeOwnedSpecies } from "../systems/evo-merge.js?v=816";
+import { BERRY_XP } from "../systems/shop.js?v=816";
+import { bumpDaily } from "./earn.js?v=816";
+import { playEvolve } from "./anim.js?v=816";
+import { ICON } from "./icons.js?v=816";
+import { starCapOf, starUpInfo, starUp } from "../systems/stars.js?v=816";
+import { EVOLUTIONS } from "../../engine/data/evolutions.js?v=816";
+import { EVO_ITEMS, evoItemFor, evoOptionsFor, consumeEvoItem } from "../systems/evo-items.js?v=816";
 
 const STAT_ZH = { spd: "速度", sht: "投篮", ins: "终结", pas: "传球", def: "防守", blk: "盖帽", reb: "篮板", hnd: "控球" };
 const POS_ZH = { PG: "控卫", SG: "分卫", SF: "小前", PF: "大前", C: "中锋" };
@@ -307,16 +307,20 @@ export function openDetail(dexNo, monId = null, onClose = null) {
       bumpDaily("feed");
       mon.xp += BERRY_XP[tier];
       const fromLevel = mon.level;
+      let awarded = 0;
       while (mon.xp >= xpToNext(mon.level) && mon.level < cap) {
         mon.xp -= xpToNext(mon.level);
         mon.level++;
         mon.train ||= { points: 0, stats: {}, bank: 0, free: 0, freeEarned: 0, paid: 0, adEarned: 0 };
-        mon.train.free = (mon.train.free || 0) + FREE_POINTS_PER_LEVEL;
-        mon.train.freeEarned = (mon.train.freeEarned || 0) + FREE_POINTS_PER_LEVEL;
+        const unspent = (mon.train.free || 0) + (mon.train.bank || 0);
+        const award = Math.min(FREE_POINTS_PER_LEVEL, Math.max(0, trainHeadroom(mon) - unspent));
+        mon.train.free = (mon.train.free || 0) + award;
+        mon.train.freeEarned = (mon.train.freeEarned || 0) + award;
+        awarded += award;
       }
       const levels = mon.level - fromLevel;
       const anims = levels > 0
-        ? [{ type: "levelup", dex: mon.dex, fromLevel, toLevel: mon.level, levels, points: levels * FREE_POINTS_PER_LEVEL, growth: [] }]
+        ? [{ type: "levelup", dex: mon.dex, fromLevel, toLevel: mon.level, levels, points: awarded, growth: [] }]
         : [];
       writeSave(save);
       ov.remove();

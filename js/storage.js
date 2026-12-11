@@ -31,17 +31,17 @@
  *   moveMon(save, id, to)       → 调动（team⇄box，校验边界）
  *   resetSave()                 → 重开（覆盖确认由 UI 负责，这里只管清键）
  */
-import { getPokemon } from "../engine/data/pokemon.js?v=814";
-import { EVOLUTIONS } from "../engine/data/evolutions.js?v=814";
-import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=814";
-import { calcOVR } from "../engine/readable/play-core.js?v=814";
-import { ensureSeason } from "./journey/season.js?v=814";
-import { ensureMainline } from "./journey/regions.js?v=814";
-import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=814";
-import { ensureMonBuild, ensureLineupSlots, ensureSquads, syncActiveSquad, isOnGrass, LEGENDARY_DEX } from "./systems/build.js?v=814";
-import { minAcquireLevel } from "./systems/acquire.js?v=814";
-import { minStarForLevel } from "./systems/stars.js?v=814";
-import { ensureNickname } from "./systems/profile.js?v=814";
+import { getPokemon } from "../engine/data/pokemon.js?v=816";
+import { EVOLUTIONS } from "../engine/data/evolutions.js?v=816";
+import { FREE_POINTS_PER_LEVEL } from "../engine/growth.js?v=816";
+import { calcOVR } from "../engine/readable/play-core.js?v=816";
+import { ensureSeason } from "./journey/season.js?v=816";
+import { ensureMainline } from "./journey/regions.js?v=816";
+import { ensureBadgeUnlocks } from "./systems/badge-unlocks.js?v=816";
+import { ensureMonBuild, ensureLineupSlots, ensureSquads, syncActiveSquad, isOnGrass, trainHeadroom, LEGENDARY_DEX } from "./systems/build.js?v=816";
+import { minAcquireLevel } from "./systems/acquire.js?v=816";
+import { minStarForLevel } from "./systems/stars.js?v=816";
+import { ensureNickname } from "./systems/profile.js?v=816";
 
 export const SAVE_KEY = "pokedunk.save.v1";
 export const BACKUP_KEY = "pokedunk.save.bak";
@@ -65,6 +65,33 @@ export function validateSave(s) {
     !!s.journey &&
     !!s.stats
   );
+}
+
+/** 旧档“溢出自由点”一次性折算：每点 100 篮球币，避免要求玩家重置训练损失 20% */
+const TRAIN_OVERFLOW_COIN = 100;
+function compensateTrainOverflow(save) {
+  if (save.trainOverflowFixed === 1) return 0;
+  let total = 0;
+  for (const m of Object.values(save.mons || {})) {
+    try { ensureMonBuild(m); } catch { continue; }
+    const tr = m.train || {};
+    const room = trainHeadroom(m);
+    const unspent = (tr.free || 0) + (tr.bank || 0);
+    const ovf = unspent - room;
+    if (ovf <= 0) continue;
+    const fromBank = Math.min(tr.bank || 0, ovf);
+    tr.bank = (tr.bank || 0) - fromBank;
+    const rest = ovf - fromBank;
+    if (rest > 0) tr.free = Math.max(0, (tr.free || 0) - rest);
+    tr.ovfComp = (tr.ovfComp || 0) + ovf;
+    total += ovf;
+  }
+  save.trainOverflowFixed = 1;
+  if (total > 0) {
+    save.coins = (save.coins || 0) + total * TRAIN_OVERFLOW_COIN;
+    save.trainOverflowComp = { points: total, coins: total * TRAIN_OVERFLOW_COIN, at: Date.now() };
+  }
+  return total;
 }
 
 /** 读档：无档/损坏 → null；主档损坏时自动尝试备份档并回写主档 */
@@ -95,6 +122,9 @@ export function loadSave() {
     // 精灵球：新增捕获道具；旧档一次性补 5 个新手球
     if (!Number.isFinite(Number(s.bag.pokeBall))) s.bag.pokeBall = 5;
     for (const m of Object.values(s.mons || {})) { try { ensureMonBuild(m); } catch {} }
+    // 旧档训练点溢出：一次性折算为篮球币（每点 100），并清掉无法使用的点数
+    let overflowComp = 0;
+    try { overflowComp = compensateTrainOverflow(s); } catch {}
     try { ensureSquads(s); } catch {}
     try { ensureLineupSlots(s); } catch {}
     try { ensureSeason(s); } catch {}
@@ -110,7 +140,10 @@ export function loadSave() {
     // 新手之路状态自愈：已标记完成但教程/补给标记缺失时补齐标记（旧版中途退教程会留下这种卡死状态）
     try { ensureNewbieFlags(s); } catch {}
     // 昵称：旧档缺少昵称时补齐；新档在开局选择初始精灵时确定
-    try { if (ensureNickname(s)) writeSave(s); } catch {}
+    let nickChanged = false;
+    try { nickChanged = ensureNickname(s); } catch {}
+    // 溢出补偿后立刻落盘，避免每次读档重复折算
+    if (overflowComp > 0 || nickChanged) { try { writeSave(s); } catch {} }
     return s;
   } catch {
     return null;
@@ -216,7 +249,10 @@ export function resetSave() {
 
 /** 新个体 id 生成器：自增计数存档内（nextMonId），永不复用 */
 function nextMonId(save) {
-  save._nextMonId = (save._nextMonId ?? 0) + 1;
+  // 老档可能没有 _nextMonId；必须从现有最大 id 之后开始，避免覆盖已有精灵
+  const maxId = Object.keys(save.mons || {}).reduce((m, k) => Math.max(m, Number(k) || 0), 0);
+  const base = Math.max(Number(save._nextMonId) || 0, maxId);
+  save._nextMonId = base + 1;
   return save._nextMonId;
 }
 
@@ -277,8 +313,11 @@ export function addMon(save, dex, opts = {}) {
   // 补发从 Lv1 到到手等级的自由训练点；升级不再随机加属性
   const mon = save.mons[id];
   for (let lv = 1; lv < level; lv++) {
-    mon.train.free += FREE_POINTS_PER_LEVEL;
-    mon.train.freeEarned += FREE_POINTS_PER_LEVEL;
+    const unspent = (mon.train.free || 0) + (mon.train.bank || 0);
+    const award = Math.min(FREE_POINTS_PER_LEVEL, Math.max(0, trainHeadroom(mon) - unspent));
+    if (award <= 0) break; // 属性已无可加点空间，不再堆积自由点
+    mon.train.free += award;
+    mon.train.freeEarned += award;
   }
 
   const movedTo = save.team.length < 5 ? (save.team.push(id), "team") : (save.box.push(id), "box");
